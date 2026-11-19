@@ -1,0 +1,44 @@
+
+Circuit 1 cell sky130_fd_pr__res_xhigh_po_0p35 and Circuit 2 cell sky130_fd_pr__res_xhigh_po_0p35 are black boxes.
+Warning: Equate pins:  cell sky130_fd_pr__res_xhigh_po_0p35 is a placeholder, treated as a black box.
+Warning: Equate pins:  cell sky130_fd_pr__res_xhigh_po_0p35 is a placeholder, treated as a black box.
+
+Subcircuit pins:
+Circuit 1: sky130_fd_pr__res_xhigh_po_0p35 |Circuit 2: sky130_fd_pr__res_xhigh_po_0p35 
+-------------------------------------------|-------------------------------------------
+1                                          |1                                          
+2                                          |2                                          
+3                                          |3                                          
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes sky130_fd_pr__res_xhigh_po_0p35 and sky130_fd_pr__res_xhigh_po_0p35 are equivalent.
+Flattening unmatched subcell sky130_fd_pr__res_xhigh_po_0p35_Q9WHA8 in circuit nfc_res320k (0)(1 instance)
+
+Subcircuit summary:
+Circuit 1: nfc_res320k                     |Circuit 2: nfc_res320k                     
+-------------------------------------------|-------------------------------------------
+sky130_fd_pr__res_xhigh_po_0p35 (1)        |sky130_fd_pr__res_xhigh_po_0p35 (1)        
+Number of devices: 1                       |Number of devices: 1                       
+Number of nets: 3                          |Number of nets: 3                          
+---------------------------------------------------------------------------------------
+Resolving symmetries by property value.
+Resolving symmetries by pin name.
+Netlists match uniquely with property errors.
+sky130_fd_pr__res_xhigh_po_0p35_Q9WHA8:xdev/sky130_fd_pr__res_xhigh_po_0p35:0 vs. sky130_fd_pr__res_xhigh_po_0p35:R:
+Property w in circuit2 has no matching property in circuit1
+
+Subcircuit pins:
+Circuit 1: nfc_res320k                     |Circuit 2: nfc_res320k                     
+-------------------------------------------|-------------------------------------------
+r1                                         |r1                                         
+r0                                         |r0                                         
+vsub                                       |vsub                                       
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes nfc_res320k and nfc_res320k are equivalent.
+
+Final result: Circuits match uniquely.
+Property errors were found.
+
+The following cells had property errors:
+ nfc_res320k

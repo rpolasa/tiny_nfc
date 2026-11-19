@@ -1,0 +1,18 @@
+magic
+tech sky130A
+timestamp 1795054851
+<< checkpaint >>
+rect -630 -630 2946 2770
+<< metal4 >>
+rect 800 800 1300 1300
+rect 2266 800 2314 1300
+use sky130_fd_pr__cap_mim_m3_1_DZ6RR6  xdev
+timestamp 1795054851
+transform 1 0 1158 0 1 1070
+box -1158 -1070 1158 1070
+<< labels >>
+flabel metal4 800 800 1300 1300 0 FreeSans 80 0 0 0 c1
+port 1 nsew signal bidirectional
+flabel metal4 2266 800 2314 1300 0 FreeSans 80 0 0 0 c0
+port 2 nsew signal bidirectional
+<< end >>

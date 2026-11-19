@@ -1,0 +1,49 @@
+* nfc_afe.spice - NFC analog front end (schematic netlist, mirrors src/nfc_afe.v)
+* Blocks: AC-coupled self-biased 1-stage inverter amplifier -> std-cell Schmitt latch (clock squarer)
+*         edge-pulse missing-pulse detector (RC timer + Schmitt latch) -> pause
+*         4x einvp_8 open-drain load-modulation switch on lm_pad
+.subckt nfc_res320k r0 r1 vsub
+XR r0 r1 vsub sky130_fd_pr__res_xhigh_po_0p35 w=0.35 l=57.33 mult=1
+.ends
+.subckt nfc_cap1p c0 c1
+* first terminal of cap_mim_m3_1 = top plate (met4, pin c1); c0 = bottom plate (met3)
+XC c1 c0 sky130_fd_pr__cap_mim_m3_1 w=21 l=21 mf=1
+.ends
+.subckt nfc_schmitt in out VDD VSS
+* thresholds: OR4 (4 stacked PMOS) ~ low, NAND4 (4 stacked NMOS) ~ high; SR latch from 2 NAND2
+Xn4 in in in in VSS VSS VDD VDD sn sky130_fd_sc_hd__nand4_1
+Xo4 in in in in VSS VSS VDD VDD rn sky130_fd_sc_hd__or4_1
+Xl1 sn qb VSS VSS VDD VDD out sky130_fd_sc_hd__nand2_1
+Xl2 rn out VSS VSS VDD VDD qb sky130_fd_sc_hd__nand2_1
+.ends
+
+.subckt nfc_afe rf_in lm_pad clk_out pause_out lm_in VDD VSS
+Xtie VSS VSS VDD VDD hi lo sky130_fd_sc_hd__conb_1
+* ---- clock recovery
+XCin rf_in g1 nfc_cap1p
+XRf1 a1 rfm VSS nfc_res320k
+XRf2 rfm g1 VSS nfc_res320k
+Xi1 g1 VSS VSS VDD VDD a1 sky130_fd_sc_hd__inv_1
+Xs1 a1 q VDD VSS nfc_schmitt
+Xb1 q VSS VSS VDD VDD clk_out sky130_fd_sc_hd__clkbuf_2
+* ---- missing-pulse detector
+Xd1 q VSS VSS VDD VDD d1 sky130_fd_sc_hd__clkdlybuf4s50_1
+Xd2 d1 VSS VSS VDD VDD d2 sky130_fd_sc_hd__clkdlybuf4s50_1
+Xd3 d2 VSS VSS VDD VDD d3 sky130_fd_sc_hd__clkdlybuf4s50_1
+Xd4 d3 VSS VSS VDD VDD d4 sky130_fd_sc_hd__clkdlybuf4s50_1
+Xd5 d4 VSS VSS VDD VDD d5 sky130_fd_sc_hd__clkdlybuf4s50_1
+Xd6 d5 VSS VSS VDD VDD d6 sky130_fd_sc_hd__clkdlybuf4s50_1
+Xd7 d6 VSS VSS VDD VDD d7 sky130_fd_sc_hd__clkdlybuf4s50_1
+Xd8 d7 VSS VSS VDD VDD d8 sky130_fd_sc_hd__clkdlybuf4s50_1
+Xx1 q d8 VSS VSS VDD VDD pls sky130_fd_sc_hd__xor2_1
+Xdis hi pls VSS VSS VDD VDD vt sky130_fd_sc_hd__einvp_8
+XRt hi vt VSS nfc_res320k
+XCt vt VSS nfc_cap1p
+Xs2 vt p VDD VSS nfc_schmitt
+Xb2 p VSS VSS VDD VDD pause_out sky130_fd_sc_hd__buf_2
+* ---- load modulation (open drain, 4 x einvp_8 in parallel)
+Xlm0 hi lm_in VSS VSS VDD VDD lm_pad sky130_fd_sc_hd__einvp_8
+Xlm1 hi lm_in VSS VSS VDD VDD lm_pad sky130_fd_sc_hd__einvp_8
+Xlm2 hi lm_in VSS VSS VDD VDD lm_pad sky130_fd_sc_hd__einvp_8
+Xlm3 hi lm_in VSS VSS VDD VDD lm_pad sky130_fd_sc_hd__einvp_8
+.ends

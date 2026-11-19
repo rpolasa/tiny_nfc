@@ -1,0 +1,54 @@
+name: test
+on: [push, workflow_dispatch]
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Install iverilog
+        shell: bash
+        run: sudo apt-get update && sudo apt-get install -y iverilog
+
+      - name: Setup python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install Python packages
+        shell: bash
+        run: pip install -r test/requirements.txt
+
+      # RTL protocol regression: RF-mode clock gating, emulation mode, pause corners
+      - name: RTL tests (test_nfc)
+        run: |
+          cd test
+          make clean
+          make
+          if grep -q "<failure" results.xml; then echo "test failures"; exit 1; fi
+          cp results.xml results_rtl.xml
+
+      # Pico 2 W firmware C port == RTL on random frames (stage P emulation checkpoint)
+      - name: C port vs RTL equivalence (test_cport)
+        run: |
+          cd test
+          make COCOTB_TEST_MODULES=test_cport MODULE=test_cport N_FRAMES=300
+          if grep -q "<failure" results.xml; then echo "test failures"; exit 1; fi
+          cp results.xml results_cport.xml
+
+      - name: Test Summary
+        uses: test-summary/action@v2.4
+        with:
+          paths: "test/results_*.xml"
+        if: always()
+
+      - name: Upload test results
+        if: success() || failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: |
+            test/results_*.xml

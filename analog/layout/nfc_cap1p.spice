@@ -1,0 +1,10 @@
+* NGSPICE file created from nfc_cap1p.ext - technology: sky130A
+
+.subckt sky130_fd_pr__cap_mim_m3_1_DZ6RR6 m3_n2316_n2140# c1_n2276_n2100#
+X0 c1_n2276_n2100# m3_n2316_n2140# sky130_fd_pr__cap_mim_m3_1 l=21 w=21
+.ends
+
+.subckt nfc_cap1p c1 c0
+Xxdev c0 c1 sky130_fd_pr__cap_mim_m3_1_DZ6RR6
+.ends
+

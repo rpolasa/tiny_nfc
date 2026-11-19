@@ -1,0 +1,10 @@
+* NGSPICE file created from nfc_res320k.ext - technology: sky130A
+
+.subckt sky130_fd_pr__res_xhigh_po_0p35_Q9WHA8 a_n118_n3068# a_n248_n3198# a_48_n3068#
+X0 a_48_n3068# a_n118_n3068# a_n248_n3198# sky130_fd_pr__res_xhigh_po_0p35 l=57.33
+.ends
+
+.subckt nfc_res320k r0 r1 vsub
+Xxdev r0 vsub r1 sky130_fd_pr__res_xhigh_po_0p35_Q9WHA8
+.ends
+

@@ -1,0 +1,62 @@
+VERSION 5.7 ;
+  NOWIREEXTENSIONATPIN ON ;
+  DIVIDERCHAR "/" ;
+  BUSBITCHARS "[]" ;
+MACRO nfc_res320k
+  # finalized by add_prb.py
+  CLASS BLOCK ;
+  FOREIGN nfc_res320k ;
+  ORIGIN 0.000 0.000 ;
+  SIZE 3.475 BY 32.340 ;
+  PIN r0
+    DIRECTION INOUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER li1 ;
+        RECT 1.465 0.830 1.815 2.990 ;
+      LAYER met1 ;
+        RECT 1.515 2.015 1.765 2.965 ;
+        RECT 1.320 1.385 1.950 2.015 ;
+        RECT 1.515 0.860 1.765 1.385 ;
+      LAYER met2 ;
+        RECT 1.300 1.265 1.970 2.135 ;
+    END
+  END r0
+  PIN r1
+    DIRECTION INOUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER li1 ;
+        RECT 2.295 0.830 2.645 2.990 ;
+      LAYER met1 ;
+        RECT 2.345 2.015 2.595 2.965 ;
+        RECT 2.160 1.385 2.790 2.015 ;
+        RECT 2.345 0.860 2.595 1.385 ;
+      LAYER met2 ;
+        RECT 2.100 30.665 2.850 31.465 ;
+        RECT 2.200 1.265 2.750 30.665 ;
+    END
+  END r1
+  PIN vsub
+    DIRECTION INOUT ;
+    USE SIGNAL ;
+    ANTENNADIFFAREA 11.600800 ;
+    PORT
+      LAYER pwell ;
+        RECT 0.635 0.000 3.475 32.340 ;
+      LAYER li1 ;
+        RECT 0.815 31.990 3.295 32.160 ;
+        RECT 0.815 16.665 0.985 31.990 ;
+        RECT 0.000 15.265 0.985 16.665 ;
+        RECT 0.815 0.350 0.985 15.265 ;
+        RECT 3.125 0.350 3.295 31.990 ;
+        RECT 0.815 0.180 3.295 0.350 ;
+      LAYER met1 ;
+        RECT 0.070 15.385 0.730 17.595 ;
+      LAYER met2 ;
+        RECT 0.050 16.865 0.750 17.565 ;
+    END
+  END vsub
+END nfc_res320k
+END LIBRARY
+

@@ -1,0 +1,112 @@
+{
+  "//": "LibreLane 3.0.14 mixed-signal hardening of tt_um_rakesh_tiny_nfc on the TT sky130 analog 1x2 template (minimum analog size)",
+  "DESIGN_NAME": "tt_um_rakesh_tiny_nfc",
+  "VERILOG_FILES": [
+    "dir::../src/nfc_top.v",
+    "dir::../src/nfc_afe.v",
+    "dir::../src/nfc_core.v",
+    "dir::../src/nfc_rx.v",
+    "dir::../src/nfc_tx.v"
+  ],
+  "VERILOG_POWER_DEFINE": "USE_POWER_PINS",
+  "FP_SIZING": "absolute",
+  "DIE_AREA": [
+    0,
+    0,
+    161.0,
+    225.76
+  ],
+  "FP_DEF_TEMPLATE": "dir::tt_analog_1x2.def",
+  "TOP_MARGIN_MULT": 1,
+  "BOTTOM_MARGIN_MULT": 1,
+  "LEFT_MARGIN_MULT": 6,
+  "RIGHT_MARGIN_MULT": 6,
+  "VDD_NETS": [
+    "VDPWR"
+  ],
+  "GND_NETS": [
+    "VGND"
+  ],
+  "RT_MAX_LAYER": "met4",
+  "CLOCK_PORT": "clk",
+  "CLOCK_NET": "core_clk",
+  "CLOCK_PERIOD": 50,
+  "PL_TARGET_DENSITY_PCT": 62,
+  "GRT_ALLOW_CONGESTION": true,
+  "RUN_CTS": true,
+  "DESIGN_REPAIR_BUFFER_INPUT_PORTS": false,
+  "DESIGN_REPAIR_BUFFER_OUTPUT_PORTS": false,
+  "RSZ_DONT_TOUCH_RX": "u_afe.*|ua.*",
+  "RUN_LINTER": true,
+  "LINTER_INCLUDE_PDK_MODELS": true,
+  "MACROS": {
+    "nfc_cap1p": {
+      "gds": [
+        "dir::../analog/layout/nfc_cap1p.gds"
+      ],
+      "lef": [
+        "dir::../analog/layout/nfc_cap1p.lef"
+      ],
+      "instances": {
+        "u_afe.xct": {
+          "location": [
+            100.5,
+            10
+          ],
+          "orientation": "N"
+        },
+        "u_afe.xcin": {
+          "location": [
+            129.5,
+            10
+          ],
+          "orientation": "N"
+        }
+      }
+    },
+    "nfc_res320k": {
+      "gds": [
+        "dir::../analog/layout/nfc_res320k.gds"
+      ],
+      "lef": [
+        "dir::../analog/layout/nfc_res320k.lef"
+      ],
+      "instances": {
+        "u_afe.xrt": {
+          "location": [
+            147.3,
+            42
+          ],
+          "orientation": "N"
+        },
+        "u_afe.xrf1": {
+          "location": [
+            150.9,
+            42
+          ],
+          "orientation": "N"
+        },
+        "u_afe.xrf2": {
+          "location": [
+            154.5,
+            42
+          ],
+          "orientation": "N"
+        }
+      }
+    }
+  },
+  "MAGIC_DEF_LABELS": false,
+  "MAGIC_WRITE_LEF_PINONLY": true,
+  "RUN_KLAYOUT_XOR": false,
+  "PDN_MULTILAYER": false,
+  "PDN_VWIDTH": 1.6,
+  "PDN_VPITCH": 80,
+  "PDN_VOFFSET": 5,
+  "PDN_HORIZONTAL_HALO": 2,
+  "PDN_VERTICAL_HALO": 2,
+  "//synth_checks": "ua[1] is intentionally driven by 4 parallel tri-state (open-drain) cells -> multi-driver check is expected",
+  "ERROR_ON_SYNTH_CHECKS": false,
+  "FP_MACRO_HORIZONTAL_HALO": 3,
+  "FP_MACRO_VERTICAL_HALO": 3
+}

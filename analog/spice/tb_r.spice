@@ -1,0 +1,15 @@
+* resistor + cap value check
+.include ./corner.inc
+.include nfc_afe.spice
+V1 a 0 1
+XR a 0 0 nfc_res320k
+V2 b 0 AC 1
+XC b 0 nfc_cap1p
+.control
+op
+print -1/i(V1)
+ac lin 1 13.56meg 13.56meg
+let c = -imag(i(V2))/(2*pi*13.56e6)
+print c
+.endc
+.end

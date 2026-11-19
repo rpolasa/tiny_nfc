@@ -1,0 +1,63 @@
+magic
+tech sky130A
+magscale 1 2
+timestamp 1795054851
+<< checkpaint >>
+rect -1313 4726 1775 7675
+rect -1426 4720 1775 4726
+rect -1430 4540 1775 4720
+rect -1440 1740 1775 4540
+rect -1313 -1313 1775 1740
+<< locali >>
+rect -180 3240 16 3280
+rect -180 3040 -150 3240
+rect -50 3040 16 3240
+rect -180 3000 16 3040
+<< viali >>
+rect -150 3040 -50 3240
+<< metal1 >>
+rect -166 3450 -34 3466
+rect -166 3350 -150 3450
+rect -50 3350 -34 3450
+rect -166 3240 -34 3350
+rect -166 3040 -150 3240
+rect -50 3040 -34 3240
+rect -166 3024 -34 3040
+rect 84 334 210 350
+rect 84 240 100 334
+rect 194 240 210 334
+rect 84 224 210 240
+rect 252 334 378 350
+rect 252 240 268 334
+rect 362 240 378 334
+rect 252 224 378 240
+<< via1 >>
+rect -150 3350 -50 3450
+rect 100 240 194 334
+rect 268 240 362 334
+<< metal2 >>
+rect 240 6080 390 6240
+rect -170 3450 -30 3460
+rect -170 3350 -150 3450
+rect -50 3350 -30 3450
+rect -170 3320 -30 3350
+rect 80 334 214 374
+rect 80 240 100 334
+rect 194 240 214 334
+rect 80 200 214 240
+rect 260 334 370 6080
+rect 260 240 268 334
+rect 362 240 370 334
+rect 260 200 370 240
+use sky130_fd_pr__res_xhigh_po_0p35_Q9WHA8  xdev
+timestamp 1795054851
+transform 1 0 231 0 1 3181
+box -284 -3234 284 3234
+<< labels >>
+flabel metal2 80 200 214 374 0 FreeSans 160 0 0 0 r0
+port 1 nsew signal bidirectional
+flabel metal2 240 6080 390 6240 0 FreeSans 160 0 0 0 r1
+port 2 nsew signal bidirectional
+flabel metal2 -170 3320 -30 3460 0 FreeSans 160 0 0 0 vsub
+port 3 nsew signal bidirectional
+<< end >>

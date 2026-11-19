@@ -1,0 +1,31 @@
+* tb_afe.spice - transient: carrier through TT pad path with one worst-case (shortest) ISO14443A pause
+* params: amp (V peak at pin), qtag (antenna loaded Q), tpause (t1, 2.06u = 28/fc min)
+.param corner_vdd=1.8 amp=0.6 qtag=10 tpause=2.06u
+.include ./corner.inc
+.include /foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/spice/sky130_fd_sc_hd.spice
+.include nfc_afe.spice
+.option temp={tempc}
+VDD vdd 0 {corner_vdd}
+.param w=8.5199e7 tau={2*qtag/w}
+Benv env 0 V = { (time<2u) ? 1 : (time<2u+tpause) ? exp(-(time-2u)/tau) : 1-(1-exp(-tpause/tau))*exp(-(time-2u-tpause)/tau) }
+Bpin pinx 0 V = { 0.9 + amp*v(env)*sin(w*time) }
+Rpad pinx pad 500
+Cpad pad 0 5p
+Xafe pad lmp clk pause lm vdd 0 nfc_afe
+Vlm lm 0 PULSE(0 {corner_vdd} 5.0u 1n 1n 0.59u 1.18u)
+Rlmload lmp vdd 1k
+.tran 0.05n 6u
+.control
+run
+meas tran iavg AVG i(VDD) from=0.5u to=1.9u
+meas tran t_on WHEN v(pause)=0.9 RISE=1 from=2u
+meas tran t_off WHEN v(pause)=0.9 FALL=1 from=2.1u
+meas tran vtmax MAX v(xafe.vt) from=1u to=1.9u
+meas tran vlm_on MIN v(lmp) from=5.1u to=5.5u
+let tdet = t_on - 2e-6
+let trel = t_off - 2e-6 - tpause
+let margin = 2e-6 + tpause - t_on
+print tdet trel margin
+wrdata tb_afe_out.txt v(clk) v(pause) v(xafe.vt) v(xafe.a1) v(xafe.pls)
+.endc
+.end

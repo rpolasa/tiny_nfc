@@ -1,0 +1,39 @@
+VERSION 5.7 ;
+  NOWIREEXTENSIONATPIN ON ;
+  DIVIDERCHAR "/" ;
+  BUSBITCHARS "[]" ;
+MACRO nfc_cap1p
+  # finalized by add_prb.py
+  CLASS BLOCK ;
+  FOREIGN nfc_cap1p ;
+  ORIGIN 0.000 0.000 ;
+  SIZE 28.560 BY 26.800 ;
+  PIN c1
+    DIRECTION INOUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER met4 ;
+        RECT 3.100 3.100 23.700 23.700 ;
+    END
+  END c1
+  PIN c0
+    DIRECTION INOUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER met4 ;
+        RECT 25.360 10.700 25.840 15.700 ;
+    END
+  END c0
+  OBS
+      LAYER met3 ;
+        RECT 0.000 0.000 28.560 26.800 ;
+      LAYER met3 ;
+        RECT 2.700 2.700 25.860 24.100 ;
+      LAYER met4 ;
+        RECT 24.100 16.100 25.840 24.040 ;
+        RECT 24.100 10.300 24.960 16.100 ;
+        RECT 24.100 2.760 25.840 10.300 ;
+  END
+END nfc_cap1p
+END LIBRARY
+

@@ -1,0 +1,29 @@
+; nfc_reader.pio - tiny_nfc stage P: ISO 14443A reader (PCD) PHY on RP2350 PIO (clk_sys 150 MHz)
+;
+; One carrier period = 11 clk_sys cycles = 13.636 MHz (6 high + 5 low).  Every period the SM
+;   * takes one bit from the TX bit stream (autopull, LSB first): 1 = carrier on, 0 = pause
+;   * samples the LM sense input once (autopush, LSB first)
+; so TX word k and RX word k describe the same 32 carrier periods.  Both streams run from endless
+; DMA rings; the firmware only clears the pause bits of a frame in the TX ring.
+;
+; SET pins (base GP10, count 3):
+;   GP10  gated carrier  -> tag carrier input (P1: jumper to GP2)
+;   GP11  free-running clock (never gated)  -> TT clk in emulation mode (P3)
+;   GP12  pause level (1 during a pause)     -> TT ui[1] PAUSE_IN in emulation mode (P3)
+; IN pin: GP13 = LM sense (P1: jumper from GP4/GP5, P3: TT uo[0])
+;
+; SPDX-License-Identifier: Apache-2.0
+.program nfc_reader
+.wrap_target
+top:
+    out x, 1                ; 1
+    jmp !x off              ; 1
+    set pins, 3      [5]    ; 6   carrier=1 clk=1 pause=0
+    set pins, 0             ; 1
+    in pins, 1              ; 1   sample LM
+    jmp top                 ; 1   = 11
+off:
+    set pins, 6      [5]    ; 6   carrier=0 clk=1 pause=1
+    set pins, 4             ; 1
+    in pins, 1       [1]    ; 2   sample LM   = 11
+.wrap

@@ -1,0 +1,80 @@
+; nfc_tag.pio - tiny_nfc stage P: ISO 14443A tag PHY on RP2350 PIO (clk_sys 150 MHz, clkdiv 1)
+;
+; Two state machines in PIO0, both following the carrier EDGE BY EDGE so that everything is
+; counted in carrier cycles exactly like the silicon (whose clock *is* the carrier):
+;
+;   nfc_tag_rx : missing-pulse detector + carrier-cycle counter            (= nfc_afe MPD + nfc_rx cnt)
+;   nfc_tag_tx : carrier-synchronous load modulation, one slot = 8 cycles  (= nfc_tx, fc/16 subcarrier)
+;
+; Pins (set by main.c):
+;   carrier in  GP2  : IN base of both SMs and JMP pin of nfc_tag_rx
+;   PAUSE  out  GP3  : SET pin of nfc_tag_rx (debug / logic analyser; = uo[2] of the chip)
+;   LM     out  GP4 (external Q1) or GP5 (on-chip-like Q2): OUT/SET pin of nfc_tag_tx
+;
+; SPDX-License-Identifier: Apache-2.0
+
+; ---------------------------------------------------------------------------------------------
+; nfc_tag_rx
+;   OSR = N (constant, preloaded by firmware) : FDT point = N+1 carrier rising edges after a pause end
+;   X   = down-counter of carrier rising edges since the last pause end (reloaded with N)
+;   Y   = poll counter of the missing-pulse detector
+;   When no carrier edge is seen for MPD polls (2 clk each, 13.3 ns) the carrier is declared absent:
+;   PAUSE pin -> 1; the next rising edge ends the pause: PAUSE -> 0, X is pushed (edges = N - X, mod 2^32)
+;   and X is reloaded.  When X passes 0 (FDT point) IRQ 1 is raised for nfc_tag_tx.
+;   The two "set y" instructions are patched by firmware with the MPD timeout (cfg mpd=, 1..31).
+; ---------------------------------------------------------------------------------------------
+.program nfc_tag_rx
+.wrap_target
+public cycle:
+    set y, 16               ; [patched] MPD timeout while carrier high
+lo_poll:
+    jmp pin lo_wait         ; still high
+    jmp hi_arm              ; went low
+lo_wait:
+    jmp y-- lo_poll
+    jmp pause               ; stuck high -> pause
+public hi_arm:
+    set y, 16               ; [patched] MPD timeout while carrier low
+hi_poll:
+    jmp pin edge            ; rising edge
+    jmp y-- hi_poll
+pause:                      ; stuck low (fall through) or stuck high -> carrier absent
+    set pins, 1             ; PAUSE = 1
+    wait 0 pin 0
+    wait 1 pin 0            ; carrier back: first rising edge = pause end
+    set pins, 0             ; PAUSE = 0
+    mov isr, x
+    push noblock            ; report the interval
+    mov x, osr              ; restart the count
+.wrap
+edge:
+    jmp x-- cycle           ; count the edge
+    irq set 1               ; X was 0: FDT point reached -> start reply (if one is queued)
+    jmp cycle
+
+; ---------------------------------------------------------------------------------------------
+; nfc_tag_tx
+;   X = 0 (sentinel: "pull noblock" on an empty FIFO copies X)
+;   Reply in TX FIFO: word0 = S (number of slots - 1, >= 1), then ceil((S+1)/32) words of slot bits,
+;   LSB first.  Slot k drives the LM pin for 8 carrier cycles.  The last slot must be 0.
+;   If the FIFO is empty at the FDT point nothing is sent (no reply pending).
+;   Program sizes: nfc_tag_rx 18 + nfc_tag_tx 12 = 30 of the 32 instruction slots of PIO0.
+; ---------------------------------------------------------------------------------------------
+.program nfc_tag_tx
+.wrap_target
+idle:
+    wait 1 irq 1            ; FDT point (flag cleared on wake)
+    pull noblock            ; reply header, or X (= 0) if nothing is queued
+    out y, 32
+    jmp !y idle
+slot:
+    pull ifempty block      ; next 32 slots when the OSR is used up
+    out pins, 1             ; LM for this slot (the last slot is always 0 -> LM ends low)
+    set x, 7
+edges:
+    wait 0 pin 0
+    wait 1 pin 0
+    jmp x-- edges           ; 8 carrier rising edges per slot
+    jmp y-- slot
+    set x, 0                ; restore the empty-FIFO sentinel
+.wrap

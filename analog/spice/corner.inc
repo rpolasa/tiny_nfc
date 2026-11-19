@@ -1,0 +1,2 @@
+.lib /foss/pdks/sky130A/libs.tech/ngspice/sky130.lib.spice tt
+.param tempc=27
