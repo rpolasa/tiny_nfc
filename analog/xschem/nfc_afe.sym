@@ -1,0 +1,33 @@
+v {xschem version=3.4.4 file_version=1.2}
+G {}
+K {type=subcircuit
+format="@name @pinlist @symname"
+template="name=x1"
+}
+V {}
+S {}
+E {}
+P 4 5 -80 -40 80 -40 80 40 -80 40 -80 -40 {}
+B 5 -102.5 -22.5 -97.5 -17.5 {name=rf_in dir=in}
+L 4 -100 -20 -80 -20 {}
+T {rf_in} -76 -26 0 0 0.2 0.2 {}
+B 5 97.5 17.5 102.5 22.5 {name=lm_pad dir=inout}
+L 4 80 20 100 20 {}
+T {lm_pad} 76 14 0 1 0.2 0.2 {}
+B 5 97.5 -22.5 102.5 -17.5 {name=clk_out dir=out}
+L 4 80 -20 100 -20 {}
+T {clk_out} 76 -26 0 1 0.2 0.2 {}
+B 5 97.5 -2.5 102.5 2.5 {name=pause_out dir=out}
+L 4 80 0 100 0 {}
+T {pause_out} 76 -6 0 1 0.2 0.2 {}
+B 5 -102.5 17.5 -97.5 22.5 {name=lm_in dir=in}
+L 4 -100 20 -80 20 {}
+T {lm_in} -76 14 0 0 0.2 0.2 {}
+B 5 -22.5 57.5 -17.5 62.5 {name=VDD dir=inout}
+L 4 -20 40 -20 60 {}
+T {VDD} -26 36 3 0 0.2 0.2 {}
+B 5 17.5 57.5 22.5 62.5 {name=VSS dir=inout}
+L 4 80 60 20 60 {}
+T {VSS} 76 54 0 1 0.2 0.2 {}
+T {@symname} -76 -58 0 0 0.25 0.25 {}
+T {@name} -76 44 0 0 0.25 0.25 {}
