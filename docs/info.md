@@ -11,8 +11,9 @@ tiny_nfc is a semi-passive ISO/IEC 14443A tag with an NFC Forum Type 2 memory, b
 * **Protocol core** - runs on the recovered carrier clock, which stops during pauses as in a passive tag. Pauses are
   captured by an asynchronously set flag; bits are decoded from carrier-cycle counts between pause ends (modified
   Miller). It implements REQA/WUPA, full bit-oriented anticollision with a 7-byte UID (cascade levels 1+2), SELECT,
-  HLTA, and Type 2 READ/WRITE with ACK/NAK. Responses (Manchester on an fc/16 = 847.5 kHz subcarrier) start exactly
-  1172 or 1236 carrier cycles after the last pause.
+  HLTA, and Type 2 READ/WRITE with ACK/NAK. Responses (Manchester on an fc/16 = 847.5 kHz subcarrier) start 1172 or
+  1236 carrier cycles after the last pause (exact in emulation mode; in RF mode the pause-detector release adds
+  1-3 cycles, which FDT_TRIM on ui[3:2] can take back).
 * **Memory** - 16 pages x 4 bytes: UID, lock bytes (OTP), CC (E1 10 06 00), and an NDEF URI record
   "https://tinytapeout.com". Pages 4-5 are writable; pages 6-15 are ROM and statically locked (RW_PAGES = 2 fits 1x2).
 * **Load modulation** - drives an on-chip open-drain switch on ua[1] (4 x einvp_8, ~70 Ohm, plus the TT analog path)

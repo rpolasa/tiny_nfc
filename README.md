@@ -14,7 +14,7 @@ core clocked by the recovered carrier. Top module `tt_um_rakesh_tiny_nfc`, shutt
 |---|---|
 | Footprint | TT analog 1x2 (161 × 225.76 µm), 2 analog pins: `ua[0]` RF_IN, `ua[1]` LM |
 | Protocol | REQA/WUPA, 7-byte UID cascade with bit-split anticollision, SELECT, READ, WRITE, HLTA; NDEF URI record preloaded |
-| Frame delay time | 1172 / 1236 carrier cycles, exact (RTL and gate level) |
+| Frame delay time | 1172 / 1236 carrier cycles: exact in emulation mode (RTL and gate level); RF mode +1 to +3 cycles from the pause-detector release (RTL with AFE-derived timing), trimmable with FDT_TRIM (ui[3:2]) |
 | Magic / KLayout DRC | 0 / 0 |
 | LVS (Netgen) | match |
 | STA (LibreLane 3.0.14, 9 corners, 50 ns) | setup +32.8 ns, hold +0.11 ns |
