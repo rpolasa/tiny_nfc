@@ -69,3 +69,22 @@ Status:
 - Magic DRC (drc(full)) clean.
 - LVS matches uniquely, 112 merged devices and 63 nets, with no property errors.
 - Chip-level Magic + KLayout DRC and LVS clean on the 2x2 tile.
+
+## Monte Carlo mismatch (`mc/`)
+
+All MOSFETs get per-instance mismatch: the sky130 `mc_mm_switch=1` models, used through a reduced per-corner
+library like `mc/example_tt_mm.lib.spice`. Resistors and MIM caps stay at typical; the PDK has no mismatch
+model for them. Full numbers are in `mc/summary.txt`.
+
+| | tt 27 C 1.8 V (100) | ss -40 C 1.62 V (50) |
+|---|---|---|
+| False pauses | 0 | 0 |
+| Pause margin, min / mean - 3 sd | 0.50 / 0.41 us | 0.48 / 0.34 us |
+| pause_out release | 0.50-0.65 ns | 0.90-1.15 ns |
+| Sensitivity (clocking starts), mean / max | 9.3 / 14.3 mV (+1 draw > 20 mV) | 9.2 / 17.5 mV |
+| Test-mux buffer offset at 0.9 V, mean / sd | -1 / 7 mV | -39 / 7 mV |
+| Supply current, mean / sd | 47 / 2.5 uA | 34 / 1.9 uA |
+
+A further 150 reproducible (seeded) samples at tt all clock continuously below 20 mV: mean 8.8 mV, max 17.1 mV.
+That puts the >20 mV tail at no more than about 1 in 250. Even such a sample has several times the margin
+against the 128 mV pk the pin still sees during load modulation at 1.5 A/m (full-chip run).

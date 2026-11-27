@@ -1,0 +1,29 @@
+== mc_tt27.csv: 100 samples
+  I_uA        mean   47.172  sd   2.469  min   42.318  max   54.509  mean-3sd   39.766  mean+3sd   54.578
+  a2_off_mV   mean    1.375  sd  27.239  min  -78.755  max   52.342  mean-3sd  -80.342  mean+3sd   83.092
+  buf_off_mV  mean   -1.105  sd   6.910  min  -19.957  max   16.701  mean-3sd  -21.836  mean+3sd   19.626
+  margin_us   mean    0.678  sd   0.088  min    0.498  max    0.928  mean-3sd    0.414  mean+3sd    0.942
+  release_ns  mean    0.561  sd   0.029  min    0.497  max    0.649  mean-3sd    0.473  mean+3sd    0.649
+  sens_mV     mean    9.323  sd   9.297  min    5.248  max   99.000  mean-3sd  -18.569  mean+3sd   37.215
+  false pauses 0/100;  margin<=0 0;  sens>15mV 1
+== mc_ss-40.csv: 50 samples
+  I_uA        mean   34.078  sd   1.934  min   29.673  max   37.426  mean-3sd   28.276  mean+3sd   39.881
+  a2_off_mV   mean   -5.450  sd  26.002  min  -58.759  max   82.190  mean-3sd  -83.456  mean+3sd   72.556
+  buf_off_mV  mean  -39.241  sd   7.294  min  -54.891  max  -24.570  mean-3sd  -61.122  mean+3sd  -17.360
+  margin_us   mean    0.661  sd   0.107  min    0.478  max    0.876  mean-3sd    0.339  mean+3sd    0.983
+  release_ns  mean    1.021  sd   0.082  min    0.900  max    1.150  mean-3sd    0.775  mean+3sd    1.267
+  sens_mV     mean    9.197  sd   3.172  min    5.021  max   17.483  mean-3sd   -0.318  mean+3sd   18.712
+  false pauses 0/50;  margin<=0 0;  sens>15mV 3
+
+== sens_tail_tt27.csv: 150 seeded samples, tt 27 C 1.8 V, ramp 0->20 mV pk
+  all 150 clock continuously below 20 mV: mean 8.79 sd 2.48 min 4.99 max 17.06 (99th pct 15.6) mV
+
+Notes
+- mc_tt27.csv was run with 'set rndseed' in .spiceinit, which ngspice ignores: every simulation of a
+  sample is an independent mismatch draw (distributions valid, per-sample correlations not, not reproducible).
+  One such draw (seed 33, sensitivity ramp) did not clock continuously by 20 mV. mc_ss-40.csv and
+  sens_tail_tt27.csv use '.option seed=N' (reproducible, one draw per sample).
+- Mismatch covers all MOSFETs (sky130 mc_mm_switch=1 models from open_pdks libs.ref); xhigh resistors and
+  MIM capacitors have no mismatch model and stay at typical.
+- buf_off_mV at ss -40 C / 1.62 V is a systematic -39 mV at 0.9 V input (near the top of the buffer's range
+  at 1.62 V); the spread is 7 mV sd at both corners.
