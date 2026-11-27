@@ -7,7 +7,7 @@ project:
   language:     "Verilog + custom analog (std-cell AFE, poly-R / MIM-C macros)"
   clock_hz:     13560000
 
-  tiles: "1x2"
+  tiles: "2x2"
 
   analog_pins: 2
   uses_vapwr: false
