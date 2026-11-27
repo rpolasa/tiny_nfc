@@ -1,0 +1,6 @@
+* post-layout (magic C extraction) wrapper with the schematic port order
+* (ngspice resolves .include relative to this file)
+.include nfc_afe_ana_pex.spice
+.subckt nfc_afe_ana_pexw rf_in clk_out pause_out tm_out tm_ext tm_s1 tm_s2 tm_s3 tm_s4 tm_s5 tm_s6 tm_s7 tm_buf tm_byp VDD VSS
+X1 VDD VSS clk_out pause_out rf_in tm_buf tm_byp tm_ext tm_out tm_s1 tm_s2 tm_s3 tm_s4 tm_s5 tm_s6 tm_s7 nfc_afe_ana
+.ends

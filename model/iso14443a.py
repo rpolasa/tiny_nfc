@@ -115,7 +115,7 @@ def fdt_cycles(last_bit_one):
     return 9 * BIT + (84 if last_bit_one else 20)
 
 # ---------------------------------------------------------------- Type 2 tag memory image
-def default_memory(uid7, rw_pages=2):
+def default_memory(uid7, rw_pages=12):
     """64-byte NFC Forum Type 2 static memory (16 pages x 4 bytes), NDEF URI record."""
     cl1 = [0x88] + uid7[0:3]
     bcc0 = cl1[0] ^ cl1[1] ^ cl1[2] ^ cl1[3]

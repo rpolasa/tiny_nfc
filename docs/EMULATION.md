@@ -1,5 +1,8 @@
 # tiny_nfc — Emulation Checkpoint Plan (Pico 2 W, then iCEBreaker / iCE40UP5K)
 
+> **2x2 build (27 Nov 2026):** the chip now has 48 bytes of writable memory (pages 4-15, i.e. `cfg rw=12`), no on-chip load-modulation switch (ua[1] is the analog test-mux output; LM only via uo[0] and an external MOSFET, so the `lm=onchip` / 575 ohm on-chip-equivalent experiments no longer apply to silicon), and a transistor-level AFE (selected by default, uio[1]=0) besides the std-cell one. Hybrid mode (uio[0]=1) takes the pause from ui[1] while the core runs on the AFE clock.
+
+
 **Checkpoint goal:** before the TTSKY26e submission (30 Nov 2026), prove on real hardware that the
 *exact* RTL that goes to silicon (`src/nfc_core.v`, `nfc_rx.v`, `nfc_tx.v`) is read by real
 readers and phones, and freeze the open decisions that only hardware can settle.

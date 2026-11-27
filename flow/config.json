@@ -1,9 +1,10 @@
 {
-  "//": "LibreLane 3.0.14 mixed-signal hardening of tt_um_rakesh_tiny_nfc on the TT sky130 analog 1x2 template (minimum analog size)",
+  "//": "LibreLane 3.0.14 mixed-signal hardening of tt_um_rakesh_tiny_nfc on the TT sky130 analog 2x2 template: transistor-level AFE hard macro (u_ana) + std-cell fallback AFE + protocol core",
   "DESIGN_NAME": "tt_um_rakesh_tiny_nfc",
   "VERILOG_FILES": [
     "dir::../src/nfc_top.v",
     "dir::../src/nfc_afe.v",
+    "dir::../src/nfc_afe_ana.v",
     "dir::../src/nfc_core.v",
     "dir::../src/nfc_rx.v",
     "dir::../src/nfc_tx.v"
@@ -13,10 +14,10 @@
   "DIE_AREA": [
     0,
     0,
-    161.0,
+    334.88,
     225.76
   ],
-  "FP_DEF_TEMPLATE": "dir::tt_analog_1x2.def",
+  "FP_DEF_TEMPLATE": "dir::tt_analog_2x2.def",
   "TOP_MARGIN_MULT": 1,
   "BOTTOM_MARGIN_MULT": 1,
   "LEFT_MARGIN_MULT": 6,
@@ -31,12 +32,12 @@
   "CLOCK_PORT": "clk",
   "CLOCK_NET": "core_clk",
   "CLOCK_PERIOD": 50,
-  "PL_TARGET_DENSITY_PCT": 62,
+  "PL_TARGET_DENSITY_PCT": 55,
   "GRT_ALLOW_CONGESTION": true,
   "RUN_CTS": true,
   "DESIGN_REPAIR_BUFFER_INPUT_PORTS": false,
   "DESIGN_REPAIR_BUFFER_OUTPUT_PORTS": false,
-  "RSZ_DONT_TOUCH_RX": "u_afe.*|ua.*",
+  "RSZ_DONT_TOUCH_RX": "u_afe.*|ua.*|tm_ext_vt",
   "RUN_LINTER": true,
   "LINTER_INCLUDE_PDK_MODELS": true,
   "MACROS": {
@@ -48,17 +49,17 @@
         "dir::../analog/layout/nfc_cap1p.lef"
       ],
       "instances": {
-        "u_afe.xct": {
+        "u_afe.xcin": {
           "location": [
-            100.5,
-            10
+            176,
+            8
           ],
           "orientation": "N"
         },
-        "u_afe.xcin": {
+        "u_afe.xct": {
           "location": [
-            129.5,
-            10
+            207,
+            8
           ],
           "orientation": "N"
         }
@@ -74,22 +75,39 @@
       "instances": {
         "u_afe.xrt": {
           "location": [
-            147.3,
+            176,
             42
           ],
           "orientation": "N"
         },
         "u_afe.xrf1": {
           "location": [
-            150.9,
+            179.6,
             42
           ],
           "orientation": "N"
         },
         "u_afe.xrf2": {
           "location": [
-            154.5,
+            183.2,
             42
+          ],
+          "orientation": "N"
+        }
+      }
+    },
+    "nfc_afe_ana": {
+      "gds": [
+        "dir::../analog/layout/nfc_afe_ana/nfc_afe_ana.gds"
+      ],
+      "lef": [
+        "dir::../analog/layout/nfc_afe_ana/nfc_afe_ana.lef"
+      ],
+      "instances": {
+        "u_ana": {
+          "location": [
+            85,
+            4
           ],
           "orientation": "N"
         }
@@ -105,8 +123,17 @@
   "PDN_VOFFSET": 5,
   "PDN_HORIZONTAL_HALO": 2,
   "PDN_VERTICAL_HALO": 2,
-  "//synth_checks": "ua[1] is intentionally driven by 4 parallel tri-state (open-drain) cells -> multi-driver check is expected",
+  "//synth_checks": "ua[0] feeds both AFEs and ua[1] is the analog test-mux output of u_ana (inout nets)",
   "ERROR_ON_SYNTH_CHECKS": false,
   "FP_MACRO_HORIZONTAL_HALO": 3,
-  "FP_MACRO_VERTICAL_HALO": 3
+  "FP_MACRO_VERTICAL_HALO": 3,
+  "PDN_CFG": "dir::pdn_cfg.tcl",
+  "PDN_MACRO_CONNECTIONS": [
+    "u_ana VDPWR VGND VDD VSS"
+  ],
+  "RUN_POST_GRT_DESIGN_REPAIR": true,
+  "EXTRA_EXCLUDED_CELLS": [
+    "sky130_fd_sc_hd__clkdlybuf4s*"
+  ],
+  "//excluded": "keep the resizer from using clkdlybuf4s* as fanout buffers (the std-cell AFE instantiates clkdlybuf4s50_1 directly)"
 }

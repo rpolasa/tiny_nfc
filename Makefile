@@ -7,7 +7,8 @@
 #   make corners    AFE PVT sweep (7 corners) -> analog/spice/corners.csv
 #   make macros     passive macros (poly R, MIM C): magic gen + DRC + GDS/LEF/SPICE
 #   make lvs-macros netgen LVS of the macros against their schematics
-#   make harden     LibreLane: synth, floorplan (TT analog 1x2 template), PnR, signoff
+#   make afe-ana    transistor-level AFE macro: layout generation, DRC, LVS, PEX (analog/layout/nfc_afe_ana)
+#   make harden     LibreLane: synth, floorplan (TT analog 2x2 template), PnR, signoff
 #   make gl         gate-level cocotb test on the hardened netlist
 #   make submit     copy final GDS/LEF into gds/ lef/ for the TT custom_gds action
 PDK_ROOT ?= /foss/pdks
@@ -17,7 +18,7 @@ MAGIC    := magic -dnull -noconsole -rcfile $(MAGICRC)
 TOP      := tt_um_rakesh_tiny_nfc
 RUN      ?= final
 
-.PHONY: model rtl afe corners macros lvs-macros harden gl submit all
+.PHONY: model rtl afe afe-ana corners macros lvs-macros harden gl submit all
 all: model rtl macros harden submit
 
 model:
@@ -25,6 +26,10 @@ model:
 
 rtl:
 	$(MAKE) -C test
+	$(MAKE) -C test TOP=yes
+
+afe-ana:
+	cd analog/layout/nfc_afe_ana && PDK_ROOT=$(PDK_ROOT) ./build.sh
 
 afe:
 	cd analog/spice && sed -i 's#^.lib .*sky130.lib.spice#.lib $(PDK_ROOT)/$(PDK)/libs.tech/ngspice/sky130.lib.spice#' corner.inc && ngspice -b tb_afe.spice
@@ -44,6 +49,7 @@ harden:
 
 gl:
 	$(MAKE) -C test GATES=yes RUN=$(RUN)
+	$(MAKE) -C test TOP=yes GATES=yes RUN=$(RUN)
 
 submit:
 	cp flow/runs/$(RUN)/final/gds/$(TOP).gds gds/

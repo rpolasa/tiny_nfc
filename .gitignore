@@ -23,3 +23,5 @@ analog/layout/.old/
 analog/layout/*.ext
 analog/spice/*.raw
 analog/spice/*.log
+analog/layout/nfc_afe_ana/work/
+test/*.log

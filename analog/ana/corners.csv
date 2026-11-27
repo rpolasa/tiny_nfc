@@ -1,0 +1,8 @@
+corner,temp,vdd,I_uA,ringdown_us,tmpd_ns,detect_us,margin_us,release_ns,false_pause,edges_15mV_1us_exp27,false_pause_15mV
+tt,27,1.8,46.5,1.27,174,1.45,0.614,0.589,False,27,False
+ss,125,1.62,58.5,1.28,159,1.44,0.624,0.95,False,27,False
+ss,-40,1.62,33.4,1.27,213,1.49,0.572,1.05,False,27,False
+ff,-40,1.98,60.9,1.57,187,1.75,0.308,0.406,False,27,False
+ff,125,1.98,69.3,1.27,148,1.42,0.64,0.465,False,27,False
+sf,27,1.8,46.5,1.27,166,1.44,0.622,0.587,False,27,False
+fs,27,1.8,56.2,1.39,183,1.57,0.488,0.545,False,27,False

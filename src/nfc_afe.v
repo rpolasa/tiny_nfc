@@ -1,4 +1,5 @@
 // nfc_afe.v - NFC analog front end, structural (sky130_fd_sc_hd cells + 2 passive macros)
+// Fallback AFE (selected with uio[1]=1); the primary AFE is the transistor-level nfc_afe_ana macro.
 // Mirrors analog/spice/nfc_afe.spice exactly (same instance names) for LVS/simulation.
 //
 //  rf_in --| nfc_cap1p |-- g1 --[inv_1]-- a1 --[Schmitt]-- q --[clkbuf_2]--> clk_out
@@ -6,7 +7,8 @@
 //                                                             +-[8 x dlybuf]-XOR-> pls (~3 ns)
 //  hi --[nfc_res320k]-- vt --[nfc_cap1p]-- VGND ;  einvp_8(A=hi,TE=pls) discharges vt
 //  vt --[Schmitt]-- p --[buf_2]--> pause_out           (missing-pulse detector)
-//  4 x einvp_8 (A=hi, TE=lm_in) : open-drain pull-down of lm_pad (load modulation)
+//  vt is also brought out (vt_mon) to the analog test mux in nfc_afe_ana.
+//  No on-chip load-modulation switch: LM drives an external MOSFET from uo[0].
 //
 // The Schmitt trigger is built from an OR4 (low threshold, 4 series PMOS) and a NAND4
 // (high threshold, 4 series NMOS) with all inputs tied, feeding an SR latch of NAND2s.
@@ -49,10 +51,9 @@ module nfc_afe (
     inout  wire VSS,
 `endif
     inout  wire rf_in,
-    inout  wire lm_pad,
     output wire clk_out,
     output wire pause_out,
-    input  wire lm_in
+    inout  wire vt_mon      // timer node, analog (to the test mux only)
 );
     wire hi, lo, g1, a1, rfm, q, d1, d2, d3, d4, d5, d6, d7, d8, pls, vt, p;
 
@@ -102,11 +103,7 @@ module nfc_afe (
     nfc_schmitt xs2 (`SPWR .in(vt), .out(p));
     (* keep *) sky130_fd_sc_hd__buf_2 xb2 (.A(p), .X(pause_out) `PWR);
 
-    // ---- load modulation switch (open drain)
-    (* keep *) sky130_fd_sc_hd__einvp_8 xlm0 (.A(hi), .TE(lm_in), .Z(lm_pad) `PWR);
-    (* keep *) sky130_fd_sc_hd__einvp_8 xlm1 (.A(hi), .TE(lm_in), .Z(lm_pad) `PWR);
-    (* keep *) sky130_fd_sc_hd__einvp_8 xlm2 (.A(hi), .TE(lm_in), .Z(lm_pad) `PWR);
-    (* keep *) sky130_fd_sc_hd__einvp_8 xlm3 (.A(hi), .TE(lm_in), .Z(lm_pad) `PWR);
+    assign vt_mon = vt;
 
 `undef PWR
 `undef SPWR

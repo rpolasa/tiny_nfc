@@ -1,5 +1,8 @@
 # tiny_nfc — stage P: Raspberry Pi Pico 2 W emulation
 
+> **2x2 build (27 Nov 2026):** the chip now has 48 bytes of writable memory (pages 4-15, i.e. `cfg rw=12`), no on-chip load-modulation switch (ua[1] is the analog test-mux output; LM only via uo[0] and an external MOSFET, so the `lm=onchip` / 575 ohm on-chip-equivalent experiments no longer apply to silicon), and a transistor-level AFE (selected by default, uio[1]=0) besides the std-cell one. Hybrid mode (uio[0]=1) takes the pause from ui[1] while the core runs on the AFE clock.
+
+
 The Pico 2 W runs the tiny_nfc tag (a line-by-line C port of `src/nfc_rx.v`, `nfc_core.v`, `nfc_tx.v`)
 on a PIO front end that follows the 13.56 MHz carrier edge by edge, so the tag answers with
 cycle-exact FDT exactly like the silicon. A PIO reader on the same board checks it (P1) and later drives

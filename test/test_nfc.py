@@ -206,18 +206,34 @@ async def full_session(dut, mode, **kw):
     assert r == [0x0A], f"WRITE ACK {r}"
     r, _, _ = await txrx(rd, iso.std_frame_bits(with_crc([0x30, 4])))
     assert r[4:8] == [0xDE, 0xAD, 0xBE, 0xEF], f"readback {r}"
-    # WRITE to UID page -> NAK
-    r, _, _ = await txrx(rd, iso.std_frame_bits(with_crc([0xA2, 0, 1, 2, 3, 4])), short4=True)
-    assert r == [0x00], f"NAK {r}"
-    # lock page 5 (lock0 bit5) then try to write -> NAK
-    r, _, _ = await txrx(rd, iso.std_frame_bits(with_crc([0xA2, 2, 0, 0, 0x20, 0])), short4=True)
+    # WRITE to UID page / CC page -> NAK
+    for pg in (0, 3):
+        r, _, _ = await txrx(rd, iso.std_frame_bits(with_crc([0xA2, pg, 1, 2, 3, 4])), short4=True)
+        assert r == [0x00], f"NAK page {pg}: {r}"
+    # last data page (15) is writable in the 48-byte RW build; READ 15 rolls over to pages 0..2
+    r, _, _ = await txrx(rd, iso.std_frame_bits(with_crc([0xA2, 15, 0x11, 0x22, 0x33, 0x44])), short4=True)
+    assert r == [0x0A], f"WRITE 15 {r}"
+    r, _, _ = await txrx(rd, iso.std_frame_bits(with_crc([0x30, 15])))
+    assert r[0:4] == [0x11, 0x22, 0x33, 0x44] and r[4:8] == mem[0:4], f"READ 15 rollover {r}"
+    # page 10 (middle of the RW area)
+    r, _, _ = await txrx(rd, iso.std_frame_bits(with_crc([0xA2, 10, 0xA5, 0x5A, 0xC3, 0x3C])), short4=True)
+    assert r == [0x0A], f"WRITE 10 {r}"
+    r, _, _ = await txrx(rd, iso.std_frame_bits(with_crc([0x30, 8])))
+    assert r[8:12] == [0xA5, 0x5A, 0xC3, 0x3C], f"readback 10 {r}"
+    # lock page 5 (lock0 bit5) and page 12 (lock1 bit4), then try to write -> NAK; page 13 still writable
+    r, _, _ = await txrx(rd, iso.std_frame_bits(with_crc([0xA2, 2, 0, 0, 0x20, 0x10])), short4=True)
     assert r == [0x0A]
-    r, _, _ = await txrx(rd, iso.std_frame_bits(with_crc([0xA2, 5, 1, 2, 3, 4])), short4=True)
-    assert r == [0x00], f"locked page write {r}"
-    # WRITE to a ROM page (page 10) -> NAK
-    r, _, _ = await txrx(rd, iso.std_frame_bits(with_crc([0xA2, 10, 1, 2, 3, 4])), short4=True)
-    assert r == [0x00], f"ROM page write {r}"
-    log.info(f"[{mode}] WRITE / ACK / NAK / lock / ROM-page NAK OK")
+    r, _, _ = await txrx(rd, iso.std_frame_bits(with_crc([0x30, 2])))
+    assert r[2:4] == [0x20, 0x10], f"lock bytes {r}"
+    for pg, exp in ((5, 0x00), (12, 0x00), (13, 0x0A)):
+        r, _, _ = await txrx(rd, iso.std_frame_bits(with_crc([0xA2, pg, 1, 2, 3, 4])), short4=True)
+        assert r == [exp], f"page {pg} after lock: {r}"
+    # out of range page (16): WRITE and READ -> NAK
+    r, _, _ = await txrx(rd, iso.std_frame_bits(with_crc([0xA2, 16, 1, 2, 3, 4])), short4=True)
+    assert r == [0x00], f"WRITE 16 {r}"
+    r, _, _ = await txrx(rd, iso.std_frame_bits(with_crc([0x30, 16])), short4=True)
+    assert r == [0x00], f"READ 16 {r}"
+    log.info(f"[{mode}] WRITE / ACK / NAK / lock0+lock1 / 48-byte RW area / page 16 NAK OK")
 
     # CRC error -> silence
     bad = with_crc([0x30, 4]); bad[-1] ^= 1
@@ -245,6 +261,15 @@ async def full_session(dut, mode, **kw):
     exp = [CL1[1]] + CL1[2:]
     assert rb == exp, f"split anticollision {rb} vs {exp}"
     log.info(f"[{mode}] bit-split anticollision (NVB=0x35) OK")
+
+    # unsupported command in ACTIVE (GET_VERSION 0x60) -> silence, back to HALT
+    r, _, _ = await txrx(rd, iso.std_frame_bits(with_crc([0x93, 0x70] + CL1)))
+    r, _, _ = await txrx(rd, iso.std_frame_bits(with_crc([0x95, 0x70] + CL2)))
+    assert int(dut.state.value) == 3
+    r, _, _ = await txrx(rd, iso.std_frame_bits(with_crc([0x60])))
+    # the tag was woken from HALT (WUPA), so an error returns it to HALT (ISO 14443-3)
+    assert r is None and int(dut.state.value) == 4, f"unsupported cmd {r} state {int(dut.state.value)}"
+    log.info(f"[{mode}] unsupported command -> silent, back to HALT OK")
 
 
 GL = os.environ.get("GATES") == "yes"

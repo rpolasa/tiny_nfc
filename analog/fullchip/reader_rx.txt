@@ -1,0 +1,6 @@
+reader RX REQA          44 00  OK  par_err 0  depth 7.7 %
+reader RX ANTICOLL CL1  88 00 54 54 88  OK  par_err 0  depth 7.7 %
+reader RX SELECT CL1    04 DA 17  OK  par_err 0  depth 7.7 %
+reader RX ANTICOLL CL2  4E 46 43 3A 71  OK  par_err 0  depth 7.7 %
+reader RX SELECT CL2    00 FE 51  OK  par_err 0  depth 7.7 %
+frame decode match: True

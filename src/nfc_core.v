@@ -12,7 +12,7 @@
 `default_nettype none
 
 module nfc_core #(
-    parameter RW_PAGES = 2        // writable data pages starting at page 4 (0..12); the rest is ROM
+    parameter RW_PAGES = 12       // writable data pages starting at page 4 (0..12); the rest is ROM
 ) (
     input  wire       clk,
     input  wire       rst_n,
@@ -79,6 +79,12 @@ module nfc_core #(
     reg [7:0] dat [0:NRW-1];
     // static lock bits for ROM pages (read-only) : page p locked if p >= 4+RW_PAGES
     localparam [15:0] ROM_LOCK = ~((16'h1 << (4 + RW_PAGES)) - 16'h1);
+    // index into dat[]: the modulo only matters for partial RW sizes; with the full 48-byte area
+    // the index is already in range, so skip it (otherwise synthesis builds a mod-48 circuit)
+    localparam FULLRW = (NRW == 48);
+    function [5:0] didx(input [5:0] x);
+        didx = FULLRW ? x : x % NRW;
+    endfunction
 
     function [7:0] def_dat(input integer k);   // NDEF TLV default image (pages 4..15)
         case (k)
@@ -99,7 +105,7 @@ module nfc_core #(
             4'd1: case (a[1:0]) 2'd0: mem_byte = U3; 2'd1: mem_byte = U4; 2'd2: mem_byte = U5; default: mem_byte = U6; endcase
             4'd2: case (a[1:0]) 2'd0: mem_byte = BCC1; 2'd1: mem_byte = 8'h48; 2'd2: mem_byte = lock0; default: mem_byte = lock1; endcase
             4'd3: case (a[1:0]) 2'd0: mem_byte = 8'hE1; 2'd1: mem_byte = 8'h10; 2'd2: mem_byte = 8'h06; default: mem_byte = 8'h00; endcase  // CC (ROM)
-            default: mem_byte = (a < 6'd16 + 4*RW_PAGES) ? dat[(a - 6'd16) % NRW] : def_dat(a - 6'd16);
+            default: mem_byte = (a < 6'd16 + 4*RW_PAGES) ? dat[didx(a - 6'd16)] : def_dat(a - 6'd16);
         endcase
     endfunction
 
@@ -239,10 +245,10 @@ module nfc_core #(
                                 lock0 <= lock0 | rb[4]; lock1 <= lock1 | rb[5];
                             end else begin
                                 if (RW_PAGES > 0) begin
-                                    dat[({waddr - 4'd4, 2'b00}       ) % NRW] <= rb[2];
-                                    dat[({waddr - 4'd4, 2'b00} + 6'd1) % NRW] <= rb[3];
-                                    dat[({waddr - 4'd4, 2'b00} + 6'd2) % NRW] <= rb[4];
-                                    dat[({waddr - 4'd4, 2'b00} + 6'd3) % NRW] <= rb[5];
+                                    dat[didx({waddr - 4'd4, 2'b00}       )] <= rb[2];
+                                    dat[didx({waddr - 4'd4, 2'b00} + 6'd1)] <= rb[3];
+                                    dat[didx({waddr - 4'd4, 2'b00} + 6'd2)] <= rb[4];
+                                    dat[didx({waddr - 4'd4, 2'b00} + 6'd3)] <= rb[5];
                                 end
                             end
                         end else kind <= K_NAK;

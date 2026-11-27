@@ -1,0 +1,16 @@
+VCD info: dumpfile full.vcd opened for output.
+              128303 STATE 0
+            23057093 SOF
+           120845890 EOF state=0
+           120919636 STATE 1
+           455726848 SOF
+           657350315 EOF state=1
+          1247098075 SOF
+          2038692498 EOF state=1
+          2038766244 STATE 2
+          2463248870 SOF
+          2664872439 EOF state=2
+          3254620414 SOF
+          4050934386 EOF state=2
+          4051008132 STATE 3
+tb_full.v:43: $finish called at 4450000000 (1ps)
