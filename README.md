@@ -22,7 +22,8 @@ Top module `tt_um_rakesh_tiny_nfc`, shuttle TTSKY26e. The previous 1x2 build is 
 | Magic / KLayout DRC | 0 / 0 |
 | LVS (Netgen) | chip: match; `nfc_afe_ana` macro: unique match, no property errors |
 | STA (LibreLane 3.0.14, 9 corners, 50 ns) | setup +28.2 ns, hold +0.12 ns |
-| Transistor-level AFE (ngspice, 7 PVT corners, post-layout) | no false pauses, pause-detect margin ≥ 0.42 µs, 35–73 µA |
+| Transistor-level AFE (ngspice, 7 PVT corners, post-layout) | no false pauses, pause-detect margin ≥ 0.27 µs (C extraction) / ≥ 0.30 µs (routed supply-wire R), 35–74 µA |
+| AFE supply integrity (shared VDPWR with the digital core, routed macro supply R) | no self-oscillation in pauses at any corner, -40…125 °C, 1.62–1.98 V |
 | Full chip (SPICE AFE + gate-level netlist, READ-ID at 1.5 A/m) | 160/160 pauses, 5/5 replies decoded at the reader, FDT +0.67 cycle |
 | Tiny Tapeout precheck | 16/16 pass locally on 2026-11-27 ([report](flow/precheck_results.md)) |
 | Verification | cocotb RTL core + top level (AFE select, hybrid, test mux), gate level, firmware C port == RTL on 1200 random frames |

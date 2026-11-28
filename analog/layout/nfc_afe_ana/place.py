@@ -42,15 +42,26 @@ pl, top = pack(order)
 H = round(top + 2.0 + STRAP, 2)
 print(f"macro {W} x {H}  ({len(pl)} devices)")
 
+# ---- supply domains for routing: the switching blocks (Schmitts, clk/pause drivers, edge differentiators,
+# test mux + buffer) get their own VDD/VSS trees to the edge straps, so their supply current never flows in
+# the analog blocks' supply wires (star at the strap).  Both trees are wide (NDR) and merge into the single
+# VDD / VSS strap pins when the layout is written (mag.tcl), so the macro still has one VDD and one VSS.
+DOM_D = ("Xs1.", "Xs2.", "Xi1.", "Xi2.", "Xi3.", "XRx", "XCd", "Xbuf.", "Xm", "Xob.", "Xoy.")
+def dom(inst): return "D" if inst.startswith(DOM_D) else "A"
+def dnet(inst, n): return f"{n}_{dom(inst)}" if n in ("VDD", "VSS") else n
+PWR_NETS = ["VDD_A", "VDD_D", "VSS_A", "VSS_D"]
+# strap pin segments (x0, x1) used for routing; gaps carry met3 obstructions (the full strap is painted later)
+STRAP_PINS = {"VDD_A": [(0.0, 19.5)], "VDD_D": [(62.0, 88.0)], "VSS_A": [(0.0, 47.2)], "VSS_D": [(48.7, 66.5)]}   # DRT: one BPin per BTerm
+
 # ---- structural verilog
 pins_of = {"mos": ("d", "g", "s", "b"), "res": ("r1", "r2", "b"), "cap": ("c1", "c2")}
-ports = ["rf_in", "clk_out", "pause_out", "tm_out", "tm_ext"] + [f"tm_s{k}" for k in range(1, 8)] + ["tm_buf", "tm_byp", "VDD", "VSS"]
+ports = ["rf_in", "clk_out", "pause_out", "tm_out", "tm_ext"] + [f"tm_s{k}" for k in range(1, 8)] + ["tm_buf", "tm_byp"] + PWR_NETS
 nets = set()
 v = [f"module nfc_afe_ana ({', '.join(ports)});"] + [f"  inout {p};" for p in ports]
 body = []
 for d in devs:
-    conn = ", ".join(f".{p}({san(d[p])})" for p in pins_of[d["kind"]])
-    nets.update(san(d[p]) for p in pins_of[d["kind"]])
+    conn = ", ".join(f".{p}({dnet(d['inst'], san(d[p]))})" for p in pins_of[d["kind"]])
+    nets.update(dnet(d["inst"], san(d[p])) for p in pins_of[d["kind"]])
     body.append(f"  {geo[d['key']]['cell']} {san(d['inst'])} ({conn});")
 v += [f"  wire {n};" for n in sorted(nets - set(ports))] + body + ["endmodule"]
 open(f"{HERE}/nfc_afe_ana_dev.v", "w").write("\n".join(v) + "\n")
@@ -71,7 +82,21 @@ def bpin(name, layer, x0, y0, x1, y1):
     return [f"set bt [$block findBTerm {name}]", "set bp [odb::dbBPin_create $bt]",
             f"odb::dbBox_create $bp [$tech findLayer {layer}] [expr int({x0}*1000)] [expr int({y0}*1000)] [expr int({x1}*1000)] [expr int({y1}*1000)]",
             "$bp setPlacementStatus FIRM"]
-t += bpin("VSS", "met3", 0, 0, W, STRAP) + bpin("VDD", "met3", 0, H - STRAP, W, H)
+for n, segs in STRAP_PINS.items():
+    for x0, x1 in segs:
+        y0, y1 = (0, STRAP) if n.startswith("VSS") else (H - STRAP, H)
+        t += bpin(n, "met3", x0, y0, x1, y1)
+def gaps(segs):
+    edges = sorted(segs); g = []; x = 0.0
+    for a, b in edges:
+        if a > x: g.append((x, a))
+        x = max(x, b)
+    if x < W: g.append((x, W))
+    return g
+for rail, (y0, y1) in (("VSS", (0, STRAP)), ("VDD", (H - STRAP, H))):
+    segs = [sg for n, ss in STRAP_PINS.items() if n.startswith(rail) for sg in ss]
+    for a, b in gaps(segs):
+        t.append(f"odb::dbObstruction_create $block [$tech findLayer met3] [expr int({a}*1000)] [expr int({y0}*1000)] [expr int({b}*1000)] [expr int({y1}*1000)]")
 # analog pins at the bottom (straight down to ua[0] / ua[1] when the macro sits at die x = 85)
 t += bpin("rf_in", "met2", 67.0, 0, 67.5, 1.0) + bpin("tm_out", "met2", 47.7, 0, 48.2, 1.0)
 top_pins = ["tm_ext", "clk_out", "pause_out", "tm_buf", "tm_byp"] + [f"tm_s{k}" for k in range(1, 8)]
@@ -84,9 +109,12 @@ for d in devs:
         b = geo[d["key"]]["bbox"]; x, y = pl[d["inst"]]
         ox, oy = x - b[0], y - b[1]
         t.append(f"odb::dbObstruction_create $block [$tech findLayer met3] [expr int({r[0]+ox:.3f}*1000)] [expr int({r[1]+oy:.3f}*1000)] [expr int({r[2]+ox:.3f}*1000)] [expr int({r[3]+oy:.3f}*1000)]")
+NDR_W = os.environ.get("NDR_W", "*3")   # multiple of the default width on every layer (layer:value lists parse unreliably)
+t += [f"create_ndr -name PWR -spacing {{*1}} -width {{{NDR_W}}}"]
+t += [f"assign_ndr -ndr PWR -net {n}" for n in PWR_NETS]
 t += ["set_routing_layers -signal met1-met3",
       "global_route -allow_congestion -verbose",
       "detailed_route -output_drc route_drc.rpt -droute_end_iter 64 -verbose 1",
       f"write_def {HERE}/nfc_afe_ana.def", "exit"]
 open(f"{HERE}/route.tcl", "w").write("\n".join(t) + "\n")
-json.dump(dict(W=W, H=H, pl=pl), open(f"{HERE}/place.json", "w"), indent=1)
+json.dump(dict(W=W, H=H, pl=pl, strap_pins=STRAP_PINS), open(f"{HERE}/place.json", "w"), indent=1)

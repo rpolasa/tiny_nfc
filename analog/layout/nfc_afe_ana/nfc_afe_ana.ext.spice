@@ -44,7 +44,7 @@ Xxdev b d s g sky130_fd_pr__pfet_01v8_HEJ33T
 X0 S G D B sky130_fd_pr__nfet_01v8 ad=0.29 pd=2.58 as=0.29 ps=2.58 w=1 l=0.15
 .ends
 
-.subckt dt_n_w1_l0p15 d s g b
+.subckt dt_n_w1_l0p15 d g s b
 Xxdev b d s g sky130_fd_pr__nfet_01v8_PNMNL4
 .ends
 
@@ -192,7 +192,7 @@ Xxdev b d s g sky130_fd_pr__nfet_01v8_3E36U2
 X0 S G D B sky130_fd_pr__nfet_01v8_lvt ad=1.16 pd=8.58 as=1.16 ps=8.58 w=4 l=0.5
 .ends
 
-.subckt dt_nl_w4_l0p5 d g s b
+.subckt dt_nl_w4_l0p5 d s g b
 Xxdev b d s g sky130_fd_pr__nfet_01v8_lvt_2N8LLJ
 .ends
 
@@ -268,20 +268,20 @@ X0 S G D B sky130_fd_pr__nfet_01v8 ad=2.32 pd=16.58 as=2.32 ps=16.58 w=8 l=0.5
 Xxdev b d s g sky130_fd_pr__nfet_01v8_2UH2LJ
 .ends
 
-.subckt nfc_afe_ana VDD VSS clk_out pause_out rf_in tm_buf tm_byp tm_ext tm_out tm_s1
-+ tm_s2 tm_s3 tm_s4 tm_s5 tm_s6 tm_s7
+.subckt nfc_afe_ana clk_out pause_out rf_in tm_buf tm_byp tm_ext tm_out tm_s1 tm_s2
++ tm_s3 tm_s4 tm_s5 tm_s6 tm_s7 VSS VDD
 XXs1_Xp2 VDD Xi1_Xp/g Xc4/d Xs1_Xp3/s dt_p_w2_l0p15
 XXRv1c XRv1c/r1 Xcv/g VSS dt_r_l28p6667
 XXdis2 Xdis/d Xdis2/g VSS VSS dt_n_w4_l0p15
 XXm1_Xp VDD Xdis/d Xm1_Xp/g Xoy_Xp/d dt_p_w2_l0p15
 XXCd XCd/c1 Xdis/g dt_c_w6
 XXs1_Xp3 VDD VSS Xi1_Xp/g Xs1_Xp3/s dt_p_w1_l0p15
-XXs1_Xn1 Xs1_Xn3/s VSS Xc4/d VSS dt_n_w1_l0p15
+XXs1_Xn1 Xs1_Xn3/s Xc4/d VSS VSS dt_n_w1_l0p15
 XXm4_Xp VDD Xs3/d Xm4_Xp/g Xoy_Xp/d dt_p_w2_l0p15
 XXCd2 clk_out Xdis2/g dt_c_w6
 XXob_Xp VDD Xob_Xp/d Xob_Xp/g tm_out dt_p_w8_l0p15
 XXm7_Xp VDD tm_ext Xm7_Xp/g Xoy_Xp/d dt_p_w2_l0p15
-XXs1_Xn2 Xi1_Xp/g Xs1_Xn3/s Xc4/d VSS dt_n_w1_l0p15
+XXs1_Xn2 Xi1_Xp/g Xc4/d Xs1_Xn3/s VSS dt_n_w1_l0p15
 XXs1_Xn3 VDD Xi1_Xp/g Xs1_Xn3/s VSS dt_n_w0p5_l0p15
 XXp1_Xi1 Xp2_Xi2/g XCin/c2 Xp1_Xi2/s VSS dt_n_w16_l1
 XXh_Xt1_0 Xh_Xi2/s VSS Xs2/g VSS dt_n_w4_l2
@@ -310,8 +310,8 @@ XXbuf_Xps VDD Xbuf_Xps/d Xbuf_Xj/d VDD dt_p_w4_l0p15
 XXct_3 Xc2/s VSS Xs2/g VSS dt_n_w4_l2
 XXs1 VDD Xs3/g VDD VSS dt_p_w0p42_l20
 XXbuf_Xpt_6 VDD Xbuf_Xp2/s Xs3/d Xbuf_Xps/d dt_p_w2_l2
-XXm2_Xn Xcv/g Xoy_Xp/d tm_s2 VSS dt_n_w1_l0p15
-XXm5_Xn Xm5_Xp/d Xoy_Xp/d tm_s5 VSS dt_n_w1_l0p15
+XXm2_Xn Xcv/g tm_s2 Xoy_Xp/d VSS dt_n_w1_l0p15
+XXm5_Xn Xm5_Xp/d tm_s5 Xoy_Xp/d VSS dt_n_w1_l0p15
 XXs2 Xs3/g Xs2/g VSS VSS dt_n_w1_l0p5
 XXRx2 Xdis2/g VSS VSS dt_r_l17p5
 XXbuf_Xpt_7 VDD Xbuf_Xp2/s Xs3/d Xbuf_Xps/d dt_p_w2_l2
@@ -329,13 +329,13 @@ XXbuf_Xp2 VDD Xob_Xp/d Xob_Xp/d Xbuf_Xp2/s dt_pl_w4_l0p5
 XXbuf_Xnt_1 Xbuf_Xn2/s Xbuf_Xns/d Xs2/g VSS dt_n_w4_l2
 XXCt Xdis/d VSS dt_c_w15
 XXbuf_Xp3 Xbuf_Xp4/g Xbuf_Xp4/g VSS VSS dt_n_w2_l1
-XXbuf_Xn1 Xbuf_Xn4/g Xoy_Xp/d Xbuf_Xn2/s VSS dt_nl_w4_l0p5
+XXbuf_Xn1 Xbuf_Xn4/g Xbuf_Xn2/s Xoy_Xp/d VSS dt_nl_w4_l0p5
 XXm3_Xi Xm3_Xp/g VSS tm_s3 VSS dt_n_w0p42_l0p15
 XXbuf_Xnt_2 Xbuf_Xn2/s Xbuf_Xns/d Xs2/g VSS dt_n_w4_l2
 XXm6_Xi Xm6_Xp/g VSS tm_s6 VSS dt_n_w0p42_l0p15
 XXbuf_Xp4 Xob_Xp/d Xbuf_Xp4/g VSS VSS dt_n_w2_l1
 XXi2_Xn clk_out XCd/c1 VSS VSS dt_n_w2_l0p15
-XXbuf_Xn2 Xob_Xp/d Xob_Xp/d Xbuf_Xn2/s VSS dt_nl_w4_l0p5
+XXbuf_Xn2 Xob_Xp/d Xbuf_Xn2/s Xob_Xp/d VSS dt_nl_w4_l0p5
 XXm3_Xj VDD Xm3_Xp/g tm_s3 VDD dt_p_w0p84_l0p15
 XXbuf_Xnt_3 Xbuf_Xn2/s Xbuf_Xns/d Xs2/g VSS dt_n_w4_l2
 XXm6_Xj VDD Xm6_Xp/g tm_s6 VDD dt_p_w0p84_l0p15
@@ -355,22 +355,22 @@ XXp2_XL1 VDD Xh_Xi2/g VSS dt_r_l10
 XXp2_Xt_1 Xp2_Xi2/s VSS Xs2/g VSS dt_n_w4_l2
 XXp2_XL2 VDD Xm5_Xp/d VSS dt_r_l10
 XXbuf_Xnt_6 Xbuf_Xn2/s Xbuf_Xns/d Xs2/g VSS dt_n_w4_l2
-XXm3_Xn Xs2/g Xoy_Xp/d tm_s3 VSS dt_n_w1_l0p15
+XXm3_Xn Xs2/g tm_s3 Xoy_Xp/d VSS dt_n_w1_l0p15
 XXbuf_Xnt_7 Xbuf_Xn2/s Xbuf_Xns/d Xs2/g VSS dt_n_w4_l2
 XXcv VSS VSS Xcv/g VSS dt_n_w10_l10
 XXoy_Xi Xoy_Xp/g VSS tm_byp VSS dt_n_w0p42_l0p15
-XXm6_Xn Xc1/g Xoy_Xp/d tm_s6 VSS dt_n_w1_l0p15
+XXm6_Xn Xc1/g tm_s6 Xoy_Xp/d VSS dt_n_w1_l0p15
 XXs2_Xp1 VDD Xs2_Xp3/s Xdis/d VDD dt_p_w2_l0p15
 XXoy_Xj VDD Xoy_Xp/g tm_byp VDD dt_p_w0p84_l0p15
 XXs2_Xp2 VDD Xi3_Xp/g Xdis/d Xs2_Xp3/s dt_p_w2_l0p15
 XXm3_Xp VDD Xs2/g Xm3_Xp/g Xoy_Xp/d dt_p_w2_l0p15
 XXm6_Xp VDD Xc1/g Xm6_Xp/g Xoy_Xp/d dt_p_w2_l0p15
-XXs2_Xn1 Xs2_Xn3/s VSS Xdis/d VSS dt_n_w1_l0p15
+XXs2_Xn1 Xs2_Xn3/s Xdis/d VSS VSS dt_n_w1_l0p15
 XXs2_Xp3 VDD VSS Xi3_Xp/g Xs2_Xp3/s dt_p_w1_l0p15
 XXc1 Xc4/g Xc1/g Xc2/s VSS dt_n_w4_l0p5
 XXRta VDD XRtb/r1 VSS dt_r_l31p5
 XXdis Xdis/d Xdis/g VSS VSS dt_n_w4_l0p15
-XXs2_Xn2 Xi3_Xp/g Xs2_Xn3/s Xdis/d VSS dt_n_w1_l0p15
+XXs2_Xn2 Xi3_Xp/g Xdis/d Xs2_Xn3/s VSS dt_n_w1_l0p15
 XXc2 Xc4/d Xc2/g Xc2/s VSS dt_n_w4_l0p5
 XXh_Xi1 Xc2/g Xm5_Xp/d Xh_Xi2/s VSS dt_n_w4_l0p5
 XXb1 Xs2/g VSS Xs2/g VSS dt_n_w4_l2
@@ -395,7 +395,7 @@ XXb4 VDD Xs2/g Xs3/d VDD dt_p_w2_l2
 XXb2_3 Xs3/d XRb/r1 Xs2/g VSS dt_n_w4_l2
 XXm7_Xi Xm7_Xp/g VSS tm_s7 VSS dt_n_w0p42_l0p15
 XXob_Xj VDD Xob_Xp/g tm_buf VDD dt_p_w0p84_l0p15
-XXi3_Xn pause_out VSS Xi3_Xp/g VSS dt_n_w1_l0p15
+XXi3_Xn pause_out Xi3_Xp/g VSS VSS dt_n_w1_l0p15
 XXm4_Xj VDD Xm4_Xp/g tm_s4 VDD dt_p_w0p84_l0p15
 XXb2_4 Xs3/d XRb/r1 Xs2/g VSS dt_n_w4_l2
 XXm7_Xj VDD Xm7_Xp/g tm_s7 VDD dt_p_w0p84_l0p15
@@ -409,13 +409,13 @@ XXRv2a Xcv/g XRv2b/r1 VSS dt_r_l28p6667
 XXb2_6 Xs3/d XRb/r1 Xs2/g VSS dt_n_w4_l2
 XXRv2b XRv2b/r1 XRv2c/r1 VSS dt_r_l28p6667
 XXRv1a VDD XRv1b/r1 VSS dt_r_l28p6667
-XXm1_Xn Xdis/d Xoy_Xp/d tm_s1 VSS dt_n_w1_l0p15
+XXm1_Xn Xdis/d tm_s1 Xoy_Xp/d VSS dt_n_w1_l0p15
 XXb2_7 Xs3/d XRb/r1 Xs2/g VSS dt_n_w4_l2
 XXs1_Xp1 VDD Xs1_Xp3/s Xc4/d VDD dt_p_w2_l0p15
-XXm4_Xn Xs3/d Xoy_Xp/d tm_s4 VSS dt_n_w1_l0p15
+XXm4_Xn Xs3/d tm_s4 Xoy_Xp/d VSS dt_n_w1_l0p15
 XXob_Xn Xob_Xp/d tm_buf tm_out VSS dt_n_w4_l0p15
 XXRv2c XRv2c/r1 VSS VSS dt_r_l28p6667
 XXRv1b XRv1b/r1 XRv1c/r1 VSS dt_r_l28p6667
-XXm7_Xn tm_ext Xoy_Xp/d tm_s7 VSS dt_n_w1_l0p15
+XXm7_Xn tm_ext tm_s7 Xoy_Xp/d VSS dt_n_w1_l0p15
 .ends
 
