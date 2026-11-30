@@ -1,0 +1,32 @@
+from lib import *
+d = schemdraw.Drawing(show=False)
+VDD, VSS = 7.0, 0.0
+rail(d, 0.5, 14.5, VDD, "VDD"); rail(d, 0.5, 14.5, VSS, "VSS")
+# PMOS mirror
+b3 = fet(d, "p", 2, VDD, "b3", "2/2", gate="R"); b4 = fet(d, "p", 6, VDD, "b4", "2/2", gate="L")
+wire(d, b3.gate, b4.gate); dot(d, (b3.gate[0] + 0.6, b3.gate[1]))
+wire(d, (b3.gate[0] + 0.6, b3.gate[1]), (b3.gate[0] + 0.6, b3.drain[1] - 0.4), (2, b3.drain[1] - 0.4))
+# NMOS
+b2 = fet(d, "n", 2, 4.2, "b2", "4/2 x8", gate="R"); b1 = fet(d, "n", 6, 4.2, "b1", "4/2", gate="L")
+wire(d, b3.drain, b2.drain); wire(d, b4.drain, b1.drain)
+dot(d, (2, b3.drain[1] - 0.4)); lab(d, (1.6, 5.1), "pb", ha="right", c="#b45309")
+wire(d, b2.gate, b1.gate); dot(d, (b1.gate[0] - 0.6, b1.gate[1]))
+wire(d, (b1.gate[0] - 0.6, b1.gate[1]), (b1.gate[0] - 0.6, 4.2 - 0.0 + 0.0), (6, 4.2))
+dot(d, (6, 4.2)); lab(d, (6.4, 4.5), "nb", ha="left", c="#b45309")
+res(d, b2.source, (2, VSS), "Rb", "l = 6.3")
+wire(d, b1.source, (6, VSS))
+# start-up
+s1 = fet(d, "p", 10, VDD, "s1", "0.42/20", gate="L")
+wire(d, s1.gate, (s1.gate[0] - 0.4, s1.gate[1]), (s1.gate[0] - 0.4, s1.gate[1] - 0.6)); lab(d, (s1.gate[0] - 0.4, s1.gate[1] - 0.85), "VSS", fs=8)
+s2 = fet(d, "n", 10, 4.2, "s2", "4/0.5", gate="L")
+wire(d, s1.drain, s2.drain); dot(d, (10, 4.9)); lab(d, (10.4, 4.9), "st", ha="left", c="#b45309")
+wire(d, s2.gate, (8.3, s2.gate[1])); lab(d, (8.2, s2.gate[1]), "nb", ha="right", c="#b45309")
+wire(d, s2.source, (10, VSS))
+s3 = fet(d, "n", 13, 3.2, "s3", "0.42/1", gate="L")
+wire(d, (10, 4.9), (11.4, 4.9), (11.4, s3.gate[1]), s3.gate)
+wire(d, s3.drain, (13, 5.6)); lab(d, (13, 5.9), "to pb", c="#b45309")
+wire(d, s3.source, (13, VSS))
+lab(d, (7.5, -0.9), "Constant-gm beta multiplier: Ibias = n Vt ln(8) / Rb  (about 2.2 uA at tt).  Start-up: s1 pulls st high until the bias runs;", fs=8.5)
+lab(d, (7.5, -1.5), "s2 (gate nb) then pulls st low and the kick s3 switches off (leak <= 0.04 nA at every PVT point).", fs=8.5)
+d.save("p1_bias.png", dpi=170)
+print("ok")

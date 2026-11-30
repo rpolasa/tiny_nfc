@@ -1,0 +1,188 @@
+make: Entering directory '/foss/designs/improvements/tiny_nfc_v7/test'
+rm -f results.xml
+"make" -f Makefile results.xml
+make[1]: Entering directory '/foss/designs/improvements/tiny_nfc_v7/test'
+mkdir -p sim_build_top
+/foss/tools/bin/iverilog -o sim_build_top/sim.vvp -D COCOTB_SIM=1 -s tb_top -g2012 -DFUNCTIONAL -DSIM -g2012 -DRW_PAGES=2 -f sim_build_top/cmds.f  /foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/verilog/primitives.v /foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/verilog/sky130_fd_sc_hd.v /foss/designs/improvements/tiny_nfc_v7/test/stubs_top.v /foss/designs/improvements/tiny_nfc_v7/test/../src/nfc_top.v /foss/designs/improvements/tiny_nfc_v7/test/../src/nfc_rx.v /foss/designs/improvements/tiny_nfc_v7/test/../src/nfc_tx.v /foss/designs/improvements/tiny_nfc_v7/test/../src/nfc_core.v /foss/designs/improvements/tiny_nfc_v7/test/tb_top.v
+/foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/verilog/sky130_fd_sc_hd.v:44881: warning: macro UNIT_DELAY undefined (and assumed null) at this point.
+/foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/verilog/sky130_fd_sc_hd.v:45302: warning: macro UNIT_DELAY undefined (and assumed null) at this point.
+/foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/verilog/sky130_fd_sc_hd.v:45717: warning: macro UNIT_DELAY undefined (and assumed null) at this point.
+/foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/verilog/sky130_fd_sc_hd.v:46104: warning: macro UNIT_DELAY undefined (and assumed null) at this point.
+/foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/verilog/sky130_fd_sc_hd.v:46476: warning: macro UNIT_DELAY undefined (and assumed null) at this point.
+/foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/verilog/sky130_fd_sc_hd.v:46849: warning: macro UNIT_DELAY undefined (and assumed null) at this point.
+/foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/verilog/sky130_fd_sc_hd.v:47210: warning: macro UNIT_DELAY undefined (and assumed null) at this point.
+/foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/verilog/sky130_fd_sc_hd.v:47568: warning: macro UNIT_DELAY undefined (and assumed null) at this point.
+/foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/verilog/sky130_fd_sc_hd.v:47926: warning: macro UNIT_DELAY undefined (and assumed null) at this point.
+/foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/verilog/sky130_fd_sc_hd.v:48294: warning: macro UNIT_DELAY undefined (and assumed null) at this point.
+/foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/verilog/sky130_fd_sc_hd.v:48668: warning: macro UNIT_DELAY undefined (and assumed null) at this point.
+/foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/verilog/sky130_fd_sc_hd.v:49032: warning: macro UNIT_DELAY undefined (and assumed null) at this point.
+/foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/verilog/sky130_fd_sc_hd.v:49390: warning: macro UNIT_DELAY undefined (and assumed null) at this point.
+/foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/verilog/sky130_fd_sc_hd.v:49748: warning: macro UNIT_DELAY undefined (and assumed null) at this point.
+/foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/verilog/sky130_fd_sc_hd.v:50095: warning: macro UNIT_DELAY undefined (and assumed null) at this point.
+/foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/verilog/sky130_fd_sc_hd.v:50435: warning: macro UNIT_DELAY undefined (and assumed null) at this point.
+/foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/verilog/sky130_fd_sc_hd.v:50766: warning: macro UNIT_DELAY undefined (and assumed null) at this point.
+/foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/verilog/sky130_fd_sc_hd.v:51092: warning: macro UNIT_DELAY undefined (and assumed null) at this point.
+/foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/verilog/sky130_fd_sc_hd.v:51418: warning: macro UNIT_DELAY undefined (and assumed null) at this point.
+/foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/verilog/sky130_fd_sc_hd.v:53033: warning: macro UNIT_DELAY undefined (and assumed null) at this point.
+/foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/verilog/sky130_fd_sc_hd.v:53426: warning: macro UNIT_DELAY undefined (and assumed null) at this point.
+/foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/verilog/sky130_fd_sc_hd.v:53813: warning: macro UNIT_DELAY undefined (and assumed null) at this point.
+/foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/verilog/sky130_fd_sc_hd.v:54198: warning: macro UNIT_DELAY undefined (and assumed null) at this point.
+/foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/verilog/sky130_fd_sc_hd.v:54574: warning: macro UNIT_DELAY undefined (and assumed null) at this point.
+/foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/verilog/sky130_fd_sc_hd.v:54944: warning: macro UNIT_DELAY undefined (and assumed null) at this point.
+/foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/verilog/sky130_fd_sc_hd.v:55314: warning: macro UNIT_DELAY undefined (and assumed null) at this point.
+/foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/verilog/sky130_fd_sc_hd.v:55682: warning: macro UNIT_DELAY undefined (and assumed null) at this point.
+/foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/verilog/sky130_fd_sc_hd.v:56049: warning: macro UNIT_DELAY undefined (and assumed null) at this point.
+/foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/verilog/sky130_fd_sc_hd.v:56416: warning: macro UNIT_DELAY undefined (and assumed null) at this point.
+/foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/verilog/sky130_fd_sc_hd.v:56773: warning: macro UNIT_DELAY undefined (and assumed null) at this point.
+/foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/verilog/sky130_fd_sc_hd.v:57123: warning: macro UNIT_DELAY undefined (and assumed null) at this point.
+/foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/verilog/sky130_fd_sc_hd.v:57467: warning: macro UNIT_DELAY undefined (and assumed null) at this point.
+/foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/verilog/sky130_fd_sc_hd.v:62180: warning: macro UNIT_DELAY undefined (and assumed null) at this point.
+/foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/verilog/sky130_fd_sc_hd.v:62542: warning: macro UNIT_DELAY undefined (and assumed null) at this point.
+/foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/verilog/sky130_fd_sc_hd.v:135021: warning: macro UNIT_DELAY undefined (and assumed null) at this point.
+/foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/verilog/sky130_fd_sc_hd.v:135490: warning: macro UNIT_DELAY undefined (and assumed null) at this point.
+/foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/verilog/sky130_fd_sc_hd.v:135953: warning: macro UNIT_DELAY undefined (and assumed null) at this point.
+/foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/verilog/sky130_fd_sc_hd.v:136393: warning: macro UNIT_DELAY undefined (and assumed null) at this point.
+/foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/verilog/sky130_fd_sc_hd.v:136820: warning: macro UNIT_DELAY undefined (and assumed null) at this point.
+/foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/verilog/sky130_fd_sc_hd.v:137243: warning: macro UNIT_DELAY undefined (and assumed null) at this point.
+/foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/verilog/sky130_fd_sc_hd.v:137656: warning: macro UNIT_DELAY undefined (and assumed null) at this point.
+/foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/verilog/sky130_fd_sc_hd.v:138067: warning: macro UNIT_DELAY undefined (and assumed null) at this point.
+/foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/verilog/sky130_fd_sc_hd.v:138478: warning: macro UNIT_DELAY undefined (and assumed null) at this point.
+/foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/verilog/sky130_fd_sc_hd.v:138899: warning: macro UNIT_DELAY undefined (and assumed null) at this point.
+/foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/verilog/sky130_fd_sc_hd.v:139326: warning: macro UNIT_DELAY undefined (and assumed null) at this point.
+/foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/verilog/sky130_fd_sc_hd.v:139743: warning: macro UNIT_DELAY undefined (and assumed null) at this point.
+/foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/verilog/sky130_fd_sc_hd.v:140154: warning: macro UNIT_DELAY undefined (and assumed null) at this point.
+/foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/verilog/sky130_fd_sc_hd.v:140565: warning: macro UNIT_DELAY undefined (and assumed null) at this point.
+/foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/verilog/sky130_fd_sc_hd.v:140961: warning: macro UNIT_DELAY undefined (and assumed null) at this point.
+/foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/verilog/sky130_fd_sc_hd.v:141349: warning: macro UNIT_DELAY undefined (and assumed null) at this point.
+/foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/verilog/sky130_fd_sc_hd.v:141728: warning: macro UNIT_DELAY undefined (and assumed null) at this point.
+/foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/verilog/sky130_fd_sc_hd.v:142102: warning: macro UNIT_DELAY undefined (and assumed null) at this point.
+/foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/verilog/sky130_fd_sc_hd.v:142476: warning: macro UNIT_DELAY undefined (and assumed null) at this point.
+/foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/verilog/sky130_fd_sc_hd.v:143988: warning: macro UNIT_DELAY undefined (and assumed null) at this point.
+/foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/verilog/sky130_fd_sc_hd.v:144403: warning: macro UNIT_DELAY undefined (and assumed null) at this point.
+/foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/verilog/sky130_fd_sc_hd.v:144809: warning: macro UNIT_DELAY undefined (and assumed null) at this point.
+/foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/verilog/sky130_fd_sc_hd.v:145210: warning: macro UNIT_DELAY undefined (and assumed null) at this point.
+/foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/verilog/sky130_fd_sc_hd.v:145611: warning: macro UNIT_DELAY undefined (and assumed null) at this point.
+rm -f results.xml
+MODULE=test_top TESTCASE= TOPLEVEL=tb_top TOPLEVEL_LANG=verilog \
+         /foss/tools/bin/vvp -M /usr/local/lib/python3.12/dist-packages/cocotb/libs -m libcocotbvpi_icarus   sim_build_top/sim.vvp  
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:79   in set_program_name_in_venv        Did not detect Python virtual environment. Using system-wide Python interpreter
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:101  in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Icarus Verilog version 13.0 (devel)
+     0.00ns INFO     cocotb                             Running tests with cocotb v1.9.2 from /usr/local/lib/python3.12/dist-packages/cocotb
+     0.00ns INFO     cocotb                             Seeding Python random module with 1796043790
+     0.00ns INFO     cocotb.regression                  Found test test_top.test_top_rf_mpd
+     0.00ns INFO     cocotb.regression                  Found test test_top.test_top_rf_env
+     0.00ns INFO     cocotb.regression                  Found test test_top.test_top_rf_env_ext_and_or
+     0.00ns INFO     cocotb.regression                  Found test test_top.test_top_cont_env
+     0.00ns INFO     cocotb.regression                  Found test test_top.test_top_cont_mpd
+     0.00ns INFO     cocotb.regression                  Found test test_top.test_top_hybrid
+     0.00ns INFO     cocotb.regression                  Found test test_top.test_top_emu
+     0.00ns INFO     cocotb.regression                  Found test test_top.test_top_fdt_comp
+     0.00ns INFO     cocotb.regression                  Found test test_top.test_top_testmux_decode
+     0.00ns INFO     cocotb.regression                  running test_top_rf_mpd (1/9)
+                                                          RF: carrier clock, missing-pulse detector (PSEL 0, default), full session.
+387756.47ns INFO     cocotb.tb_top                      [RF-mpd] REQA -> ATQA [68, 0]  FDT=1174 (exp 1172)
+1109287.33ns INFO     cocotb.tb_top                      [RF-mpd] ANTICOLL CL1 -> ['0x88', '0x0', '0x54', '0x54', '0x88'] FDT=1174
+4142312.82ns INFO     cocotb.tb_top                      [RF-mpd] SELECT CL2 -> SAK 00, state ACTIVE
+6147614.05ns INFO     cocotb.tb_top                      [RF-mpd] READ 0 OK  FDT=1174
+8152915.28ns INFO     cocotb.tb_top                      [RF-mpd] READ 4 OK  FDT=1238
+10158216.52ns INFO     cocotb.tb_top                      [RF-mpd] READ 14 OK  FDT=1238
+27131595.88ns INFO     cocotb.tb_top                      [RF-mpd] WRITE / ACK / NAK / locks / 8-byte RW area / ROM pages / page 16 NAK OK
+28998254.63ns INFO     cocotb.tb_top                      [RF-mpd] HLTA / REQA-ignored / WUPA OK
+29719785.49ns INFO     cocotb.tb_top                      [RF-mpd] bit-split anticollision (NVB=0x35) OK
+32535702.76ns INFO     cocotb.tb_top                      [RF-mpd] unsupported command -> silent, back to HALT OK
+32535702.76ns INFO     cocotb.regression                  test_top_rf_mpd passed
+32535702.76ns INFO     cocotb.regression                  running test_top_rf_env (2/9)
+                                                            RF: carrier clock, envelope detector (PSEL 1), release 3 cycles late; 2 compensated.
+32923459.23ns INFO     cocotb.tb_top                      [RF-env] REQA -> ATQA [68, 0]  FDT=1174 (exp 1172)
+33644990.09ns INFO     cocotb.tb_top                      [RF-env] ANTICOLL CL1 -> ['0x88', '0x0', '0x54', '0x54', '0x88'] FDT=1174
+36678015.58ns INFO     cocotb.tb_top                      [RF-env] SELECT CL2 -> SAK 00, state ACTIVE
+38683316.81ns INFO     cocotb.tb_top                      [RF-env] READ 0 OK  FDT=1174
+40688618.04ns INFO     cocotb.tb_top                      [RF-env] READ 4 OK  FDT=1238
+42693919.27ns INFO     cocotb.tb_top                      [RF-env] READ 14 OK  FDT=1238
+59667298.63ns INFO     cocotb.tb_top                      [RF-env] WRITE / ACK / NAK / locks / 8-byte RW area / ROM pages / page 16 NAK OK
+61533957.38ns INFO     cocotb.tb_top                      [RF-env] HLTA / REQA-ignored / WUPA OK
+62255488.25ns INFO     cocotb.tb_top                      [RF-env] bit-split anticollision (NVB=0x35) OK
+65071405.51ns INFO     cocotb.tb_top                      [RF-env] unsupported command -> silent, back to HALT OK
+65071405.51ns INFO     cocotb.regression                  test_top_rf_env passed
+65071405.51ns INFO     cocotb.regression                  running test_top_rf_env_ext_and_or (3/9)
+                                                            PSEL 2..4 (envelope: external reference, fixed low, fixed high), PSEL 5 (OR), PSEL 6/7 (MPD AND fixed envelope:
+                                                            weak field = envelope stuck at 1, strong field = both detectors).
+67327000.67ns INFO     cocotb.tb_top                      RF-env-psel2: REQA/ATQA, ANTICOLL, SELECT CL1 OK  FDT=1174
+69582595.83ns INFO     cocotb.tb_top                      RF-env-psel3: REQA/ATQA, ANTICOLL, SELECT CL1 OK  FDT=1174
+71838190.98ns INFO     cocotb.tb_top                      RF-env-psel4: REQA/ATQA, ANTICOLL, SELECT CL1 OK  FDT=1174
+74093786.14ns INFO     cocotb.tb_top                      RF-psel5-0: REQA/ATQA, ANTICOLL, SELECT CL1 OK  FDT=1174
+76349381.29ns INFO     cocotb.tb_top                      RF-psel5-1: REQA/ATQA, ANTICOLL, SELECT CL1 OK  FDT=1174
+78604976.45ns INFO     cocotb.tb_top                      RF-psel6-0: REQA/ATQA, ANTICOLL, SELECT CL1 OK  FDT=1174
+80860571.61ns INFO     cocotb.tb_top                      RF-psel6-1: REQA/ATQA, ANTICOLL, SELECT CL1 OK  FDT=1174
+83116166.76ns INFO     cocotb.tb_top                      RF-psel7-0: REQA/ATQA, ANTICOLL, SELECT CL1 OK  FDT=1174
+85371761.92ns INFO     cocotb.tb_top                      RF-psel7-1: REQA/ATQA, ANTICOLL, SELECT CL1 OK  FDT=1174
+85371761.92ns INFO     cocotb.regression                  test_top_rf_env_ext_and_or passed
+85371761.92ns INFO     cocotb.regression                  running test_top_cont_env (4/9)
+                                                            v7 continuous clock (clk pin) + envelope detector pause, asynchronous to clk: full session.
+85759518.39ns INFO     cocotb.tb_top                      [CONT-env] REQA -> ATQA [68, 0]  FDT=1174 (exp 1172)
+86481049.25ns INFO     cocotb.tb_top                      [CONT-env] ANTICOLL CL1 -> ['0x88', '0x0', '0x54', '0x54', '0x88'] FDT=1174
+89514074.74ns INFO     cocotb.tb_top                      [CONT-env] SELECT CL2 -> SAK 00, state ACTIVE
+91519375.97ns INFO     cocotb.tb_top                      [CONT-env] READ 0 OK  FDT=1174
+93524677.20ns INFO     cocotb.tb_top                      [CONT-env] READ 4 OK  FDT=1238
+95529978.44ns INFO     cocotb.tb_top                      [CONT-env] READ 14 OK  FDT=1238
+112503357.80ns INFO     cocotb.tb_top                      [CONT-env] WRITE / ACK / NAK / locks / 8-byte RW area / ROM pages / page 16 NAK OK
+114370016.55ns INFO     cocotb.tb_top                      [CONT-env] HLTA / REQA-ignored / WUPA OK
+115091547.41ns INFO     cocotb.tb_top                      [CONT-env] bit-split anticollision (NVB=0x35) OK
+117907464.67ns INFO     cocotb.tb_top                      [CONT-env] unsupported command -> silent, back to HALT OK
+117907464.68ns INFO     cocotb.regression                  test_top_cont_env passed
+117907464.68ns INFO     cocotb.regression                  running test_top_cont_mpd (5/9)
+                                                             Continuous clock + missing-pulse detector pause (late detect, fast release).
+120163059.83ns INFO     cocotb.tb_top                      CONT-mpd: REQA/ATQA, ANTICOLL, SELECT CL1 OK  FDT=1174
+120163059.83ns INFO     cocotb.regression                  test_top_cont_mpd passed
+120163059.83ns INFO     cocotb.regression                  running test_top_hybrid (6/9)
+                                                             Hybrid: carrier clock (stops in pauses) + pause from ui[1]; both AFE pause outputs stuck at 1.
+120550816.30ns INFO     cocotb.tb_top                      [HYB] REQA -> ATQA [68, 0]  FDT=1173 (exp 1172)
+121272347.17ns INFO     cocotb.tb_top                      [HYB] ANTICOLL CL1 -> ['0x88', '0x0', '0x54', '0x54', '0x88'] FDT=1173
+124305372.65ns INFO     cocotb.tb_top                      [HYB] SELECT CL2 -> SAK 00, state ACTIVE
+126310673.89ns INFO     cocotb.tb_top                      [HYB] READ 0 OK  FDT=1173
+128315975.12ns INFO     cocotb.tb_top                      [HYB] READ 4 OK  FDT=1237
+130321276.35ns INFO     cocotb.tb_top                      [HYB] READ 14 OK  FDT=1237
+147294655.71ns INFO     cocotb.tb_top                      [HYB] WRITE / ACK / NAK / locks / 8-byte RW area / ROM pages / page 16 NAK OK
+149161314.46ns INFO     cocotb.tb_top                      [HYB] HLTA / REQA-ignored / WUPA OK
+149882845.32ns INFO     cocotb.tb_top                      [HYB] bit-split anticollision (NVB=0x35) OK
+152698762.59ns INFO     cocotb.tb_top                      [HYB] unsupported command -> silent, back to HALT OK
+152698762.59ns INFO     cocotb.regression                  test_top_hybrid passed
+152698762.59ns INFO     cocotb.regression                  running test_top_emu (7/9)
+                                                             Emulation: clk pin + ui[1] (AFE clock and pauses are junk).
+154954357.75ns INFO     cocotb.tb_top                      EMU: REQA/ATQA, ANTICOLL, SELECT CL1 OK  FDT=1173
+154954357.75ns INFO     cocotb.regression                  test_top_emu passed
+154954357.75ns INFO     cocotb.regression                  running test_top_fdt_comp (8/9)
+                                                             FDT compensation: same reader timing, PSEL 0 vs PSEL 1 / 3 differ by ENV_FDT_COMP / FIX_FDT_COMP (2) cycles; PAUSE_SRC=1 none.
+157209952.90ns INFO     cocotb.tb_top                      EMU-psel0: REQA/ATQA, ANTICOLL, SELECT CL1 OK  FDT=1173
+159465548.06ns INFO     cocotb.tb_top                      EMU-psel1: REQA/ATQA, ANTICOLL, SELECT CL1 OK  FDT=1173
+161721143.22ns INFO     cocotb.tb_top                      CONT-psel0: REQA/ATQA, ANTICOLL, SELECT CL1 OK  FDT=1174
+/foss/designs/improvements/tiny_nfc_v7/test/test_nfc.py:30: RuntimeWarning: Timer setup with value 0, which might exhibit undefined behavior in some simulators
+  return Timer(int(round(ns * 1000)), **{_TUNIT: "ps"})
+163976738.37ns INFO     cocotb.tb_top                      CONT-psel1: REQA/ATQA, ANTICOLL, SELECT CL1 OK  FDT=1172
+166232333.53ns INFO     cocotb.tb_top                      CONT-psel3: REQA/ATQA, ANTICOLL, SELECT CL1 OK  FDT=1172
+166232333.53ns INFO     cocotb.tb_top                      FDT compensation: PSEL0 1174, PSEL1 1172, PSEL3 1172 (same pause timing)
+166232333.53ns INFO     cocotb.regression                  test_top_fdt_comp passed
+166232333.53ns INFO     cocotb.regression                  running test_top_testmux_decode (9/9)
+                                                             {uio[7], uio[4:2]} / uio[5] -> tm_s1..11 one-hot, tm_buf / tm_byp; 0 and 12..15 off; all off in PSEL 2;
+                                                             threshold-source one-hot th_ad / th_fl / th_fh for every PSEL.
+166233613.53ns INFO     cocotb.tb_top                      test-mux decode: 256/256 combinations OK
+166233613.53ns INFO     cocotb.regression                  test_top_testmux_decode passed
+166233613.53ns INFO     cocotb.regression                  *********************************************************************************************
+                                                           ** TEST                                 STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                           *********************************************************************************************
+                                                           ** test_top.test_top_rf_mpd              PASS    32535702.76          50.43     645135.28  **
+                                                           ** test_top.test_top_rf_env              PASS    32535702.76          52.86     615509.77  **
+                                                           ** test_top.test_top_rf_env_ext_and_or   PASS    20300356.41          32.32     628105.60  **
+                                                           ** test_top.test_top_cont_env            PASS    32535702.76          52.18     623481.66  **
+                                                           ** test_top.test_top_cont_mpd            PASS     2255595.16           4.84     465604.89  **
+                                                           ** test_top.test_top_hybrid              PASS    32535702.76          49.78     653567.36  **
+                                                           ** test_top.test_top_emu                 PASS     2255595.16           3.48     647468.28  **
+                                                           ** test_top.test_top_fdt_comp            PASS    11277975.78          21.66     520801.13  **
+                                                           ** test_top.test_top_testmux_decode      PASS        1280.00           0.09      13784.66  **
+                                                           *********************************************************************************************
+                                                           ** TESTS=9 PASS=9 FAIL=0 SKIP=0                 166233613.53         268.85     618318.67  **
+                                                           *********************************************************************************************
+                                                           
+make[1]: Leaving directory '/foss/designs/improvements/tiny_nfc_v7/test'
+make: Leaving directory '/foss/designs/improvements/tiny_nfc_v7/test'

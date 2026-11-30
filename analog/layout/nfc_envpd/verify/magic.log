@@ -1,0 +1,132 @@
+
+Magic 8.3 revision 530 - Compiled on Tue Jul 29 09:46:08 AM CEST 2025.
+Starting magic under Tcl interpreter
+Using the terminal as the console.
+WARNING: RLIMIT_NOFILE is above 1024 and Tcl_Version<9 this may cause runtime issues [rlim_cur=1048576]
+Using NULL graphics device.
+Processing system .magicrc file
+Sourcing design .magicrc for technology sky130A ...
+2 Magic internal units = 1 Lambda
+Input style sky130(): scaleFactor=2, multiplier=2
+The following types are not handled by extraction and will be treated as non-electrical types:
+    ubm 
+Scaled tech values by 2 / 1 to match internal grid scaling
+Loading sky130A Device Generator Menu ...
+Loading "v.tcl" from command line.
+Warning: Calma reading is not undoable!  I hope that's OK.
+Library written using GDS-II Release 6.0
+Library name: nfc_envpd
+Reading "sky130_fd_pr__res_xhigh_po_0p35_BJUTS8".
+Reading "dt_r_l39p5714".
+CIF file read warning: CIF style sky130(): units rescaled by factor of 5 / 1
+Reading "sky130_fd_pr__res_xhigh_po_0p35_FYV23Q".
+Reading "dt_r_l34p75".
+Reading "sky130_fd_pr__res_xhigh_po_0p35_58KS3Q".
+Reading "dt_r_l28p6667".
+Reading "sky130_fd_pr__res_xhigh_po_0p35_ZGY55R".
+Reading "dt_r_l34p7".
+Reading "sky130_fd_pr__cap_mim_m3_1_8ZNXEM".
+Reading "dt_c_w21".
+Reading "sky130_fd_pr__cap_mim_m3_1_PP9XRG".
+Reading "dt_c_w30".
+Reading "sky130_fd_pr__nfet_01v8_BHPSL4".
+Reading "dt_n_w4_l2".
+Reading "dt_r_l28p665".
+Reading "sky130_fd_pr__nfet_01v8_3WSKC2".
+Reading "dt_n_w2_l0p5".
+Reading "sky130_fd_pr__nfet_01v8_ZEKE6Q".
+Reading "dt_n_w10_l10".
+Reading "sky130_fd_pr__cap_mim_m3_1_LS9BVT".
+Reading "dt_c_w20".
+Reading "sky130_fd_pr__res_xhigh_po_0p35_NK6TT4".
+Reading "dt_r_l6p3".
+Reading "sky130_fd_pr__res_xhigh_po_0p35_5FLHMP".
+Reading "dt_r_l3p05".
+Reading "sky130_fd_pr__nfet_01v8_FXT9L4".
+Reading "dt_n_w8_l2".
+Reading "sky130_fd_pr__nfet_01v8_BHNFJ3".
+Reading "dt_n_w4_l0p5".
+Reading "sky130_fd_pr__nfet_01v8_Y3LYL4".
+Reading "dt_n_w1_l2".
+Reading "sky130_fd_pr__pfet_01v8_lvt_URQ5PS".
+Reading "dt_pl_w8_l2".
+Reading "sky130_fd_pr__pfet_01v8_URGQ6L".
+Reading "dt_p_w2_l2".
+Reading "sky130_fd_pr__pfet_01v8_T4MCYG".
+Reading "dt_p_w2_l0p15".
+Reading "sky130_fd_pr__pfet_01v8_DD5JYV".
+Reading "dt_p_w0p84_l0p15".
+Reading "sky130_fd_pr__pfet_01v8_S4MC52".
+Reading "dt_p_w1_l0p15".
+Reading "sky130_fd_pr__pfet_01v8_URG2RK".
+Reading "dt_p_w1_l2".
+Reading "sky130_fd_pr__nfet_01v8_C7TFNB".
+Reading "dt_n_w1_l0p15".
+Reading "sky130_fd_pr__pfet_01v8_K4XQ85".
+Reading "dt_p_w0p42_l20".
+Reading "sky130_fd_pr__nfet_01v8_WZPZ5G".
+Reading "dt_n_w0p42_l0p15".
+Reading "sky130_fd_pr__nfet_01v8_WTHV9C".
+Reading "dt_n_w0p5_l0p15".
+Reading "sky130_fd_pr__nfet_01v8_RMM8NJ".
+Reading "dt_n_w0p42_l1".
+Reading "nfc_envpd".
+DRC style is now "drc(full)"
+Loading DRC CIF style.
+DRCCOUNT 0
+No errors found.
+Extracting sky130_fd_pr__res_xhigh_po_0p35_BJUTS8 into sky130_fd_pr__res_xhigh_po_0p35_BJUTS8.ext:
+Extracting dt_r_l39p5714 into dt_r_l39p5714.ext:
+Extracting sky130_fd_pr__res_xhigh_po_0p35_FYV23Q into sky130_fd_pr__res_xhigh_po_0p35_FYV23Q.ext:
+Extracting dt_r_l34p75 into dt_r_l34p75.ext:
+Extracting sky130_fd_pr__res_xhigh_po_0p35_ZGY55R into sky130_fd_pr__res_xhigh_po_0p35_ZGY55R.ext:
+Extracting dt_r_l34p7 into dt_r_l34p7.ext:
+Extracting sky130_fd_pr__res_xhigh_po_0p35_58KS3Q into sky130_fd_pr__res_xhigh_po_0p35_58KS3Q.ext:
+Extracting dt_r_l28p6667 into dt_r_l28p6667.ext:
+Extracting sky130_fd_pr__cap_mim_m3_1_PP9XRG into sky130_fd_pr__cap_mim_m3_1_PP9XRG.ext:
+Extracting dt_c_w30 into dt_c_w30.ext:
+Extracting sky130_fd_pr__cap_mim_m3_1_8ZNXEM into sky130_fd_pr__cap_mim_m3_1_8ZNXEM.ext:
+Extracting dt_c_w21 into dt_c_w21.ext:
+Extracting sky130_fd_pr__nfet_01v8_BHPSL4 into sky130_fd_pr__nfet_01v8_BHPSL4.ext:
+Extracting dt_n_w4_l2 into dt_n_w4_l2.ext:
+Extracting dt_r_l28p665 into dt_r_l28p665.ext:
+Extracting sky130_fd_pr__nfet_01v8_3WSKC2 into sky130_fd_pr__nfet_01v8_3WSKC2.ext:
+Extracting dt_n_w2_l0p5 into dt_n_w2_l0p5.ext:
+Extracting sky130_fd_pr__nfet_01v8_ZEKE6Q into sky130_fd_pr__nfet_01v8_ZEKE6Q.ext:
+Extracting dt_n_w10_l10 into dt_n_w10_l10.ext:
+Extracting sky130_fd_pr__cap_mim_m3_1_LS9BVT into sky130_fd_pr__cap_mim_m3_1_LS9BVT.ext:
+Extracting dt_c_w20 into dt_c_w20.ext:
+Extracting sky130_fd_pr__res_xhigh_po_0p35_NK6TT4 into sky130_fd_pr__res_xhigh_po_0p35_NK6TT4.ext:
+Extracting dt_r_l6p3 into dt_r_l6p3.ext:
+Extracting sky130_fd_pr__res_xhigh_po_0p35_5FLHMP into sky130_fd_pr__res_xhigh_po_0p35_5FLHMP.ext:
+Extracting dt_r_l3p05 into dt_r_l3p05.ext:
+Extracting sky130_fd_pr__nfet_01v8_FXT9L4 into sky130_fd_pr__nfet_01v8_FXT9L4.ext:
+Extracting dt_n_w8_l2 into dt_n_w8_l2.ext:
+Extracting sky130_fd_pr__nfet_01v8_BHNFJ3 into sky130_fd_pr__nfet_01v8_BHNFJ3.ext:
+Extracting dt_n_w4_l0p5 into dt_n_w4_l0p5.ext:
+Extracting sky130_fd_pr__nfet_01v8_Y3LYL4 into sky130_fd_pr__nfet_01v8_Y3LYL4.ext:
+Extracting dt_n_w1_l2 into dt_n_w1_l2.ext:
+Extracting sky130_fd_pr__pfet_01v8_lvt_URQ5PS into sky130_fd_pr__pfet_01v8_lvt_URQ5PS.ext:
+Extracting dt_pl_w8_l2 into dt_pl_w8_l2.ext:
+Extracting sky130_fd_pr__pfet_01v8_URGQ6L into sky130_fd_pr__pfet_01v8_URGQ6L.ext:
+Extracting dt_p_w2_l2 into dt_p_w2_l2.ext:
+Extracting sky130_fd_pr__pfet_01v8_T4MCYG into sky130_fd_pr__pfet_01v8_T4MCYG.ext:
+Extracting dt_p_w2_l0p15 into dt_p_w2_l0p15.ext:
+Extracting sky130_fd_pr__pfet_01v8_S4MC52 into sky130_fd_pr__pfet_01v8_S4MC52.ext:
+Extracting dt_p_w1_l0p15 into dt_p_w1_l0p15.ext:
+Extracting sky130_fd_pr__pfet_01v8_URG2RK into sky130_fd_pr__pfet_01v8_URG2RK.ext:
+Extracting dt_p_w1_l2 into dt_p_w1_l2.ext:
+Extracting sky130_fd_pr__pfet_01v8_DD5JYV into sky130_fd_pr__pfet_01v8_DD5JYV.ext:
+Extracting dt_p_w0p84_l0p15 into dt_p_w0p84_l0p15.ext:
+Extracting sky130_fd_pr__pfet_01v8_K4XQ85 into sky130_fd_pr__pfet_01v8_K4XQ85.ext:
+Extracting dt_p_w0p42_l20 into dt_p_w0p42_l20.ext:
+Extracting sky130_fd_pr__nfet_01v8_C7TFNB into sky130_fd_pr__nfet_01v8_C7TFNB.ext:
+Extracting dt_n_w1_l0p15 into dt_n_w1_l0p15.ext:
+Extracting sky130_fd_pr__nfet_01v8_WZPZ5G into sky130_fd_pr__nfet_01v8_WZPZ5G.ext:
+Extracting dt_n_w0p42_l0p15 into dt_n_w0p42_l0p15.ext:
+Extracting sky130_fd_pr__nfet_01v8_WTHV9C into sky130_fd_pr__nfet_01v8_WTHV9C.ext:
+Extracting dt_n_w0p5_l0p15 into dt_n_w0p5_l0p15.ext:
+Extracting sky130_fd_pr__nfet_01v8_RMM8NJ into sky130_fd_pr__nfet_01v8_RMM8NJ.ext:
+Extracting dt_n_w0p42_l1 into dt_n_w0p42_l1.ext:
+Extracting nfc_envpd into nfc_envpd.ext:
+exttospice finished.

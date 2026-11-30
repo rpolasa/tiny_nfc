@@ -1,0 +1,30 @@
+from lib import *
+d = schemdraw.Drawing(show=False)
+VDD, VSS = 10.0, 0.0
+rail(d, 0.5, 9.5, VDD, "VDD"); rail(d, 0.5, 9.5, VSS, "VSS")
+# 6T Schmitt: stacked p1/p2, n2/n1, feedback p3 (px->VSS) and n3 (nx<-VDD), gates of p3/n3 on out
+p1 = fet(d, "p", 4, VDD, "p1", "2/0.15", gate="L"); p2 = fet(d, "p", 4, 8.2, "p2", "2/0.15", gate="L")
+wire(d, p1.drain, p2.source); dot(d, (4, 8.35)); lab(d, (4.3, 8.45), "px", ha="left", c="#b45309")
+n2 = fet(d, "n", 4, 5.0, "n2", "1/0.15", gate="L"); n1 = fet(d, "n", 4, 3.2, "n1", "1/0.15", gate="L")
+wire(d, p2.drain, (4, 5.0)); dot(d, (4, 5.85)); lab(d, (4.3, 5.85), "out", ha="left", c="#b45309")
+wire(d, n2.source, n1.drain); dot(d, (4, 3.35)); lab(d, (3.7, 3.55), "nx", ha="right", c="#b45309")
+wire(d, n1.source, (4, VSS))
+for g in (p1.gate, p2.gate, n2.gate, n1.gate): wire(d, g, (1.6, g[1]))
+wire(d, (1.6, p1.gate[1]), (1.6, n1.gate[1])); dot(d, (1.6, 5.9)); wire(d, (1.6, 5.9), (0.9, 5.9)); lab(d, (0.8, 5.9), "in", ha="right", c="#b45309")
+p3 = fet(d, "p", 7.5, 8.35, "p3", "1/0.15", gate="L"); wire(d, (4, 8.35), (7.5, 8.35)); wire(d, p3.drain, (7.5, 6.4)); lab(d, (7.5, 6.1), "VSS", fs=8)
+n3 = fet(d, "n", 7.5, 4.85, "n3", "0.5/0.15", gate="L"); wire(d, n3.source, (7.5, 3.35), (4, 3.35)); wire(d, n3.drain, (7.5, 5.3)); lab(d, (7.5, 5.55), "VDD", fs=8)
+wire(d, p3.gate, (6.0, p3.gate[1]), (6.0, n3.gate[1]), n3.gate); dot(d, (6.0, 5.85)); wire(d, (4, 5.85), (6.0, 5.85))
+lab(d, (5, -0.9), "Inverting 6T Schmitt (env_schmitt): p3 / n3, driven by out, set the two trip points.", fs=8.5)
+# transmission gate
+X = 12.5
+rail(d, X - 0.5, X + 8, VDD, ""); rail(d, X - 0.5, X + 8, VSS, "")
+ij = fet(d, "p", X + 1, VDD, "j", "0.84/0.15", gate="L"); ii = fet(d, "n", X + 1, 7.0, "i", "0.42/0.15", gate="L")
+wire(d, ij.drain, ii.drain); wire(d, ii.source, (X + 1, VSS)); wire(d, ij.gate, (X, ij.gate[1]), (X, ii.gate[1]), ii.gate)
+dot(d, (X, 7.6)); wire(d, (X, 7.6), (X - 0.3, 7.6)); lab(d, (X - 0.4, 7.6), "en", ha="right", c="#b45309")
+dot(d, (X + 1, 7.4)); lab(d, (X + 1.3, 7.35), "enb", ha="left", c="#b45309")
+tn = fet(d, "n", X + 5, 4.6, "", "", gate="L"); tp = fet(d, "p", X + 6.6, 4.6, "", "", gate="R"); lab(d, (X + 3.4, 4.9), "n 1/0.15", ha="right", fs=8, c="#1d4ed8"); lab(d, (X + 8.2, 4.9), "p 2/0.15", ha="left", fs=8, c="#1d4ed8")
+wire(d, (X + 5, 4.6), (X + 6.6, 4.6)); wire(d, tn.source, (X + 5, 2.6), (X + 6.6, 2.6), tp.drain)
+wire(d, (X + 5.8, 4.6), (X + 5.8, 5.4)); lab(d, (X + 5.8, 5.7), "a", c="#b45309"); wire(d, (X + 5.8, 2.6), (X + 5.8, 1.8)); lab(d, (X + 5.8, 1.5), "b", c="#b45309")
+lab(d, (tn.gate[0] - 0.1, tn.gate[1] - 0.4), "en", ha="right", fs=8, c="#b45309"); lab(d, (tp.gate[0] + 0.1, tp.gate[1] - 0.4), "enb", ha="left", fs=8, c="#b45309")
+lab(d, (X + 4, -0.9), "Transmission gate (env_tg), used for every switch: reference select, threshold select, hysteresis, test mux.", fs=8.5)
+d.save("p5_cells.png", dpi=150); print("ok")

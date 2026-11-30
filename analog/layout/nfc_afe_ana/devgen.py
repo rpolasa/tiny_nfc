@@ -15,14 +15,15 @@ def key(d):
     if d["kind"] == "mos":
         t = d["model"].split("__")[1]
         tag = {"nfet_01v8": "n", "pfet_01v8": "p", "nfet_01v8_lvt": "nl", "pfet_01v8_lvt": "pl"}[t]
-        return f"{tag}_w{d['W']:g}_l{d['L']:g}".replace(".", "p")
+        nf = d.get("NF", 1)
+        return (f"{tag}_w{d['W']:g}_l{d['L']:g}" + (f"_nf{nf}" if nf > 1 else "")).replace(".", "p")
     if d["kind"] == "res":
         return f"r_l{d['L']:g}".replace(".", "p")
     return f"c_w{d['W']:g}".replace(".", "p")
 
 def gen_params(d):
     if d["kind"] == "mos":
-        return (d["model"], f"w {d['W']} l {d['L']} nf 1 guard 1 glc 1 grc 1 gtc 1 gbc 1 topc 1 botc 0 "
+        return (d["model"], f"w {d['W']} l {d['L']} nf {d.get('NF', 1)} guard 1 glc 1 grc 1 gtc 1 gbc 1 topc 1 botc 0 "
                 f"viagb 100 full_metal 1 doports 1")
     if d["kind"] == "res":
         # 2-segment snake (rpm.1 needs the merged urpm of >= 2 strips; 3+ segment snakes fail rpm.1);
@@ -90,6 +91,24 @@ def phase2(types):
         bb = [min(min(r[0], r[2]) for r in allr), min(min(r[1], r[3]) for r in allr),
               max(max(r[0], r[2]) for r in allr), max(max(r[1], r[3]) for r in allr)]
         pins = {}
+        mf = None
+        if d["kind"] == "mos" and d.get("NF", 1) > 1:
+            dc = [r for L2, rs in rects.items() if L2 in ("ndiffc", "pdiffc") for r in rs]
+            xs = sorted({(r[0] + r[2]) // 2 for r in dc})
+            m1 = rects.get("metal1", [])
+            cols = []
+            for xc in xs:
+                rr = [r for r in m1 if r[0] <= xc <= r[2] and (r[3] - r[1]) > 200]
+                ys = [r[1] for r in m1 if r[0] <= xc <= r[2]] + [r[3] for r in m1 if r[0] <= xc <= r[2]]
+                cols.append((xc, min(ys), max(ys)))
+            gl = [(x, y) for (L2, x, y, n) in labs if n.startswith("G")]
+            gy = gl[0][1]
+            gpads = [r for r in m1 if r[1] <= gy <= r[3] and (r[3] - r[1]) < 120]
+            g = (min(r[0] for r in gpads), min(r[1] for r in gpads), max(r[2] for r in gpads), max(r[3] for r in gpads))
+            T = lambda x, y: xf(tr, x, y)
+            mf = dict(cols=[(T(c[0], c[1])[0], T(c[0], c[1])[1], T(c[0], c[2])[1]) for c in cols],
+                      gate=T(g[0], g[1]) + T(g[2], g[3]))
+            labs = [l for l in labs if l[3] == "B"]
         for (L, x, y, name) in labs:
             if d["kind"] == "cap":
                 pins[name] = (L, x, y)
@@ -107,7 +126,7 @@ def phase2(types):
             r = (min(c[0] for c in comp), min(c[1] for c in comp), max(c[2] for c in comp), max(c[3] for c in comp))
             p0, p1 = xf(tr, r[0], r[1]), xf(tr, r[2], r[3])
             pins[name] = ("metal1", min(p0[0], p1[0]), min(p0[1], p1[1]), max(p0[0], p1[0]), max(p0[1], p1[1]))
-        info[k] = dict(cell=cell, sub=sub, tr=tr, bbox=bb, pins=pins, kind=d["kind"],
+        info[k] = dict(cell=cell, sub=sub, tr=tr, bbox=bb, pins=pins, kind=d["kind"], mf=mf,
                        well="nwell" if "nwell" in rects else "pwell",
                        m3=[xf(tr, r[0], r[1]) + xf(tr, r[2], r[3]) for r in rects.get("metal3", [])],
                        m4=[xf(tr, r[0], r[1]) + xf(tr, r[2], r[3]) for r in rects.get("metal4", [])],
@@ -143,7 +162,28 @@ def phase3(info):
         c = v["cell"]
         s += [f"load {c}", "select top cell", "expand"]
         x0, y0, x1, y1 = [um(q) for q in v["bbox"]]
-        if v["kind"] in ("mos", "res"):
+        if v.get("mf"):
+            mf = v["mf"]; cols = mf["cols"]
+            gx0, gy0, gx1, gy1 = [um(q) for q in mf["gate"]]
+            s.append(f"box {gx0:.3f}um {gy0:.3f}um {gx1:.3f}um {gy1:.3f}um"); s.append("paint metal1")
+            ybot = um(min(c[1] for c in cols)); ytop = um(max(c[2] for c in cols))
+            yd = round(ytop - 0.55, 3); ys = round(ybot + 0.55, 3)
+            xs_ = [um(c[0]) for c in cols]
+            for i, xc in enumerate(xs_):
+                yv = yd if i % 2 == 0 else ys
+                s += [f"box {xc - 0.13:.3f}um {yv - 0.16:.3f}um {xc + 0.13:.3f}um {yv + 0.16:.3f}um", "paint metal1",
+                      f"box {xc - 0.13:.3f}um {yv - 0.13:.3f}um {xc + 0.13:.3f}um {yv + 0.13:.3f}um", "paint via1"]
+            dx = [x for i, x in enumerate(xs_) if i % 2 == 0]; sx = [x for i, x in enumerate(xs_) if i % 2 == 1]
+            _, a, b, cc, dd = v["pins"]["B"]
+            s.append(f"pin b metal1 {um(a):.3f} {um(b):.3f} {um(cc):.3f} {um(dd):.3f} 1")
+            s.append(f"box {min(xs_) - 0.16:.3f}um {yd - 0.16:.3f}um {max(xs_) + 0.16:.3f}um {yd + 0.16:.3f}um"); s.append("paint metal2")
+            s.append(f"box {min(xs_) - 0.16:.3f}um {ys - 0.16:.3f}um {max(xs_) + 0.16:.3f}um {ys + 0.16:.3f}um"); s.append("paint metal2")
+            s.append(f"pin d metal2 {dx[0] + 0.45:.3f} {yd - 0.16:.3f} {dx[0] + 1.05:.3f} {yd + 0.16:.3f} 2")
+            s.append(f"pin g metal1 {gx0:.3f} {gy0:.3f} {gx1:.3f} {gy1:.3f} 3")
+            s.append(f"pin s metal2 {sx[0] + 0.45:.3f} {ys - 0.16:.3f} {sx[0] + 1.05:.3f} {ys + 0.16:.3f} 4")
+            m = MARG[v["well"]]
+            bb = (x0 - m, y0 - m, x1 + m, y1 + m)
+        elif v["kind"] in ("mos", "res"):
             for i, (n, p) in enumerate(sorted(v["pins"].items()), 1):
                 _, a, b, cc, d = p
                 s.append(f"pin {n.lower()} metal1 {um(a):.3f} {um(b):.3f} {um(cc):.3f} {um(d):.3f} {i}")

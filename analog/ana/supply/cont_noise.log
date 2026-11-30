@@ -1,0 +1,1 @@
+{"corner": "tt27", "amp": 0.6, "csw_pF": 9.0, "vdd_ripple_mVpp": 163.4315500000001, "mp_false": false, "mp_margin_us": 0.595, "env_false": false, "env_margin_us": 1.397, "clk_edges_in_pause_after_1p6us": 0}

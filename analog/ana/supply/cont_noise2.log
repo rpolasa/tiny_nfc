@@ -1,0 +1,3 @@
+{"corner": "tt27", "amp": 0.05, "csw_pF": 9.0, "vdd_ripple_mVpp": 163.96418000000003, "mp_false": false, "mp_margin_us": 1.258, "env_false": false, "env_margin_us": null, "clk_edges_in_pause_after_1p6us": 0}
+{"corner": "ff-40", "amp": 0.6, "csw_pF": 9.0, "vdd_ripple_mVpp": 287.3671999999998, "mp_false": false, "mp_margin_us": 0.458, "env_false": false, "env_margin_us": 1.407, "clk_edges_in_pause_after_1p6us": 0}
+{"corner": "ff-40", "amp": 0.05, "csw_pF": 9.0, "vdd_ripple_mVpp": 286.9792900000001, "mp_false": false, "mp_margin_us": 1.204, "env_false": false, "env_margin_us": null, "clk_edges_in_pause_after_1p6us": 0}

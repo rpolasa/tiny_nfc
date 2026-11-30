@@ -38,9 +38,10 @@ def flatten(subs, top):
                 continue
             if "fet" in model:
                 W, L = ev(p["w"], env), ev(p["l"], env); m = int(float(p.get("m", 1)))
+                nf = int(float(p.get("nf", 1)))
                 for k in range(m):
                     out.append(dict(inst=prefix + inst + (f"_{k}" if m > 1 else ""), kind="mos", model=model,
-                                    W=W, L=L, d=nets[0], g=nets[1], s=nets[2], b=nets[3]))
+                                    W=round(W / nf, 4), L=L, NF=nf, d=nets[0], g=nets[1], s=nets[2], b=nets[3]))
             elif "res" in model:
                 out.append(dict(inst=prefix + inst, kind="res", model=model, L=ev(p["l"], env),
                                 r1=nets[0], r2=nets[1], b=nets[2]))

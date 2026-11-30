@@ -1,0 +1,24 @@
+GATE v4_views PASS nfc_afe_ana GDS/LEF identical to v6
+  REUSE_RTL_CORE=1: using the existing logs_rtl_core.txt
+GATE rtl_core PASS TESTS=7 PASS=7 FAIL=0
+GATE rtl_top PASS TESTS=9 PASS=9 FAIL=0
+GATE envpd_drc PASS magic DRC 0 on nfc_envpd.gds
+GATE envpd_lvs PASS circuits match uniquely, no property errors (views match envpd_md5.txt)
+GATE envpd_size PASS LEF SIZE 108.000 203.200
+  route__drc_errors: 0 ok
+  magic__drc_error__count: 0 ok
+  klayout__drc_error__count: 0 ok
+  design__lvs_error__count: 0 ok
+  antenna__violating__nets: 0 ok
+  timing__setup__ws: 27.44913707357859 ok
+  timing__hold__ws: 0.1070840668669583 ok
+  design__max_cap_violation__count: 0 ok
+GATE tile PASS DRC/LVS/antenna/STA clean (run v7)
+  met4 stripe centres: [5.8, 9.1, 60.8, 64.1, 112.8, 116.1, 132.2, 135.5, 212.2, 215.5, 240.2, 243.5]
+GATE pdn_stripes PASS stripes at the planned positions
+GATE gl PASS TESTS=7 PASS=1 FAIL=0 SKIP=6 / TESTS=9 PASS=6 FAIL=0 SKIP=3
+GATE precheck SKIPPED (set TT_PRECHECK=<tt-support-tools path>); run the TT precheck before submitting
+GATE envpd_pex PASS no false pause; MPD margin > 0.2 us; envelope margin >= 1.0 us at 0.6 V pk (analog/ana/res3/pex.csv)
+57b461c9ba34368b12d9393ec3fd97a3  gds/tt_um_rakesh_tiny_nfc.gds
+c49aac9aed9f5854bdf85aa5616bb96d  lef/tt_um_rakesh_tiny_nfc.lef
+ALL GATES PASS

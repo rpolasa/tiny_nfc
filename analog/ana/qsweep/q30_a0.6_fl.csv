@@ -1,0 +1,2 @@
+corner,temp,vdd,amp,Q,mode,ext,I_uA,mp_false,mp_detect_us,mp_margin_us,mp_release_after_pause_end_ns,mp_release_after_first_edge_ns,env_false,env_detect_us,env_margin_us,env_release_after_pause_end_ns,env_release_after_first_edge_ns,env_minus_vz_mV,thr_minus_vz_mV,env_ripple_min_minus_thr_mV,clk_edges_per_us
+tt,27,1.8,0.6,30.0,fl,,70.25,False,nan,nan,nan,nan,False,1.449,0.611,323.7,294.4,293.5,12.4,266.2,24.0

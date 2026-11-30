@@ -1,0 +1,6 @@
+* post-layout (magic C extraction) wrapper with the schematic port order
+* (ngspice resolves .include relative to this file)
+.include nfc_envpd_pex.spice
+.subckt nfc_envpd_pexw rf_in pause_env tmx ext s_env s_thr s_vz s_thl s_ecmp thr_ext th_ad th_fl th_fh VDD VSS
+X1 VSS VDD ext pause_env rf_in s_ecmp s_env s_thl s_thr s_vz th_ad th_fh th_fl thr_ext tmx nfc_envpd
+.ends

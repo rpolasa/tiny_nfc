@@ -1,0 +1,171 @@
+VERSION 5.7 ;
+  NOWIREEXTENSIONATPIN ON ;
+  DIVIDERCHAR "/" ;
+  BUSBITCHARS "[]" ;
+MACRO nfc_envpd
+  CLASS BLOCK ;
+  FOREIGN nfc_envpd ;
+  ORIGIN 0.000 0.000 ;
+  SIZE 108.000 BY 203.200 ;
+  PIN VSS
+    DIRECTION INOUT ;
+    USE GROUND ;
+    PORT
+      LAYER met3 ;
+        RECT 0.000 0.000 108.000 3.000 ;
+    END
+  END VSS
+  PIN VDD
+    DIRECTION INOUT ;
+    USE POWER ;
+    PORT
+      LAYER met3 ;
+        RECT 0.000 200.200 108.000 203.200 ;
+    END
+  END VDD
+  PIN ext
+    DIRECTION INOUT ;
+    USE SIGNAL ;
+    ANTENNADIFFAREA 0.870000 ;
+    PORT
+      LAYER met2 ;
+        RECT 6.000 0.000 6.500 1.000 ;
+    END
+  END ext
+  PIN pause_env
+    DIRECTION INOUT ;
+    USE SIGNAL ;
+    ANTENNADIFFAREA 0.870000 ;
+    PORT
+      LAYER met2 ;
+        RECT 4.000 202.200 4.500 203.200 ;
+    END
+  END pause_env
+  PIN rf_in
+    DIRECTION INOUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER met2 ;
+        RECT 71.490 0.000 71.990 1.000 ;
+    END
+  END rf_in
+  PIN s_ecmp
+    DIRECTION INOUT ;
+    USE SIGNAL ;
+    ANTENNAGATEAREA 0.339000 ;
+    PORT
+      LAYER met2 ;
+        RECT 26.080 202.200 26.580 203.200 ;
+    END
+  END s_ecmp
+  PIN s_env
+    DIRECTION INOUT ;
+    USE SIGNAL ;
+    ANTENNAGATEAREA 0.339000 ;
+    PORT
+      LAYER met2 ;
+        RECT 11.360 202.200 11.860 203.200 ;
+    END
+  END s_env
+  PIN s_thl
+    DIRECTION INOUT ;
+    USE SIGNAL ;
+    ANTENNAGATEAREA 0.339000 ;
+    PORT
+      LAYER met2 ;
+        RECT 22.400 202.200 22.900 203.200 ;
+    END
+  END s_thl
+  PIN s_thr
+    DIRECTION INOUT ;
+    USE SIGNAL ;
+    ANTENNAGATEAREA 0.339000 ;
+    PORT
+      LAYER met2 ;
+        RECT 15.040 202.200 15.540 203.200 ;
+    END
+  END s_thr
+  PIN s_vz
+    DIRECTION INOUT ;
+    USE SIGNAL ;
+    ANTENNAGATEAREA 0.339000 ;
+    PORT
+      LAYER met2 ;
+        RECT 18.720 202.200 19.220 203.200 ;
+    END
+  END s_vz
+  PIN th_ad
+    DIRECTION INOUT ;
+    USE SIGNAL ;
+    ANTENNAGATEAREA 0.678000 ;
+    PORT
+      LAYER met2 ;
+        RECT 33.440 202.200 33.940 203.200 ;
+    END
+  END th_ad
+  PIN th_fh
+    DIRECTION INOUT ;
+    USE SIGNAL ;
+    ANTENNAGATEAREA 0.678000 ;
+    PORT
+      LAYER met2 ;
+        RECT 40.800 202.200 41.300 203.200 ;
+    END
+  END th_fh
+  PIN th_fl
+    DIRECTION INOUT ;
+    USE SIGNAL ;
+    ANTENNAGATEAREA 0.678000 ;
+    PORT
+      LAYER met2 ;
+        RECT 37.120 202.200 37.620 203.200 ;
+    END
+  END th_fl
+  PIN thr_ext
+    DIRECTION INOUT ;
+    USE SIGNAL ;
+    ANTENNAGATEAREA 0.528000 ;
+    PORT
+      LAYER met2 ;
+        RECT 29.760 202.200 30.260 203.200 ;
+    END
+  END thr_ext
+  PIN tmx
+    DIRECTION INOUT ;
+    USE SIGNAL ;
+    ANTENNADIFFAREA 4.350000 ;
+    PORT
+      LAYER met2 ;
+        RECT 7.680 202.200 8.180 203.200 ;
+    END
+  END tmx
+  OBS
+      LAYER li1 ;
+        RECT 1.200 5.300 62.520 197.430 ;
+      LAYER met1 ;
+        RECT 1.080 4.800 104.860 199.200 ;
+      LAYER met2 ;
+        RECT 1.470 201.920 3.720 203.190 ;
+        RECT 4.780 201.920 7.400 203.190 ;
+        RECT 8.460 201.920 11.080 203.190 ;
+        RECT 12.140 201.920 14.760 203.190 ;
+        RECT 15.820 201.920 18.440 203.190 ;
+        RECT 19.500 201.920 22.120 203.190 ;
+        RECT 23.180 201.920 25.800 203.190 ;
+        RECT 26.860 201.920 29.480 203.190 ;
+        RECT 30.540 201.920 33.160 203.190 ;
+        RECT 34.220 201.920 36.840 203.190 ;
+        RECT 37.900 201.920 40.520 203.190 ;
+        RECT 41.580 201.920 104.860 203.190 ;
+        RECT 1.470 1.280 104.860 201.920 ;
+        RECT 1.470 0.270 5.720 1.280 ;
+        RECT 6.780 0.270 71.210 1.280 ;
+        RECT 72.270 0.270 104.860 1.280 ;
+      LAYER met3 ;
+        RECT 0.000 3.300 108.000 199.900 ;
+      LAYER met4 ;
+        RECT 67.910 6.330 103.400 169.630 ;
+  END
+END nfc_envpd
+END LIBRARY
+

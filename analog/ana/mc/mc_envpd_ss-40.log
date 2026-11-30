@@ -1,0 +1,7 @@
+m0_mV          mean    25.89 sd    3.44 min    20.06 max    31.09 mean-4.5sd    10.40
+m0f_mV         mean   -30.79 sd    5.29 min   -37.88 max   -21.92 mean-4.5sd   -54.59
+env_vz_mV      mean    -0.04 sd    3.64 min    -9.47 max     5.78 mean-4.5sd   -16.41
+pe_dc          mean     0.00 sd    0.00 min     0.00 max     0.00 mean-4.5sd     0.00
+off_mV         mean    18.13 sd    5.10 min    10.25 max    27.63 mean-4.5sd    -4.81
+margin_ad_mV   mean    44.03 sd    2.12 min    39.17 max    47.69 mean-4.5sd    34.50
+margin_fl_mV   mean   -12.65 sd    2.88 min   -18.65 max    -6.98 mean-4.5sd   -25.62

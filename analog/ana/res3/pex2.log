@@ -1,0 +1,1 @@
+corner=ss temp=-40 vdd=1.62 amp=0.6 Q=12.0 mode=ad ext= I_uA=47.73 mp_false=False mp_detect_us=1.476 mp_margin_us=0.584 mp_release_after_pause_end_ns=41.9 mp_release_after_first_edge_ns=1.1 env_false=False env_detect_us=0.634 env_margin_us=1.426 env_release_after_pause_end_ns=297.6 env_release_after_first_edge_ns=256.8

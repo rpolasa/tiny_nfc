@@ -21,6 +21,36 @@ for f in glob.glob(sys.argv[1] + "/*.lef"):
         else:
             cur = None if not re.match(r"\s*RECT", ln) else cur
         out.append(ln)
+    if "_nf" in f:
+        # multi-finger cells: pin d/s = the short met2 segment only, pin g = met1 gate bar only; rest -> OBS
+        o2, pin, lay = [], None, None
+        for ln in out:
+            mp = re.match(r"\s*PIN (\S+)", ln)
+            if mp: pin = mp.group(1)
+            if re.match(r"\s*END (\S+)", ln) and pin and ln.strip() == "END " + pin: pin = None
+            ml = re.match(r"\s*LAYER (\S+) ;", ln)
+            if ml: lay = ml.group(1)
+            mr = re.match(r"\s*RECT ([-\d.]+) ([-\d.]+) ([-\d.]+) ([-\d.]+)", ln)
+            if mr and pin in ("d", "s", "g"):
+                x0, y0, x1, y1 = map(float, mr.groups()); w, h = x1 - x0, y1 - y0
+                if pin in ("d", "s") and lay == "met2" and w > 2 and abs(h - 0.32) < 0.02:
+                    obs_extra.append(("      LAYER met2 ;", ln))
+                    o2.append("        RECT %.3f %.3f %.3f %.3f ;" % (x0 + 0.61, y0, x0 + 1.21, y1)); continue
+                keep = pin == "g" and lay == "met1" and h < 0.3
+                if not keep:
+                    obs_extra.append(("      LAYER %s ;" % lay, ln)); continue
+            o2.append(ln)
+        out = o2
+        moved = obs_extra; obs_extra = []
+        add = "".join(a + "\n" + b + "\n" for a, b in moved)
+        t2 = "\n".join(out)
+        t2 = t2.replace("  OBS\n", "  OBS\n" + add, 1) if "  OBS" in t2 else re.sub(r"(END \S+\nEND LIBRARY)", "  OBS\n" + add + "  END\n\\1", t2)
+        out = t2.split("\n")
+        cl = []
+        for i, ln in enumerate(out):
+            if re.match(r"\s*LAYER \S+ ;", ln) and i + 1 < len(out) and not re.match(r"\s*RECT", out[i + 1]): continue
+            cl.append(ln)
+        out = cl
     txt = "\n".join(out)
     if obs_extra:
         add = "      LAYER met4 ;\n" + "\n".join(obs_extra) + "\n"

@@ -1,0 +1,26 @@
+corner=tt temp=27 vdd=1.8 amp=0.6 Q=12.0 mode=ad ext= I_uA=69.95 mp_false=False mp_detect_us=1.514 mp_margin_us=0.546 mp_release_after_pause_end_ns=38.1 mp_release_after_first_edge_ns=0.6 env_false=False env_detect_us=0.557 env_margin_us=1.503 env_release_after_pause_end_ns=262.4 env_release_after_first_edge_ns=224.9
+corner=tt temp=27 vdd=1.8 amp=0.3 Q=12.0 mode=ad ext= I_uA=69.96 mp_false=False mp_detect_us=1.291 mp_margin_us=0.769 mp_release_after_pause_end_ns=39.6 mp_release_after_first_edge_ns=0.6 env_false=False env_detect_us=0.817 env_margin_us=1.243 env_release_after_pause_end_ns=272.1 env_release_after_first_edge_ns=233.1
+corner=ss temp=125 vdd=1.62 amp=0.6 Q=12.0 mode=ad ext= I_uA=91.45 mp_false=False mp_detect_us=1.423 mp_margin_us=0.637 mp_release_after_pause_end_ns=37.8 mp_release_after_first_edge_ns=1.0 env_false=False env_detect_us=0.543 env_margin_us=1.517 env_release_after_pause_end_ns=221.8 env_release_after_first_edge_ns=185.0
+corner=ss temp=125 vdd=1.62 amp=0.3 Q=12.0 mode=ad ext= I_uA=91.51 mp_false=False mp_detect_us=1.2 mp_margin_us=0.86 mp_release_after_pause_end_ns=39.8 mp_release_after_first_edge_ns=1.0 env_false=False env_detect_us=nan env_margin_us=nan env_release_after_pause_end_ns=nan env_release_after_first_edge_ns=nan
+Traceback (most recent call last):
+  File "/home/claude/v7/analog/ana/corners_v7.py", line 114, in <module>
+    main()
+    ~~~~^^
+  File "/home/claude/v7/analog/ana/corners_v7.py", line 96, in main
+    t, clk, pmp, penv, a, i = sim(corner, temp, vdd, amp, T1 + 1.0e-6, True, ic)
+                              ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/claude/v7/analog/ana/corners_v7.py", line 62, in sim
+    a = np.loadtxt(f"{d}/out.txt")
+  File "/usr/local/lib/python3.13/site-packages/numpy/lib/_npyio_impl.py", line 1381, in loadtxt
+    arr = _read(fname, dtype=dtype, comment=comment, delimiter=delimiter,
+                converters=converters, skiplines=skiprows, usecols=usecols,
+                unpack=unpack, ndmin=ndmin, encoding=encoding,
+                max_rows=max_rows, quote=quotechar)
+  File "/usr/local/lib/python3.13/site-packages/numpy/lib/_npyio_impl.py", line 1011, in _read
+    fh = np.lib._datasource.open(fname, 'rt', encoding=encoding)
+  File "/usr/local/lib/python3.13/site-packages/numpy/lib/_datasource.py", line 192, in open
+    return ds.open(path, mode, encoding=encoding, newline=newline)
+           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/numpy/lib/_datasource.py", line 529, in open
+    raise FileNotFoundError(f"{path} not found.")
+FileNotFoundError: /tmp/tmp24nsriru/out.txt not found.

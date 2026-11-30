@@ -1,10 +1,10 @@
 {
-  "//": "LibreLane 3.0.14 mixed-signal hardening of tt_um_rakesh_tiny_nfc on the TT sky130 analog 2x2 template: transistor-level AFE hard macro (u_ana) + std-cell fallback AFE + protocol core",
+  "//": "LibreLane 3.0.x mixed-signal hardening of tt_um_rakesh_tiny_nfc v7 on the TT sky130 analog 2x2 template: digital at x < 127 um plus the pocket above the AFE macro; analog: u_ana (nfc_afe_ana macro v4, unchanged) at (130, 8), u_env (nfc_envpd) at (224, 8)",
   "DESIGN_NAME": "tt_um_rakesh_tiny_nfc",
   "VERILOG_FILES": [
     "dir::../src/nfc_top.v",
-    "dir::../src/nfc_afe.v",
     "dir::../src/nfc_afe_ana.v",
+    "dir::../src/nfc_envpd.v",
     "dir::../src/nfc_core.v",
     "dir::../src/nfc_rx.v",
     "dir::../src/nfc_tx.v"
@@ -37,65 +37,10 @@
   "RUN_CTS": true,
   "DESIGN_REPAIR_BUFFER_INPUT_PORTS": false,
   "DESIGN_REPAIR_BUFFER_OUTPUT_PORTS": false,
-  "RSZ_DONT_TOUCH_RX": "u_afe.*|ua.*|tm_ext_vt",
+  "RSZ_DONT_TOUCH_RX": "ua.*|tm_x",
   "RUN_LINTER": true,
   "LINTER_INCLUDE_PDK_MODELS": true,
   "MACROS": {
-    "nfc_cap1p": {
-      "gds": [
-        "dir::../analog/layout/nfc_cap1p.gds"
-      ],
-      "lef": [
-        "dir::../analog/layout/nfc_cap1p.lef"
-      ],
-      "instances": {
-        "u_afe.xcin": {
-          "location": [
-            176,
-            8
-          ],
-          "orientation": "N"
-        },
-        "u_afe.xct": {
-          "location": [
-            207,
-            8
-          ],
-          "orientation": "N"
-        }
-      }
-    },
-    "nfc_res320k": {
-      "gds": [
-        "dir::../analog/layout/nfc_res320k.gds"
-      ],
-      "lef": [
-        "dir::../analog/layout/nfc_res320k.lef"
-      ],
-      "instances": {
-        "u_afe.xrt": {
-          "location": [
-            176,
-            42
-          ],
-          "orientation": "N"
-        },
-        "u_afe.xrf1": {
-          "location": [
-            179.6,
-            42
-          ],
-          "orientation": "N"
-        },
-        "u_afe.xrf2": {
-          "location": [
-            183.2,
-            42
-          ],
-          "orientation": "N"
-        }
-      }
-    },
     "nfc_afe_ana": {
       "gds": [
         "dir::../analog/layout/nfc_afe_ana/nfc_afe_ana.gds"
@@ -106,8 +51,25 @@
       "instances": {
         "u_ana": {
           "location": [
-            85,
-            4
+            130.0,
+            8.0
+          ],
+          "orientation": "N"
+        }
+      }
+    },
+    "nfc_envpd": {
+      "gds": [
+        "dir::../analog/layout/nfc_envpd/nfc_envpd.gds"
+      ],
+      "lef": [
+        "dir::../analog/layout/nfc_envpd/nfc_envpd.lef"
+      ],
+      "instances": {
+        "u_env": {
+          "location": [
+            224.0,
+            8.0
           ],
           "orientation": "N"
         }
@@ -123,17 +85,53 @@
   "PDN_VOFFSET": 5,
   "PDN_HORIZONTAL_HALO": 2,
   "PDN_VERTICAL_HALO": 2,
-  "//synth_checks": "ua[0] feeds both AFEs and ua[1] is the analog test-mux output of u_ana (inout nets)",
+  "//synth_checks": "ua[0] feeds both macros, ua[1] is the AFE test-mux output and the envelope external reference (inout nets)",
   "ERROR_ON_SYNTH_CHECKS": false,
   "FP_MACRO_HORIZONTAL_HALO": 3,
   "FP_MACRO_VERTICAL_HALO": 3,
   "PDN_CFG": "dir::pdn_cfg.tcl",
   "PDN_MACRO_CONNECTIONS": [
-    "u_ana VDPWR VGND VDD VSS"
+    "u_ana VDPWR VGND VDD VSS",
+    "u_env VDPWR VGND VDD VSS"
   ],
   "RUN_POST_GRT_DESIGN_REPAIR": true,
-  "EXTRA_EXCLUDED_CELLS": [
-    "sky130_fd_sc_hd__clkdlybuf4s*"
+  "EXTRA_EXCLUDED_CELLS": [],
+  "DESIGN_REPAIR_MAX_SLEW_PCT": 30,
+  "DESIGN_REPAIR_MAX_CAP_PCT": 25,
+  "GRT_DESIGN_REPAIR_MAX_SLEW_PCT": 40,
+  "GRT_DESIGN_REPAIR_MAX_CAP_PCT": 30,
+  "MAX_FANOUT_CONSTRAINT": 10,
+  "RSZ_CORNERS": [
+    "nom_tt_025C_1v80",
+    "max_ss_100C_1v60",
+    "min_ff_n40C_1v95"
   ],
-  "//excluded": "keep the resizer from using clkdlybuf4s* as fanout buffers (the std-cell AFE instantiates clkdlybuf4s50_1 directly)"
+  "RSZ_DONT_USE_CELLS": [
+    "sky130_fd_sc_hd__clkbuf_1",
+    "sky130_fd_sc_hd__buf_1",
+    "sky130_fd_sc_hd__clkbuf_2",
+    "sky130_fd_sc_hd__buf_2"
+  ],
+  "CTS_SINK_CLUSTERING_ENABLE": true,
+  "CTS_SINK_CLUSTERING_SIZE": 10,
+  "PL_MAX_DISPLACEMENT_X": 1000,
+  "PL_MAX_DISPLACEMENT_Y": 400,
+  "//pdn": "pdn_cfg.tcl draws met4 VDPWR/VGND stripe pairs at die x = 5 / 60 / 112 (digital), 131.4 / 211.4 (u_ana side zones, no met4 there; they also feed the pocket rows), 239.4 (u_env, left of its MIM-cap column); no stripe crosses a MIM cap",
+  "FP_OBSTRUCTIONS": [
+    [
+      127.0,
+      0.0,
+      334.88,
+      156.0
+    ],
+    [
+      221.0,
+      156.0,
+      334.88,
+      213.0
+    ]
+  ],
+  "//obstruction": "no standard cell in the analog region: x >= 127 um below y = 156 um (both macros, ua routing channel) and x >= 221 um full height (envelope macro column); the pocket x 127..221, y 156..223 above the AFE macro v4 is digital (user decision 30 Nov 10:43: RW_PAGES >= 2)",
+  "GRT_ANTENNA_ITERS": 10,
+  "GRT_ANTENNA_MARGIN": 30
 }

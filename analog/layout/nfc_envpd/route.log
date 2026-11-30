@@ -1,0 +1,987 @@
+OpenROAD f12e2f474102bfb875eeee57fb610d7d7de17770 
+This program is licensed under the BSD-3 license. See the LICENSE file for details.
+Components of this program may be licensed under more restrictive licenses which must be honored.
+[INFO ODB-0222] Reading LEF file: /home/claude/pdkfull/root/sky130A/libs.ref/sky130_fd_sc_hd/techlef/sky130_fd_sc_hd__nom.tlef
+[INFO ODB-0223]     Created 14 technology layers
+[INFO ODB-0224]     Created 25 technology vias
+[INFO ODB-0226] Finished LEF file:  /home/claude/pdkfull/root/sky130A/libs.ref/sky130_fd_sc_hd/techlef/sky130_fd_sc_hd__nom.tlef
+[INFO ODB-0222] Reading LEF file: /home/claude/pdkfull/root/sky130A/libs.ref/sky130_fd_sc_hd/lef/sky130_fd_sc_hd.lef
+[WARNING ODB-0220] WARNING (LEFPARS-2008): NOWIREEXTENSIONATPIN statement is obsolete in version 5.6 or later.
+The NOWIREEXTENSIONATPIN statement will be ignored. See file /home/claude/pdkfull/root/sky130A/libs.ref/sky130_fd_sc_hd/lef/sky130_fd_sc_hd.lef at line 2.
+
+[INFO ODB-0225]     Created 437 library cells
+[INFO ODB-0226] Finished LEF file:  /home/claude/pdkfull/root/sky130A/libs.ref/sky130_fd_sc_hd/lef/sky130_fd_sc_hd.lef
+[INFO ODB-0222] Reading LEF file: /home/claude/envbuild/nfc_envpd/work/cells/dt_c_w20.lef
+[WARNING ODB-0220] WARNING (LEFPARS-2008): NOWIREEXTENSIONATPIN statement is obsolete in version 5.6 or later.
+The NOWIREEXTENSIONATPIN statement will be ignored. See file /home/claude/envbuild/nfc_envpd/work/cells/dt_c_w20.lef at line 2.
+
+[INFO ODB-0225]     Created 1 library cells
+[INFO ODB-0226] Finished LEF file:  /home/claude/envbuild/nfc_envpd/work/cells/dt_c_w20.lef
+[INFO ODB-0222] Reading LEF file: /home/claude/envbuild/nfc_envpd/work/cells/dt_c_w21.lef
+[WARNING ODB-0220] WARNING (LEFPARS-2008): NOWIREEXTENSIONATPIN statement is obsolete in version 5.6 or later.
+The NOWIREEXTENSIONATPIN statement will be ignored. See file /home/claude/envbuild/nfc_envpd/work/cells/dt_c_w21.lef at line 2.
+
+[INFO ODB-0225]     Created 1 library cells
+[INFO ODB-0226] Finished LEF file:  /home/claude/envbuild/nfc_envpd/work/cells/dt_c_w21.lef
+[INFO ODB-0222] Reading LEF file: /home/claude/envbuild/nfc_envpd/work/cells/dt_c_w30.lef
+[WARNING ODB-0220] WARNING (LEFPARS-2008): NOWIREEXTENSIONATPIN statement is obsolete in version 5.6 or later.
+The NOWIREEXTENSIONATPIN statement will be ignored. See file /home/claude/envbuild/nfc_envpd/work/cells/dt_c_w30.lef at line 2.
+
+[INFO ODB-0225]     Created 1 library cells
+[INFO ODB-0226] Finished LEF file:  /home/claude/envbuild/nfc_envpd/work/cells/dt_c_w30.lef
+[INFO ODB-0222] Reading LEF file: /home/claude/envbuild/nfc_envpd/work/cells/dt_n_w0p42_l0p15.lef
+[WARNING ODB-0220] WARNING (LEFPARS-2008): NOWIREEXTENSIONATPIN statement is obsolete in version 5.6 or later.
+The NOWIREEXTENSIONATPIN statement will be ignored. See file /home/claude/envbuild/nfc_envpd/work/cells/dt_n_w0p42_l0p15.lef at line 2.
+
+[INFO ODB-0225]     Created 1 library cells
+[INFO ODB-0226] Finished LEF file:  /home/claude/envbuild/nfc_envpd/work/cells/dt_n_w0p42_l0p15.lef
+[INFO ODB-0222] Reading LEF file: /home/claude/envbuild/nfc_envpd/work/cells/dt_n_w0p42_l1.lef
+[WARNING ODB-0220] WARNING (LEFPARS-2008): NOWIREEXTENSIONATPIN statement is obsolete in version 5.6 or later.
+The NOWIREEXTENSIONATPIN statement will be ignored. See file /home/claude/envbuild/nfc_envpd/work/cells/dt_n_w0p42_l1.lef at line 2.
+
+[INFO ODB-0225]     Created 1 library cells
+[INFO ODB-0226] Finished LEF file:  /home/claude/envbuild/nfc_envpd/work/cells/dt_n_w0p42_l1.lef
+[INFO ODB-0222] Reading LEF file: /home/claude/envbuild/nfc_envpd/work/cells/dt_n_w0p5_l0p15.lef
+[WARNING ODB-0220] WARNING (LEFPARS-2008): NOWIREEXTENSIONATPIN statement is obsolete in version 5.6 or later.
+The NOWIREEXTENSIONATPIN statement will be ignored. See file /home/claude/envbuild/nfc_envpd/work/cells/dt_n_w0p5_l0p15.lef at line 2.
+
+[INFO ODB-0225]     Created 1 library cells
+[INFO ODB-0226] Finished LEF file:  /home/claude/envbuild/nfc_envpd/work/cells/dt_n_w0p5_l0p15.lef
+[INFO ODB-0222] Reading LEF file: /home/claude/envbuild/nfc_envpd/work/cells/dt_n_w10_l10.lef
+[WARNING ODB-0220] WARNING (LEFPARS-2008): NOWIREEXTENSIONATPIN statement is obsolete in version 5.6 or later.
+The NOWIREEXTENSIONATPIN statement will be ignored. See file /home/claude/envbuild/nfc_envpd/work/cells/dt_n_w10_l10.lef at line 2.
+
+[INFO ODB-0225]     Created 1 library cells
+[INFO ODB-0226] Finished LEF file:  /home/claude/envbuild/nfc_envpd/work/cells/dt_n_w10_l10.lef
+[INFO ODB-0222] Reading LEF file: /home/claude/envbuild/nfc_envpd/work/cells/dt_n_w1_l0p15.lef
+[WARNING ODB-0220] WARNING (LEFPARS-2008): NOWIREEXTENSIONATPIN statement is obsolete in version 5.6 or later.
+The NOWIREEXTENSIONATPIN statement will be ignored. See file /home/claude/envbuild/nfc_envpd/work/cells/dt_n_w1_l0p15.lef at line 2.
+
+[INFO ODB-0225]     Created 1 library cells
+[INFO ODB-0226] Finished LEF file:  /home/claude/envbuild/nfc_envpd/work/cells/dt_n_w1_l0p15.lef
+[INFO ODB-0222] Reading LEF file: /home/claude/envbuild/nfc_envpd/work/cells/dt_n_w1_l2.lef
+[WARNING ODB-0220] WARNING (LEFPARS-2008): NOWIREEXTENSIONATPIN statement is obsolete in version 5.6 or later.
+The NOWIREEXTENSIONATPIN statement will be ignored. See file /home/claude/envbuild/nfc_envpd/work/cells/dt_n_w1_l2.lef at line 2.
+
+[INFO ODB-0225]     Created 1 library cells
+[INFO ODB-0226] Finished LEF file:  /home/claude/envbuild/nfc_envpd/work/cells/dt_n_w1_l2.lef
+[INFO ODB-0222] Reading LEF file: /home/claude/envbuild/nfc_envpd/work/cells/dt_n_w2_l0p5.lef
+[WARNING ODB-0220] WARNING (LEFPARS-2008): NOWIREEXTENSIONATPIN statement is obsolete in version 5.6 or later.
+The NOWIREEXTENSIONATPIN statement will be ignored. See file /home/claude/envbuild/nfc_envpd/work/cells/dt_n_w2_l0p5.lef at line 2.
+
+[INFO ODB-0225]     Created 1 library cells
+[INFO ODB-0226] Finished LEF file:  /home/claude/envbuild/nfc_envpd/work/cells/dt_n_w2_l0p5.lef
+[INFO ODB-0222] Reading LEF file: /home/claude/envbuild/nfc_envpd/work/cells/dt_n_w4_l0p5.lef
+[WARNING ODB-0220] WARNING (LEFPARS-2008): NOWIREEXTENSIONATPIN statement is obsolete in version 5.6 or later.
+The NOWIREEXTENSIONATPIN statement will be ignored. See file /home/claude/envbuild/nfc_envpd/work/cells/dt_n_w4_l0p5.lef at line 2.
+
+[INFO ODB-0225]     Created 1 library cells
+[INFO ODB-0226] Finished LEF file:  /home/claude/envbuild/nfc_envpd/work/cells/dt_n_w4_l0p5.lef
+[INFO ODB-0222] Reading LEF file: /home/claude/envbuild/nfc_envpd/work/cells/dt_n_w4_l2.lef
+[WARNING ODB-0220] WARNING (LEFPARS-2008): NOWIREEXTENSIONATPIN statement is obsolete in version 5.6 or later.
+The NOWIREEXTENSIONATPIN statement will be ignored. See file /home/claude/envbuild/nfc_envpd/work/cells/dt_n_w4_l2.lef at line 2.
+
+[INFO ODB-0225]     Created 1 library cells
+[INFO ODB-0226] Finished LEF file:  /home/claude/envbuild/nfc_envpd/work/cells/dt_n_w4_l2.lef
+[INFO ODB-0222] Reading LEF file: /home/claude/envbuild/nfc_envpd/work/cells/dt_n_w8_l2.lef
+[WARNING ODB-0220] WARNING (LEFPARS-2008): NOWIREEXTENSIONATPIN statement is obsolete in version 5.6 or later.
+The NOWIREEXTENSIONATPIN statement will be ignored. See file /home/claude/envbuild/nfc_envpd/work/cells/dt_n_w8_l2.lef at line 2.
+
+[INFO ODB-0225]     Created 1 library cells
+[INFO ODB-0226] Finished LEF file:  /home/claude/envbuild/nfc_envpd/work/cells/dt_n_w8_l2.lef
+[INFO ODB-0222] Reading LEF file: /home/claude/envbuild/nfc_envpd/work/cells/dt_p_w0p42_l20.lef
+[WARNING ODB-0220] WARNING (LEFPARS-2008): NOWIREEXTENSIONATPIN statement is obsolete in version 5.6 or later.
+The NOWIREEXTENSIONATPIN statement will be ignored. See file /home/claude/envbuild/nfc_envpd/work/cells/dt_p_w0p42_l20.lef at line 2.
+
+[INFO ODB-0225]     Created 1 library cells
+[INFO ODB-0226] Finished LEF file:  /home/claude/envbuild/nfc_envpd/work/cells/dt_p_w0p42_l20.lef
+[INFO ODB-0222] Reading LEF file: /home/claude/envbuild/nfc_envpd/work/cells/dt_p_w0p84_l0p15.lef
+[WARNING ODB-0220] WARNING (LEFPARS-2008): NOWIREEXTENSIONATPIN statement is obsolete in version 5.6 or later.
+The NOWIREEXTENSIONATPIN statement will be ignored. See file /home/claude/envbuild/nfc_envpd/work/cells/dt_p_w0p84_l0p15.lef at line 2.
+
+[INFO ODB-0225]     Created 1 library cells
+[INFO ODB-0226] Finished LEF file:  /home/claude/envbuild/nfc_envpd/work/cells/dt_p_w0p84_l0p15.lef
+[INFO ODB-0222] Reading LEF file: /home/claude/envbuild/nfc_envpd/work/cells/dt_p_w1_l0p15.lef
+[WARNING ODB-0220] WARNING (LEFPARS-2008): NOWIREEXTENSIONATPIN statement is obsolete in version 5.6 or later.
+The NOWIREEXTENSIONATPIN statement will be ignored. See file /home/claude/envbuild/nfc_envpd/work/cells/dt_p_w1_l0p15.lef at line 2.
+
+[INFO ODB-0225]     Created 1 library cells
+[INFO ODB-0226] Finished LEF file:  /home/claude/envbuild/nfc_envpd/work/cells/dt_p_w1_l0p15.lef
+[INFO ODB-0222] Reading LEF file: /home/claude/envbuild/nfc_envpd/work/cells/dt_p_w1_l2.lef
+[WARNING ODB-0220] WARNING (LEFPARS-2008): NOWIREEXTENSIONATPIN statement is obsolete in version 5.6 or later.
+The NOWIREEXTENSIONATPIN statement will be ignored. See file /home/claude/envbuild/nfc_envpd/work/cells/dt_p_w1_l2.lef at line 2.
+
+[INFO ODB-0225]     Created 1 library cells
+[INFO ODB-0226] Finished LEF file:  /home/claude/envbuild/nfc_envpd/work/cells/dt_p_w1_l2.lef
+[INFO ODB-0222] Reading LEF file: /home/claude/envbuild/nfc_envpd/work/cells/dt_p_w2_l0p15.lef
+[WARNING ODB-0220] WARNING (LEFPARS-2008): NOWIREEXTENSIONATPIN statement is obsolete in version 5.6 or later.
+The NOWIREEXTENSIONATPIN statement will be ignored. See file /home/claude/envbuild/nfc_envpd/work/cells/dt_p_w2_l0p15.lef at line 2.
+
+[INFO ODB-0225]     Created 1 library cells
+[INFO ODB-0226] Finished LEF file:  /home/claude/envbuild/nfc_envpd/work/cells/dt_p_w2_l0p15.lef
+[INFO ODB-0222] Reading LEF file: /home/claude/envbuild/nfc_envpd/work/cells/dt_p_w2_l2.lef
+[WARNING ODB-0220] WARNING (LEFPARS-2008): NOWIREEXTENSIONATPIN statement is obsolete in version 5.6 or later.
+The NOWIREEXTENSIONATPIN statement will be ignored. See file /home/claude/envbuild/nfc_envpd/work/cells/dt_p_w2_l2.lef at line 2.
+
+[INFO ODB-0225]     Created 1 library cells
+[INFO ODB-0226] Finished LEF file:  /home/claude/envbuild/nfc_envpd/work/cells/dt_p_w2_l2.lef
+[INFO ODB-0222] Reading LEF file: /home/claude/envbuild/nfc_envpd/work/cells/dt_pl_w8_l2.lef
+[WARNING ODB-0220] WARNING (LEFPARS-2008): NOWIREEXTENSIONATPIN statement is obsolete in version 5.6 or later.
+The NOWIREEXTENSIONATPIN statement will be ignored. See file /home/claude/envbuild/nfc_envpd/work/cells/dt_pl_w8_l2.lef at line 2.
+
+[INFO ODB-0225]     Created 1 library cells
+[INFO ODB-0226] Finished LEF file:  /home/claude/envbuild/nfc_envpd/work/cells/dt_pl_w8_l2.lef
+[INFO ODB-0222] Reading LEF file: /home/claude/envbuild/nfc_envpd/work/cells/dt_r_l28p665.lef
+[WARNING ODB-0220] WARNING (LEFPARS-2008): NOWIREEXTENSIONATPIN statement is obsolete in version 5.6 or later.
+The NOWIREEXTENSIONATPIN statement will be ignored. See file /home/claude/envbuild/nfc_envpd/work/cells/dt_r_l28p665.lef at line 2.
+
+[INFO ODB-0225]     Created 1 library cells
+[INFO ODB-0226] Finished LEF file:  /home/claude/envbuild/nfc_envpd/work/cells/dt_r_l28p665.lef
+[INFO ODB-0222] Reading LEF file: /home/claude/envbuild/nfc_envpd/work/cells/dt_r_l28p6667.lef
+[WARNING ODB-0220] WARNING (LEFPARS-2008): NOWIREEXTENSIONATPIN statement is obsolete in version 5.6 or later.
+The NOWIREEXTENSIONATPIN statement will be ignored. See file /home/claude/envbuild/nfc_envpd/work/cells/dt_r_l28p6667.lef at line 2.
+
+[INFO ODB-0225]     Created 1 library cells
+[INFO ODB-0226] Finished LEF file:  /home/claude/envbuild/nfc_envpd/work/cells/dt_r_l28p6667.lef
+[INFO ODB-0222] Reading LEF file: /home/claude/envbuild/nfc_envpd/work/cells/dt_r_l34p7.lef
+[WARNING ODB-0220] WARNING (LEFPARS-2008): NOWIREEXTENSIONATPIN statement is obsolete in version 5.6 or later.
+The NOWIREEXTENSIONATPIN statement will be ignored. See file /home/claude/envbuild/nfc_envpd/work/cells/dt_r_l34p7.lef at line 2.
+
+[INFO ODB-0225]     Created 1 library cells
+[INFO ODB-0226] Finished LEF file:  /home/claude/envbuild/nfc_envpd/work/cells/dt_r_l34p7.lef
+[INFO ODB-0222] Reading LEF file: /home/claude/envbuild/nfc_envpd/work/cells/dt_r_l34p75.lef
+[WARNING ODB-0220] WARNING (LEFPARS-2008): NOWIREEXTENSIONATPIN statement is obsolete in version 5.6 or later.
+The NOWIREEXTENSIONATPIN statement will be ignored. See file /home/claude/envbuild/nfc_envpd/work/cells/dt_r_l34p75.lef at line 2.
+
+[INFO ODB-0225]     Created 1 library cells
+[INFO ODB-0226] Finished LEF file:  /home/claude/envbuild/nfc_envpd/work/cells/dt_r_l34p75.lef
+[INFO ODB-0222] Reading LEF file: /home/claude/envbuild/nfc_envpd/work/cells/dt_r_l39p5714.lef
+[WARNING ODB-0220] WARNING (LEFPARS-2008): NOWIREEXTENSIONATPIN statement is obsolete in version 5.6 or later.
+The NOWIREEXTENSIONATPIN statement will be ignored. See file /home/claude/envbuild/nfc_envpd/work/cells/dt_r_l39p5714.lef at line 2.
+
+[INFO ODB-0225]     Created 1 library cells
+[INFO ODB-0226] Finished LEF file:  /home/claude/envbuild/nfc_envpd/work/cells/dt_r_l39p5714.lef
+[INFO ODB-0222] Reading LEF file: /home/claude/envbuild/nfc_envpd/work/cells/dt_r_l3p05.lef
+[WARNING ODB-0220] WARNING (LEFPARS-2008): NOWIREEXTENSIONATPIN statement is obsolete in version 5.6 or later.
+The NOWIREEXTENSIONATPIN statement will be ignored. See file /home/claude/envbuild/nfc_envpd/work/cells/dt_r_l3p05.lef at line 2.
+
+[INFO ODB-0225]     Created 1 library cells
+[INFO ODB-0226] Finished LEF file:  /home/claude/envbuild/nfc_envpd/work/cells/dt_r_l3p05.lef
+[INFO ODB-0222] Reading LEF file: /home/claude/envbuild/nfc_envpd/work/cells/dt_r_l6p3.lef
+[WARNING ODB-0220] WARNING (LEFPARS-2008): NOWIREEXTENSIONATPIN statement is obsolete in version 5.6 or later.
+The NOWIREEXTENSIONATPIN statement will be ignored. See file /home/claude/envbuild/nfc_envpd/work/cells/dt_r_l6p3.lef at line 2.
+
+[INFO ODB-0225]     Created 1 library cells
+[INFO ODB-0226] Finished LEF file:  /home/claude/envbuild/nfc_envpd/work/cells/dt_r_l6p3.lef
+[WARNING ORD-1011] LEF master dt_c_w30 has no liberty cell.
+[WARNING ORD-1011] LEF master dt_c_w21 has no liberty cell.
+[WARNING ORD-1011] LEF master dt_c_w20 has no liberty cell.
+[WARNING ORD-1011] LEF master dt_n_w4_l2 has no liberty cell.
+[WARNING ORD-1011] LEF master dt_p_w2_l2 has no liberty cell.
+[WARNING ORD-1011] LEF master dt_pl_w8_l2 has no liberty cell.
+[WARNING ORD-1011] LEF master dt_n_w2_l0p5 has no liberty cell.
+[WARNING ORD-1011] LEF master dt_n_w1_l2 has no liberty cell.
+[WARNING ORD-1011] LEF master dt_r_l6p3 has no liberty cell.
+[WARNING ORD-1011] LEF master dt_r_l34p7 has no liberty cell.
+[WARNING ORD-1011] LEF master dt_r_l3p05 has no liberty cell.
+[WARNING ORD-1011] LEF master dt_r_l28p665 has no liberty cell.
+[WARNING ORD-1011] LEF master dt_r_l39p5714 has no liberty cell.
+[WARNING ORD-1011] LEF master dt_r_l34p75 has no liberty cell.
+[WARNING ORD-1011] LEF master dt_r_l28p6667 has no liberty cell.
+[WARNING ORD-1011] LEF master dt_n_w0p5_l0p15 has no liberty cell.
+[WARNING ORD-1011] LEF master dt_p_w1_l0p15 has no liberty cell.
+[WARNING ORD-1011] LEF master dt_n_w10_l10 has no liberty cell.
+[WARNING ORD-1011] LEF master dt_p_w1_l2 has no liberty cell.
+[WARNING ORD-1011] LEF master dt_n_w8_l2 has no liberty cell.
+[WARNING ORD-1011] LEF master dt_n_w0p42_l0p15 has no liberty cell.
+[WARNING ORD-1011] LEF master dt_p_w0p84_l0p15 has no liberty cell.
+[WARNING ORD-1011] LEF master dt_n_w1_l0p15 has no liberty cell.
+[WARNING ORD-1011] LEF master dt_p_w2_l0p15 has no liberty cell.
+[WARNING ORD-1011] LEF master dt_p_w0p42_l20 has no liberty cell.
+[WARNING ORD-1011] LEF master dt_n_w4_l0p5 has no liberty cell.
+[WARNING ORD-1011] LEF master dt_n_w0p42_l1 has no liberty cell.
+[INFO IFP-0001] Added 74 rows of 234 sites.
+[INFO GRT-0020] Min routing layer: met1
+[INFO GRT-0021] Max routing layer: met3
+[INFO GRT-0022] Global adjustment: 0%
+[INFO GRT-0023] Grid origin: (0, 0)
+[WARNING GRT-0043] No OR_DEFAULT vias defined.
+[INFO GRT-0088] Layer li1     Track-Pitch = 0.4600  line-2-Via Pitch: 0.3400
+[INFO GRT-0088] Layer met1    Track-Pitch = 0.3400  line-2-Via Pitch: 0.3400
+[INFO GRT-0088] Layer met2    Track-Pitch = 0.4600  line-2-Via Pitch: 0.3500
+[INFO GRT-0088] Layer met3    Track-Pitch = 0.6800  line-2-Via Pitch: 0.6150
+[INFO GRT-0019] Found 0 clock nets.
+[INFO GRT-0001] Minimum degree: 2
+[INFO GRT-0002] Maximum degree: 266
+[INFO GRT-0003] Macros: 220
+[INFO GRT-0004] Blockages: 42
+
+[INFO GRT-0053] Routing resources analysis:
+          Routing      Original      Derated      Resource
+Layer     Direction    Resources     Resources    Reduction (%)
+---------------------------------------------------------------
+li1        Vertical            0             0          0.00%
+met1       Horizontal       8700          8177          6.01%
+met2       Vertical         6525          6524          0.02%
+met3       Horizontal       4350          3218          26.02%
+---------------------------------------------------------------
+
+[INFO GRT-0101] Running extra iterations to remove overflow.
+[INFO GRT-0197] Via related to pin nodes: 758
+[INFO GRT-0198] Via related Steiner nodes: 50
+[INFO GRT-0199] Via filling finished.
+[INFO GRT-0111] Final number of vias: 907
+[INFO GRT-0112] Final usage 3D: 3887
+
+[INFO GRT-0096] Final congestion report:
+Layer         Resource        Demand        Usage (%)    Max H / Max V / Total Overflow
+---------------------------------------------------------------------------------------
+li1                  0             0            0.00%             0 /  0 /  0
+met1              8177           654            8.00%             0 /  0 /  0
+met2              6524           512            7.85%             0 /  0 /  0
+met3              3218             0            0.00%             0 /  0 /  0
+---------------------------------------------------------------------------------------
+Total            17919          1166            6.51%             0 /  0 /  0
+
+[INFO GRT-0018] Total wirelength: 28193 um
+[INFO GRT-0014] Routed nets: 81
+[INFO DRT-0149] Reading tech and libs.
+
+Units:                1000
+Number of layers:     13
+Number of macros:     464
+Number of vias:       25
+Number of viarulegen: 25
+
+[INFO DRT-0150] Reading design.
+
+Design:                   nfc_envpd
+Die area:                 ( 0 0 ) ( 108000 203200 )
+Number of track patterns: 12
+Number of DEF vias:       0
+Number of components:     220
+Number of terminals:      17
+Number of snets:          0
+Number of nets:           81
+
+[INFO DRT-0167] List of default vias:
+  Layer mcon
+    default via: L1M1_PR
+  Layer via
+    default via: M1M2_PR
+  Layer via2
+    default via: M2M3_PR
+  Layer via3
+    default via: M3M4_PR
+  Layer via4
+    default via: M4M5_PR
+[INFO DRT-0162] Library cell analysis.
+[INFO DRT-0163] Instance analysis.
+[INFO DRT-0164] Number of unique instances = 210.
+[INFO DRT-0168] Init region query.
+[INFO DRT-0024]   Complete FR_MASTERSLICE.
+[INFO DRT-0024]   Complete licon.
+[INFO DRT-0024]   Complete li1.
+[INFO DRT-0024]   Complete mcon.
+[INFO DRT-0024]   Complete met1.
+[INFO DRT-0024]   Complete via.
+[INFO DRT-0024]   Complete met2.
+[INFO DRT-0024]   Complete via2.
+[INFO DRT-0024]   Complete met3.
+[INFO DRT-0024]   Complete via3.
+[INFO DRT-0024]   Complete met4.
+[INFO DRT-0024]   Complete via4.
+[INFO DRT-0024]   Complete met5.
+[INFO DRT-0033] FR_MASTERSLICE shape region query size = 0.
+[INFO DRT-0033] licon shape region query size = 0.
+[INFO DRT-0033] li1 shape region query size = 0.
+[INFO DRT-0033] mcon shape region query size = 0.
+[INFO DRT-0033] met1 shape region query size = 826.
+[INFO DRT-0033] via shape region query size = 0.
+[INFO DRT-0033] met2 shape region query size = 13.
+[INFO DRT-0033] via2 shape region query size = 0.
+[INFO DRT-0033] met3 shape region query size = 56.
+[INFO DRT-0033] via3 shape region query size = 0.
+[INFO DRT-0033] met4 shape region query size = 20.
+[INFO DRT-0033] via4 shape region query size = 0.
+[INFO DRT-0033] met5 shape region query size = 0.
+[INFO DRT-0165] Start pin access.
+[INFO DRT-0076]   Complete 100 pins.
+[INFO DRT-0076]   Complete 200 pins.
+[INFO DRT-0076]   Complete 300 pins.
+[INFO DRT-0076]   Complete 400 pins.
+[INFO DRT-0076]   Complete 500 pins.
+[INFO DRT-0076]   Complete 600 pins.
+[INFO DRT-0076]   Complete 700 pins.
+[INFO DRT-0078]   Complete 796 pins.
+[INFO DRT-0081]   Complete 0 unique inst patterns.
+[INFO DRT-0084]   Complete 0 groups.
+#scanned instances     = 220
+#unique  instances     = 210
+#stdCellGenAp          = 0
+#stdCellValidPlanarAp  = 0
+#stdCellValidViaAp     = 0
+#stdCellPinNoAp        = 0
+#stdCellPinCnt         = 0
+#instTermValidViaApCnt = 0
+#macroGenAp            = 4363
+#macroValidPlanarAp    = 4356
+#macroValidViaAp       = 1051
+#macroNoAp             = 0
+[INFO DRT-0166] Complete pin access.
+[INFO DRT-0267] cpu time = 00:00:00, elapsed time = 00:00:00, memory = 139.06 (MB), peak = 138.89 (MB)
+[INFO DRT-0151] Reading guide.
+
+Number of guides:     1832
+
+[INFO DRT-0169] Post process guides.
+[INFO DRT-0176] GCELLGRID X 0 DO 15 STEP 6900 ;
+[INFO DRT-0177] GCELLGRID Y 0 DO 29 STEP 6900 ;
+[INFO DRT-0028]   Complete FR_MASTERSLICE.
+[INFO DRT-0028]   Complete licon.
+[INFO DRT-0028]   Complete li1.
+[INFO DRT-0028]   Complete mcon.
+[INFO DRT-0028]   Complete met1.
+[INFO DRT-0028]   Complete via.
+[INFO DRT-0028]   Complete met2.
+[INFO DRT-0028]   Complete via2.
+[INFO DRT-0028]   Complete met3.
+[INFO DRT-0028]   Complete via3.
+[INFO DRT-0028]   Complete met4.
+[INFO DRT-0028]   Complete via4.
+[INFO DRT-0028]   Complete met5.
+[INFO DRT-0178] Init guide query.
+[INFO DRT-0035]   Complete FR_MASTERSLICE (guide).
+[INFO DRT-0035]   Complete licon (guide).
+[INFO DRT-0035]   Complete li1 (guide).
+[INFO DRT-0035]   Complete mcon (guide).
+[INFO DRT-0035]   Complete met1 (guide).
+[INFO DRT-0035]   Complete via (guide).
+[INFO DRT-0035]   Complete met2 (guide).
+[INFO DRT-0035]   Complete via2 (guide).
+[INFO DRT-0035]   Complete met3 (guide).
+[INFO DRT-0035]   Complete via3 (guide).
+[INFO DRT-0035]   Complete met4 (guide).
+[INFO DRT-0035]   Complete via4 (guide).
+[INFO DRT-0035]   Complete met5 (guide).
+[INFO DRT-0036] FR_MASTERSLICE guide region query size = 0.
+[INFO DRT-0036] licon guide region query size = 0.
+[INFO DRT-0036] li1 guide region query size = 0.
+[INFO DRT-0036] mcon guide region query size = 0.
+[INFO DRT-0036] met1 guide region query size = 519.
+[INFO DRT-0036] via guide region query size = 0.
+[INFO DRT-0036] met2 guide region query size = 223.
+[INFO DRT-0036] via2 guide region query size = 0.
+[INFO DRT-0036] met3 guide region query size = 14.
+[INFO DRT-0036] via3 guide region query size = 0.
+[INFO DRT-0036] met4 guide region query size = 0.
+[INFO DRT-0036] via4 guide region query size = 0.
+[INFO DRT-0036] met5 guide region query size = 0.
+[INFO DRT-0179] Init gr pin query.
+[WARNING DRT-0245] No output guide specified, skipped writing guide.
+[INFO DRT-0185] Post process initialize RPin region query.
+[INFO DRT-0181] Start track assignment.
+[INFO DRT-0184] Done with 223 vertical wires in 1 frboxes and 533 horizontal wires in 1 frboxes.
+[INFO DRT-0186] Done with 83 vertical wires in 1 frboxes and 317 horizontal wires in 1 frboxes.
+[INFO DRT-0182] Complete track assignment.
+[INFO DRT-0267] cpu time = 00:00:00, elapsed time = 00:00:00, memory = 139.43 (MB), peak = 139.28 (MB)
+[INFO DRT-0187] Start routing data preparation.
+[INFO DRT-0267] cpu time = 00:00:00, elapsed time = 00:00:00, memory = 139.43 (MB), peak = 139.28 (MB)
+[INFO DRT-0194] Start detail routing.
+[INFO DRT-0195] Start 0th optimization iteration.
+    Completing 10% with 0 violations.
+    elapsed time = 00:00:10, memory = 139.89 (MB).
+    Completing 20% with 0 violations.
+    elapsed time = 00:00:11, memory = 139.95 (MB).
+    Completing 30% with 0 violations.
+    elapsed time = 00:00:11, memory = 139.95 (MB).
+    Completing 40% with 0 violations.
+    elapsed time = 00:00:11, memory = 139.95 (MB).
+    Completing 50% with 120 violations.
+    elapsed time = 00:00:28, memory = 146.35 (MB).
+    Completing 60% with 120 violations.
+    elapsed time = 00:00:28, memory = 146.35 (MB).
+    Completing 70% with 381 violations.
+    elapsed time = 00:00:28, memory = 146.35 (MB).
+    Completing 80% with 381 violations.
+    elapsed time = 00:00:29, memory = 146.35 (MB).
+    Completing 90% with 421 violations.
+    elapsed time = 00:00:29, memory = 146.35 (MB).
+    Completing 100% with 508 violations.
+    elapsed time = 00:00:32, memory = 146.35 (MB).
+[INFO DRT-0199]   Number of violations = 798.
+[INFO DRT-0267] cpu time = 00:00:32, elapsed time = 00:00:33, memory = 482.22 (MB), peak = 482.10 (MB)
+Total wire length = 10746 um.
+Total wire length on LAYER li1 = 0 um.
+Total wire length on LAYER met1 = 5653 um.
+Total wire length on LAYER met2 = 4889 um.
+Total wire length on LAYER met3 = 202 um.
+Total wire length on LAYER met4 = 0 um.
+Total wire length on LAYER met5 = 0 um.
+Total number of vias = 715.
+Up-via summary (total 715):.
+
+----------------------
+ FR_MASTERSLICE      0
+            li1      0
+           met1    675
+           met2     40
+           met3      0
+           met4      0
+----------------------
+                   715
+
+
+[INFO DRT-0195] Start 1st optimization iteration.
+    Completing 10% with 798 violations.
+    elapsed time = 00:00:20, memory = 482.22 (MB).
+    Completing 20% with 798 violations.
+    elapsed time = 00:00:28, memory = 482.22 (MB).
+    Completing 30% with 798 violations.
+    elapsed time = 00:00:28, memory = 482.22 (MB).
+    Completing 40% with 798 violations.
+    elapsed time = 00:00:28, memory = 482.22 (MB).
+    Completing 50% with 709 violations.
+    elapsed time = 00:00:43, memory = 482.22 (MB).
+    Completing 60% with 709 violations.
+    elapsed time = 00:00:43, memory = 482.22 (MB).
+    Completing 70% with 654 violations.
+    elapsed time = 00:00:43, memory = 482.22 (MB).
+    Completing 80% with 654 violations.
+    elapsed time = 00:00:45, memory = 482.22 (MB).
+    Completing 90% with 419 violations.
+    elapsed time = 00:00:55, memory = 482.22 (MB).
+    Completing 100% with 230 violations.
+    elapsed time = 00:01:05, memory = 482.22 (MB).
+[INFO DRT-0199]   Number of violations = 238.
+[INFO DRT-0267] cpu time = 00:01:04, elapsed time = 00:01:06, memory = 482.22 (MB), peak = 482.10 (MB)
+Total wire length = 10585 um.
+Total wire length on LAYER li1 = 0 um.
+Total wire length on LAYER met1 = 5565 um.
+Total wire length on LAYER met2 = 4832 um.
+Total wire length on LAYER met3 = 187 um.
+Total wire length on LAYER met4 = 0 um.
+Total wire length on LAYER met5 = 0 um.
+Total number of vias = 692.
+Up-via summary (total 692):.
+
+----------------------
+ FR_MASTERSLICE      0
+            li1      0
+           met1    656
+           met2     36
+           met3      0
+           met4      0
+----------------------
+                   692
+
+
+[INFO DRT-0195] Start 2nd optimization iteration.
+    Completing 10% with 238 violations.
+    elapsed time = 00:00:03, memory = 482.22 (MB).
+    Completing 20% with 238 violations.
+    elapsed time = 00:00:04, memory = 482.22 (MB).
+    Completing 30% with 238 violations.
+    elapsed time = 00:00:04, memory = 482.22 (MB).
+    Completing 40% with 238 violations.
+    elapsed time = 00:00:04, memory = 482.22 (MB).
+    Completing 50% with 221 violations.
+    elapsed time = 00:00:06, memory = 482.22 (MB).
+    Completing 60% with 221 violations.
+    elapsed time = 00:00:06, memory = 482.22 (MB).
+    Completing 70% with 218 violations.
+    elapsed time = 00:00:06, memory = 482.22 (MB).
+    Completing 80% with 218 violations.
+    elapsed time = 00:00:15, memory = 482.22 (MB).
+    Completing 90% with 258 violations.
+    elapsed time = 00:00:52, memory = 482.22 (MB).
+    Completing 100% with 247 violations.
+    elapsed time = 00:01:01, memory = 482.22 (MB).
+[INFO DRT-0199]   Number of violations = 247.
+[INFO DRT-0267] cpu time = 00:00:55, elapsed time = 00:01:02, memory = 482.22 (MB), peak = 482.10 (MB)
+Total wire length = 10311 um.
+Total wire length on LAYER li1 = 0 um.
+Total wire length on LAYER met1 = 5520 um.
+Total wire length on LAYER met2 = 4678 um.
+Total wire length on LAYER met3 = 112 um.
+Total wire length on LAYER met4 = 0 um.
+Total wire length on LAYER met5 = 0 um.
+Total number of vias = 645.
+Up-via summary (total 645):.
+
+----------------------
+ FR_MASTERSLICE      0
+            li1      0
+           met1    627
+           met2     18
+           met3      0
+           met4      0
+----------------------
+                   645
+
+
+[INFO DRT-0195] Start 3rd optimization iteration.
+    Completing 10% with 247 violations.
+    elapsed time = 00:00:35, memory = 482.22 (MB).
+    Completing 20% with 247 violations.
+    elapsed time = 00:00:39, memory = 482.22 (MB).
+    Completing 30% with 247 violations.
+    elapsed time = 00:00:39, memory = 482.22 (MB).
+    Completing 40% with 247 violations.
+    elapsed time = 00:00:39, memory = 482.22 (MB).
+    Completing 50% with 200 violations.
+    elapsed time = 00:02:20, memory = 482.22 (MB).
+    Completing 60% with 200 violations.
+    elapsed time = 00:02:20, memory = 482.22 (MB).
+    Completing 70% with 70 violations.
+    elapsed time = 00:02:21, memory = 482.22 (MB).
+    Completing 80% with 70 violations.
+    elapsed time = 00:02:21, memory = 482.22 (MB).
+    Completing 90% with 67 violations.
+    elapsed time = 00:02:21, memory = 482.22 (MB).
+    Completing 100% with 31 violations.
+    elapsed time = 00:02:24, memory = 482.22 (MB).
+[INFO DRT-0199]   Number of violations = 32.
+[INFO DRT-0267] cpu time = 00:01:35, elapsed time = 00:02:24, memory = 482.22 (MB), peak = 482.10 (MB)
+Total wire length = 10174 um.
+Total wire length on LAYER li1 = 0 um.
+Total wire length on LAYER met1 = 4894 um.
+Total wire length on LAYER met2 = 4805 um.
+Total wire length on LAYER met3 = 474 um.
+Total wire length on LAYER met4 = 0 um.
+Total wire length on LAYER met5 = 0 um.
+Total number of vias = 760.
+Up-via summary (total 760):.
+
+----------------------
+ FR_MASTERSLICE      0
+            li1      0
+           met1    685
+           met2     75
+           met3      0
+           met4      0
+----------------------
+                   760
+
+
+[INFO DRT-0195] Start 4th optimization iteration.
+    Completing 10% with 32 violations.
+    elapsed time = 00:00:08, memory = 482.22 (MB).
+    Completing 20% with 32 violations.
+    elapsed time = 00:00:12, memory = 482.22 (MB).
+    Completing 30% with 32 violations.
+    elapsed time = 00:00:12, memory = 482.22 (MB).
+    Completing 40% with 32 violations.
+    elapsed time = 00:00:12, memory = 482.22 (MB).
+    Completing 50% with 24 violations.
+    elapsed time = 00:01:12, memory = 482.22 (MB).
+    Completing 60% with 24 violations.
+    elapsed time = 00:01:12, memory = 482.22 (MB).
+    Completing 70% with 17 violations.
+    elapsed time = 00:01:12, memory = 482.22 (MB).
+    Completing 80% with 17 violations.
+    elapsed time = 00:01:12, memory = 482.22 (MB).
+    Completing 90% with 16 violations.
+    elapsed time = 00:01:14, memory = 482.22 (MB).
+    Completing 100% with 10 violations.
+    elapsed time = 00:01:16, memory = 482.22 (MB).
+[INFO DRT-0199]   Number of violations = 11.
+[INFO DRT-0267] cpu time = 00:00:50, elapsed time = 00:01:16, memory = 482.22 (MB), peak = 482.10 (MB)
+Total wire length = 10150 um.
+Total wire length on LAYER li1 = 0 um.
+Total wire length on LAYER met1 = 4832 um.
+Total wire length on LAYER met2 = 4803 um.
+Total wire length on LAYER met3 = 514 um.
+Total wire length on LAYER met4 = 0 um.
+Total wire length on LAYER met5 = 0 um.
+Total number of vias = 759.
+Up-via summary (total 759):.
+
+----------------------
+ FR_MASTERSLICE      0
+            li1      0
+           met1    685
+           met2     74
+           met3      0
+           met4      0
+----------------------
+                   759
+
+
+[INFO DRT-0195] Start 5th optimization iteration.
+    Completing 10% with 11 violations.
+    elapsed time = 00:00:29, memory = 482.22 (MB).
+    Completing 20% with 11 violations.
+    elapsed time = 00:00:29, memory = 482.22 (MB).
+    Completing 30% with 11 violations.
+    elapsed time = 00:00:29, memory = 482.22 (MB).
+    Completing 40% with 11 violations.
+    elapsed time = 00:00:29, memory = 482.22 (MB).
+    Completing 50% with 11 violations.
+    elapsed time = 00:00:40, memory = 482.22 (MB).
+    Completing 60% with 11 violations.
+    elapsed time = 00:00:40, memory = 482.22 (MB).
+    Completing 70% with 2 violations.
+    elapsed time = 00:00:40, memory = 482.22 (MB).
+    Completing 80% with 2 violations.
+    elapsed time = 00:00:40, memory = 482.22 (MB).
+    Completing 90% with 2 violations.
+    elapsed time = 00:00:44, memory = 482.22 (MB).
+    Completing 100% with 2 violations.
+    elapsed time = 00:00:44, memory = 482.22 (MB).
+[INFO DRT-0199]   Number of violations = 2.
+[INFO DRT-0267] cpu time = 00:00:29, elapsed time = 00:00:44, memory = 482.22 (MB), peak = 482.10 (MB)
+Total wire length = 10147 um.
+Total wire length on LAYER li1 = 0 um.
+Total wire length on LAYER met1 = 4831 um.
+Total wire length on LAYER met2 = 4802 um.
+Total wire length on LAYER met3 = 514 um.
+Total wire length on LAYER met4 = 0 um.
+Total wire length on LAYER met5 = 0 um.
+Total number of vias = 760.
+Up-via summary (total 760):.
+
+----------------------
+ FR_MASTERSLICE      0
+            li1      0
+           met1    686
+           met2     74
+           met3      0
+           met4      0
+----------------------
+                   760
+
+
+[INFO DRT-0195] Start 6th optimization iteration.
+    Completing 10% with 2 violations.
+    elapsed time = 00:00:07, memory = 482.22 (MB).
+    Completing 20% with 2 violations.
+    elapsed time = 00:00:07, memory = 482.22 (MB).
+    Completing 30% with 2 violations.
+    elapsed time = 00:00:07, memory = 482.22 (MB).
+    Completing 40% with 2 violations.
+    elapsed time = 00:00:07, memory = 482.22 (MB).
+    Completing 50% with 1 violations.
+    elapsed time = 00:00:07, memory = 482.22 (MB).
+    Completing 60% with 1 violations.
+    elapsed time = 00:00:07, memory = 482.22 (MB).
+    Completing 70% with 1 violations.
+    elapsed time = 00:00:07, memory = 482.22 (MB).
+    Completing 80% with 1 violations.
+    elapsed time = 00:00:07, memory = 482.22 (MB).
+    Completing 90% with 1 violations.
+    elapsed time = 00:00:07, memory = 482.22 (MB).
+    Completing 100% with 0 violations.
+    elapsed time = 00:00:07, memory = 482.22 (MB).
+[INFO DRT-0199]   Number of violations = 0.
+[INFO DRT-0267] cpu time = 00:00:05, elapsed time = 00:00:08, memory = 482.22 (MB), peak = 482.10 (MB)
+Total wire length = 10152 um.
+Total wire length on LAYER li1 = 0 um.
+Total wire length on LAYER met1 = 4839 um.
+Total wire length on LAYER met2 = 4804 um.
+Total wire length on LAYER met3 = 508 um.
+Total wire length on LAYER met4 = 0 um.
+Total wire length on LAYER met5 = 0 um.
+Total number of vias = 758.
+Up-via summary (total 758):.
+
+----------------------
+ FR_MASTERSLICE      0
+            li1      0
+           met1    686
+           met2     72
+           met3      0
+           met4      0
+----------------------
+                   758
+
+
+[INFO DRT-0195] Start 17th optimization iteration.
+    Completing 10% with 0 violations.
+    elapsed time = 00:00:00, memory = 482.22 (MB).
+    Completing 20% with 0 violations.
+    elapsed time = 00:00:00, memory = 482.22 (MB).
+    Completing 30% with 0 violations.
+    elapsed time = 00:00:00, memory = 482.22 (MB).
+    Completing 40% with 0 violations.
+    elapsed time = 00:00:00, memory = 482.22 (MB).
+    Completing 50% with 0 violations.
+    elapsed time = 00:00:00, memory = 482.22 (MB).
+    Completing 60% with 0 violations.
+    elapsed time = 00:00:00, memory = 482.22 (MB).
+    Completing 70% with 0 violations.
+    elapsed time = 00:00:00, memory = 482.22 (MB).
+    Completing 80% with 0 violations.
+    elapsed time = 00:00:00, memory = 482.22 (MB).
+    Completing 90% with 0 violations.
+    elapsed time = 00:00:00, memory = 482.22 (MB).
+    Completing 100% with 0 violations.
+    elapsed time = 00:00:00, memory = 482.22 (MB).
+[INFO DRT-0199]   Number of violations = 0.
+[INFO DRT-0267] cpu time = 00:00:00, elapsed time = 00:00:00, memory = 482.22 (MB), peak = 482.10 (MB)
+Total wire length = 10152 um.
+Total wire length on LAYER li1 = 0 um.
+Total wire length on LAYER met1 = 4839 um.
+Total wire length on LAYER met2 = 4804 um.
+Total wire length on LAYER met3 = 508 um.
+Total wire length on LAYER met4 = 0 um.
+Total wire length on LAYER met5 = 0 um.
+Total number of vias = 758.
+Up-via summary (total 758):.
+
+----------------------
+ FR_MASTERSLICE      0
+            li1      0
+           met1    686
+           met2     72
+           met3      0
+           met4      0
+----------------------
+                   758
+
+
+[INFO DRT-0195] Start 25th optimization iteration.
+    Completing 10% with 0 violations.
+    elapsed time = 00:00:00, memory = 482.22 (MB).
+    Completing 20% with 0 violations.
+    elapsed time = 00:00:00, memory = 482.22 (MB).
+    Completing 30% with 0 violations.
+    elapsed time = 00:00:00, memory = 482.22 (MB).
+    Completing 40% with 0 violations.
+    elapsed time = 00:00:00, memory = 482.22 (MB).
+    Completing 50% with 0 violations.
+    elapsed time = 00:00:00, memory = 482.22 (MB).
+    Completing 60% with 0 violations.
+    elapsed time = 00:00:00, memory = 482.22 (MB).
+    Completing 70% with 0 violations.
+    elapsed time = 00:00:00, memory = 482.22 (MB).
+    Completing 80% with 0 violations.
+    elapsed time = 00:00:00, memory = 482.22 (MB).
+    Completing 90% with 0 violations.
+    elapsed time = 00:00:00, memory = 482.22 (MB).
+    Completing 100% with 0 violations.
+    elapsed time = 00:00:00, memory = 482.22 (MB).
+[INFO DRT-0199]   Number of violations = 0.
+[INFO DRT-0267] cpu time = 00:00:00, elapsed time = 00:00:00, memory = 482.22 (MB), peak = 482.10 (MB)
+Total wire length = 10152 um.
+Total wire length on LAYER li1 = 0 um.
+Total wire length on LAYER met1 = 4839 um.
+Total wire length on LAYER met2 = 4804 um.
+Total wire length on LAYER met3 = 508 um.
+Total wire length on LAYER met4 = 0 um.
+Total wire length on LAYER met5 = 0 um.
+Total number of vias = 758.
+Up-via summary (total 758):.
+
+----------------------
+ FR_MASTERSLICE      0
+            li1      0
+           met1    686
+           met2     72
+           met3      0
+           met4      0
+----------------------
+                   758
+
+
+[INFO DRT-0195] Start 33rd optimization iteration.
+    Completing 10% with 0 violations.
+    elapsed time = 00:00:00, memory = 482.22 (MB).
+    Completing 20% with 0 violations.
+    elapsed time = 00:00:00, memory = 482.22 (MB).
+    Completing 30% with 0 violations.
+    elapsed time = 00:00:00, memory = 482.22 (MB).
+    Completing 40% with 0 violations.
+    elapsed time = 00:00:00, memory = 482.22 (MB).
+    Completing 50% with 0 violations.
+    elapsed time = 00:00:00, memory = 482.22 (MB).
+    Completing 60% with 0 violations.
+    elapsed time = 00:00:00, memory = 482.22 (MB).
+    Completing 70% with 0 violations.
+    elapsed time = 00:00:00, memory = 482.22 (MB).
+    Completing 80% with 0 violations.
+    elapsed time = 00:00:00, memory = 482.22 (MB).
+    Completing 90% with 0 violations.
+    elapsed time = 00:00:00, memory = 482.22 (MB).
+    Completing 100% with 0 violations.
+    elapsed time = 00:00:00, memory = 482.22 (MB).
+[INFO DRT-0199]   Number of violations = 0.
+[INFO DRT-0267] cpu time = 00:00:00, elapsed time = 00:00:00, memory = 482.22 (MB), peak = 482.10 (MB)
+Total wire length = 10152 um.
+Total wire length on LAYER li1 = 0 um.
+Total wire length on LAYER met1 = 4839 um.
+Total wire length on LAYER met2 = 4804 um.
+Total wire length on LAYER met3 = 508 um.
+Total wire length on LAYER met4 = 0 um.
+Total wire length on LAYER met5 = 0 um.
+Total number of vias = 758.
+Up-via summary (total 758):.
+
+----------------------
+ FR_MASTERSLICE      0
+            li1      0
+           met1    686
+           met2     72
+           met3      0
+           met4      0
+----------------------
+                   758
+
+
+[INFO DRT-0195] Start 41st optimization iteration.
+    Completing 10% with 0 violations.
+    elapsed time = 00:00:00, memory = 482.22 (MB).
+    Completing 20% with 0 violations.
+    elapsed time = 00:00:00, memory = 482.22 (MB).
+    Completing 30% with 0 violations.
+    elapsed time = 00:00:00, memory = 482.22 (MB).
+    Completing 40% with 0 violations.
+    elapsed time = 00:00:00, memory = 482.22 (MB).
+    Completing 50% with 0 violations.
+    elapsed time = 00:00:00, memory = 482.22 (MB).
+    Completing 60% with 0 violations.
+    elapsed time = 00:00:00, memory = 482.22 (MB).
+    Completing 70% with 0 violations.
+    elapsed time = 00:00:00, memory = 482.22 (MB).
+    Completing 80% with 0 violations.
+    elapsed time = 00:00:00, memory = 482.22 (MB).
+    Completing 90% with 0 violations.
+    elapsed time = 00:00:00, memory = 482.22 (MB).
+    Completing 100% with 0 violations.
+    elapsed time = 00:00:00, memory = 482.22 (MB).
+[INFO DRT-0199]   Number of violations = 0.
+[INFO DRT-0267] cpu time = 00:00:00, elapsed time = 00:00:00, memory = 482.22 (MB), peak = 482.10 (MB)
+Total wire length = 10152 um.
+Total wire length on LAYER li1 = 0 um.
+Total wire length on LAYER met1 = 4839 um.
+Total wire length on LAYER met2 = 4804 um.
+Total wire length on LAYER met3 = 508 um.
+Total wire length on LAYER met4 = 0 um.
+Total wire length on LAYER met5 = 0 um.
+Total number of vias = 758.
+Up-via summary (total 758):.
+
+----------------------
+ FR_MASTERSLICE      0
+            li1      0
+           met1    686
+           met2     72
+           met3      0
+           met4      0
+----------------------
+                   758
+
+
+[INFO DRT-0195] Start 49th optimization iteration.
+    Completing 10% with 0 violations.
+    elapsed time = 00:00:00, memory = 482.22 (MB).
+    Completing 20% with 0 violations.
+    elapsed time = 00:00:00, memory = 482.22 (MB).
+    Completing 30% with 0 violations.
+    elapsed time = 00:00:00, memory = 482.22 (MB).
+    Completing 40% with 0 violations.
+    elapsed time = 00:00:00, memory = 482.22 (MB).
+    Completing 50% with 0 violations.
+    elapsed time = 00:00:00, memory = 482.22 (MB).
+    Completing 60% with 0 violations.
+    elapsed time = 00:00:00, memory = 482.22 (MB).
+    Completing 70% with 0 violations.
+    elapsed time = 00:00:00, memory = 482.22 (MB).
+    Completing 80% with 0 violations.
+    elapsed time = 00:00:00, memory = 482.22 (MB).
+    Completing 90% with 0 violations.
+    elapsed time = 00:00:00, memory = 482.22 (MB).
+    Completing 100% with 0 violations.
+    elapsed time = 00:00:00, memory = 482.22 (MB).
+[INFO DRT-0199]   Number of violations = 0.
+[INFO DRT-0267] cpu time = 00:00:00, elapsed time = 00:00:00, memory = 482.22 (MB), peak = 482.10 (MB)
+Total wire length = 10152 um.
+Total wire length on LAYER li1 = 0 um.
+Total wire length on LAYER met1 = 4839 um.
+Total wire length on LAYER met2 = 4804 um.
+Total wire length on LAYER met3 = 508 um.
+Total wire length on LAYER met4 = 0 um.
+Total wire length on LAYER met5 = 0 um.
+Total number of vias = 758.
+Up-via summary (total 758):.
+
+----------------------
+ FR_MASTERSLICE      0
+            li1      0
+           met1    686
+           met2     72
+           met3      0
+           met4      0
+----------------------
+                   758
+
+
+[INFO DRT-0195] Start 57th optimization iteration.
+    Completing 10% with 0 violations.
+    elapsed time = 00:00:00, memory = 482.22 (MB).
+    Completing 20% with 0 violations.
+    elapsed time = 00:00:00, memory = 482.22 (MB).
+    Completing 30% with 0 violations.
+    elapsed time = 00:00:00, memory = 482.22 (MB).
+    Completing 40% with 0 violations.
+    elapsed time = 00:00:00, memory = 482.22 (MB).
+    Completing 50% with 0 violations.
+    elapsed time = 00:00:00, memory = 482.22 (MB).
+    Completing 60% with 0 violations.
+    elapsed time = 00:00:00, memory = 482.22 (MB).
+    Completing 70% with 0 violations.
+    elapsed time = 00:00:00, memory = 482.22 (MB).
+    Completing 80% with 0 violations.
+    elapsed time = 00:00:00, memory = 482.22 (MB).
+    Completing 90% with 0 violations.
+    elapsed time = 00:00:00, memory = 482.22 (MB).
+    Completing 100% with 0 violations.
+    elapsed time = 00:00:00, memory = 482.22 (MB).
+[INFO DRT-0199]   Number of violations = 0.
+[INFO DRT-0267] cpu time = 00:00:00, elapsed time = 00:00:00, memory = 482.22 (MB), peak = 482.10 (MB)
+Total wire length = 10152 um.
+Total wire length on LAYER li1 = 0 um.
+Total wire length on LAYER met1 = 4839 um.
+Total wire length on LAYER met2 = 4804 um.
+Total wire length on LAYER met3 = 508 um.
+Total wire length on LAYER met4 = 0 um.
+Total wire length on LAYER met5 = 0 um.
+Total number of vias = 758.
+Up-via summary (total 758):.
+
+----------------------
+ FR_MASTERSLICE      0
+            li1      0
+           met1    686
+           met2     72
+           met3      0
+           met4      0
+----------------------
+                   758
+
+
+[INFO DRT-0198] Complete detail routing.
+Total wire length = 10152 um.
+Total wire length on LAYER li1 = 0 um.
+Total wire length on LAYER met1 = 4839 um.
+Total wire length on LAYER met2 = 4804 um.
+Total wire length on LAYER met3 = 508 um.
+Total wire length on LAYER met4 = 0 um.
+Total wire length on LAYER met5 = 0 um.
+Total number of vias = 758.
+Up-via summary (total 758):.
+
+----------------------
+ FR_MASTERSLICE      0
+            li1      0
+           met1    686
+           met2     72
+           met3      0
+           met4      0
+----------------------
+                   758
+
+
+[INFO DRT-0267] cpu time = 00:05:33, elapsed time = 00:07:14, memory = 482.22 (MB), peak = 482.10 (MB)
+
+[INFO DRT-0180] Post processing.

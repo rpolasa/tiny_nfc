@@ -1,9 +1,8 @@
-# Tiny Tapeout precheck — tiny_nfc (2x2 analog build, AFE supply re-route)
+# Tiny Tapeout precheck - tiny_nfc v7
 
-Run 2026-11-28 on `gds/tt_um_rakesh_tiny_nfc.gds` (md5 3090f643829b0efb368b5619641326d6, LibreLane 3.0.14 run `final`)
-with tt-support-tools `main` @ 0922544 (2026-11-19), sky130A PDK 0536d02d875c8f67dd7cca3902ac457e62f20005,
-Magic 8.3.623, KLayout 0.30.7. `src/project.v` was supplied as `gds/tt_um_rakesh_tiny_nfc.v` for the power-pin and
-Verilog checks, as the TT action does. The authoritative result is the `precheck` job of the `gds` workflow on GitHub.
+Run 2026-11-30 16:47 UTC on gds/tt_um_rakesh_tiny_nfc.gds (md5 57b461c9ba34368b12d9393ec3fd97a3), tt-support-tools at /tmp/kws/tiny_kws_2026/tt; full log logs_v7/precheck_v7.log
+
+# Tiny Tapeout Precheck Results
 
 | Check | Result |
 |-----------|--------|
@@ -20,6 +19,7 @@ Verilog checks, as the TT action does. The authoritative result is the `precheck
 | Layer check | ✅ |
 | Cell name check | ✅ |
 | urpm/nwell check | ✅ |
-| hvtp/nwell check | ✅ |
 | Analog pin check | ✅ |
 | Verilog syntax check | ✅ |
+
+In case of failure, please reach out on [discord](https://tinytapeout.com/discord) for assistance.

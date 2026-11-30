@@ -1,32 +1,19 @@
 ![](../../workflows/gds/badge.svg) ![](../../workflows/docs/badge.svg) ![](../../workflows/test/badge.svg)
 
-# tiny_nfc — ISO/IEC 14443A / NFC Forum Type 2 tag on Tiny Tapeout (SKY130, analog 2x2)
+# tiny_nfc v7 - ISO/IEC 14443A / NFC Forum Type 2 tag on Tiny Tapeout (SKY130, analog 2x2)
 
-Semi-passive NFC tag on a Tiny Tapeout analog 2x2 tile. It has two on-chip RF front ends (clock recovery from
-the 13.56 MHz carrier plus a missing-pulse pause detector), selected with `uio[1]`:
-- a full-custom transistor-level AFE hard macro (`nfc_afe_ana`, primary);
-- the original front end built from sky130 standard cells plus passive macros (fallback).
-
-They feed an ISO 14443-3A / Type 2 protocol core with 48 bytes of writable NDEF memory, clocked by the recovered
-carrier. Load modulation drives an external MOSFET from `uo[0]`; `ua[1]` is an analog test-mux output.
-Top module `tt_um_rakesh_tiny_nfc`, shuttle TTSKY26e. The previous 1x2 build is tagged `tt-1x2-precheck-ok`.
+Semi-passive NFC tag on a Tiny Tapeout analog 2x2 tile. v7 (30 Nov 2026) splits the die into a digital region
+(x < 124 um, under the digital pins) and an analog region (x >= 124 um, over the ua pins) with two hard macros:
+- `nfc_afe_ana` - the transistor-level AFE (clock recovery, missing-pulse pause detector, test-mux buffer),
+  macro v4, reused unchanged from the signed-off v6 tile;
+- `nfc_envpd` - new envelope pause detector whose threshold tracks the carrier amplitude (0.4 / 0.6 of the
+  envelope), comes from an external reference on ua[1], or is fixed (30/45, 60/90 mV).
+The standard-cell AFE of v6 is removed. The protocol core runs from the recovered carrier or, new in v7, from
+the clk pin continuously; 4 writable bytes (RW_PAGES = 1). Load modulation drives an external MOSFET from uo[0].
+Top module `tt_um_rakesh_tiny_nfc`, shuttle TTSKY26e.
 
 - [Project documentation (datasheet page)](docs/info.md)
-- [Emulation plan: Pico 2 W → FPGA → silicon](docs/EMULATION.md) and the [Pico 2 W firmware](pico/README.md)
-
-| Item | Result |
-|---|---|
-| Footprint | TT analog 2x2 (334.88 × 225.76 µm), 2 analog pins: `ua[0]` RF_IN, `ua[1]` analog test-mux output |
-| Protocol | REQA/WUPA, 7-byte UID cascade with bit-split anticollision, SELECT, READ, WRITE (pages 4-15, lockable), HLTA; NDEF URI record preloaded |
-| Frame delay time | 1172 / 1236 carrier cycles: exact in emulation mode (RTL and gate level); RF mode +1 to +3 cycles from the pause-detector release (RTL with AFE-derived timing), trimmable with FDT_TRIM (ui[3:2]) |
-| Magic / KLayout DRC | 0 / 0 |
-| LVS (Netgen) | chip: match; `nfc_afe_ana` macro: unique match, no property errors |
-| STA (LibreLane 3.0.14, 9 corners, 50 ns) | setup +28.2 ns, hold +0.12 ns |
-| Transistor-level AFE (ngspice, 7 PVT corners, post-layout) | no false pauses, pause-detect margin ≥ 0.27 µs (C extraction) / ≥ 0.30 µs (routed supply-wire R), 35–74 µA |
-| AFE supply integrity (shared VDPWR with the digital core, routed macro supply R) | no self-oscillation in pauses at any corner, -40…125 °C, 1.62–1.98 V |
-| Full chip (SPICE AFE + gate-level netlist, READ-ID at 1.5 A/m) | 160/160 pauses, 5/5 replies decoded at the reader, FDT +0.67 cycle |
-| Tiny Tapeout precheck | 16/16 pass locally on 2026-11-27 ([report](flow/precheck_results.md)) |
-| Verification | cocotb RTL core + top level (AFE select, hybrid, test mux), gate level, firmware C port == RTL on 1200 random frames |
+- Build and signoff with gates: `./run_v7.sh` (stops at the first failed gate; submit v7 only on "ALL GATES PASS")
 
 ## Repository layout
 
@@ -34,11 +21,10 @@ Top module `tt_um_rakesh_tiny_nfc`, shuttle TTSKY26e. The previous 1x2 build is 
 info.yaml, docs/info.md   Tiny Tapeout metadata and datasheet page
 gds/, lef/                submission views (custom GDS: hardened with LibreLane on the TT analog 2x2 DEF)
 src/project.v             blackbox stub with power pins (used by the TT actions)
-src/nfc_*.v               design: nfc_top (TT top), nfc_core, nfc_rx, nfc_tx, nfc_afe (std-cell AFE), nfc_afe_ana (macro stub)
-analog/ana/               transistor-level AFE: netlist generator, PVT corners, test-mux buffer (see README)
-analog/spice/             std-cell AFE netlist, testbenches, PVT corner sweep (corners.csv)
+src/nfc_*.v               design: nfc_top (TT top), nfc_core, nfc_rx, nfc_tx, nfc_afe_ana / nfc_envpd (macro stubs)
+analog/ana/               AFE v4 netlist, gen_nfc_envpd.py (v7 envelope detector), corners_v7.py, mc/, supply/
 analog/fullchip/          full-chip co-simulation (reader + board + SPICE AFE + gate-level netlist), figures
-analog/layout/            passive macros nfc_res320k / nfc_cap1p; nfc_afe_ana/ = AFE macro layout generator + views
+analog/layout/            nfc_afe_ana/ = AFE macro v4 views (unchanged); nfc_envpd/ = envelope macro generator + views
 flow/                     LibreLane config, TT analog DEF template, signoff metrics, precheck report
 model/                    ISO 14443A reference model, link-budget / range model
 test/                     cocotb: RTL (make), top level (make TOP=yes), gate level (GATES=yes), C port vs RTL (test_cport)
@@ -50,7 +36,7 @@ pico/                     Raspberry Pi Pico 2 W emulation firmware (PIO + C), ho
 Inside the [IIC-OSIC-TOOLS](https://github.com/iic-jku/IIC-OSIC-TOOLS) container (`PDK_ROOT=/foss/pdks`):
 
 ```
-make model rtl macros lvs-macros corners harden gl submit
+make v7        # = ./run_v7.sh: rtl, envpd macro, post-layout corners, harden, gates, gl, submit
 ```
 
 `make harden` runs LibreLane with `flow/config.json`; `make submit` copies the final GDS/LEF into `gds/`, `lef/`.

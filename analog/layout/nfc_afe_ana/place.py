@@ -12,33 +12,85 @@ def san(n): return n.replace(".", "_")
 def size(k):
     b = geo[k]["bbox"]; return b[2] - b[0], b[3] - b[1]
 
-def pack(order):
+import sys as _sys
+_sys.path.insert(0, "/home/claude/rev2/mac/v4")
+from arrays import ARRAYS, full_rows
+DEV = {d["inst"]: d for d in devs}
+def item_dims(it):
+    if it[0] == "dev":
+        return size(DEV[it[1]]["key"])
+    rows = full_rows(it[1]); ws, hs = [], []
+    for r in rows:
+        sz = [size(DEV[n]["key"]) for n in r]
+        ws.append(sum(w for w, h in sz) + GX * (len(r) - 1)); hs.append(max(h for w, h in sz))
+    return max(ws), sum(hs) + GY * (len(rows) - 1)
+def place_item(it, x, y, pl):
+    if it[0] == "dev":
+        pl[it[1]] = (round(x, 2), round(y, 2)); return
+    rows = full_rows(it[1]); W0, _ = item_dims(it); yy = y
+    for r in rows:
+        sz = [size(DEV[n]["key"]) for n in r]; rw = sum(w for w, h in sz) + GX * (len(r) - 1)
+        xx = x + (W0 - rw) / 2
+        for n, (w, h) in zip(r, sz):
+            pl[n] = (round(xx, 2), round(yy, 2)); xx += w + GX
+        yy += max(h for w, h in sz) + GY
+def is_cap(it): return it[0] == "dev" and DEV[it[1]]["kind"] == "cap"
+def pack(items):
     pl = {}
     shelf_y = STRAP + 2.0
     x = XMIN; col = []; colw = 0; coly = 0
-    for d in order:
-        w, h = size(d["key"])
-        if col and (d["kind"] == "cap") == (col[0]["kind"] == "cap") and coly + GY + h <= SH and (w <= colw + 0.5 or x + max(w, colw) <= XMAX):
+    for it in items:
+        w, h = item_dims(it)
+        if col and is_cap(it) == is_cap(col[0]) and coly + GY + h <= SH and (w <= colw + 0.5 or x + max(w, colw) <= XMAX):
             y = coly + GY; colw = max(colw, w)
         else:
             x = x + colw + GX if col else x
             col, colw, y = [], w, 0.0
-            if d["kind"] == "cap" and x < CXMIN:
+            if is_cap(it) and x < CXMIN:
                 x = CXMIN
-            if x + w > (CXMAX if d["kind"] == "cap" else XMAX):
-                shelf_y += SH + GS; x = CXMIN if d["kind"] == "cap" else XMIN
-        col.append(d); coly = y + h
-        pl[d["inst"]] = (round(x, 2), round(shelf_y + y, 2))
+            if x + w > (CXMAX if is_cap(it) else XMAX):
+                shelf_y += SH + GS; x = CXMIN if is_cap(it) else XMIN
+        col.append(it); coly = y + h
+        place_item(it, x, shelf_y + y, pl)
     return pl, shelf_y + SH
+inarr = {n for a in ARRAYS for r in full_rows(a) for n in r}
+def D(*names): return [("dev", n) for n in names]
+def A(*names): return [("arr", n) for n in names]
+def pre(p): return [("dev", d["inst"]) for d in devs if d["inst"].startswith(p) and d["inst"] not in inarr]
+pl = {}
+def row(y, cols, x=XMIN):
+    """cols = list of columns; a column = list of items stacked bottom-up; returns the row top"""
+    top = y
+    for col in cols:
+        cw = max(item_dims(it)[0] for it in col); yy = y
+        for it in col:
+            w, h = item_dims(it)
+            if is_cap(it): assert CXMIN - 1e-6 <= x and x + w <= CXMAX + 1e-6, (it, x, w)
+            place_item(it, x + (cw - w) / 2, yy, pl); yy += h + GY
+        top = max(top, yy - GY); x += cw + GX
+    assert x - GX <= W - 0.3, (cols, x)
+    return top
+def tg(k): return [D(f"Xm{k}.Xi", f"Xm{k}.Xn"), D(f"Xm{k}.Xj", f"Xm{k}.Xp")]
+y = STRAP + 2.0
+# row 1: bias (3x3 common-centroid NMOS array, PMOS pair, start-up), input R, coupling cap over rf_in, output TGs over tm_out
+y = row(y, [A("bn", "bp"), D("XRb", "Xs2", "Xs3"), D("XRina"), D("XRinb"), D("XCin"),
+            D("Xob.Xp", "Xob.Xn", "Xob.Xi", "Xob.Xj"), D("Xoy.Xp", "Xoy.Xn", "Xoy.Xi", "Xoy.Xj"), D("Xi3.Xn", "Xi3.Xp")]) + GS
+# row 2: vcm divider + MOS cap next to preamp 1 (directly above the coupling cap), its loads, buffer enables
+y = row(y, [D("XRv1a"), D("XRv1b"), D("XRv1c"), D("XRv2a"), D("XRv2b"), D("XRv2c"), D("Xcv"), A("tp1", "p1"),
+            D("Xp1.XL1", "Xp1.XL2"), D("Xbuf.Xi", "Xbuf.Xns"), D("Xbuf.Xj", "Xbuf.Xps"), D("Xm4.Xi", "Xm4.Xn"), D("Xm4.Xj", "Xm4.Xp"), D("Xm2.Xj", "Xm2.Xp", "Xm6.Xj")]) + GS
+# row 3: OTA | comparator | comparator loads | preamp 2 (above preamp 1) | preamp-2 loads
+y = row(y, [A("tot", "oti", "otl"), A("thc", "hc") + D("Xs1"), D("Xh.XL1", "Xh.XL2"), A("tp2", "p2"), D("Xp2.XL1", "Xp2.XL2"), D("Xm1.Xi", "Xm1.Xn")]) + GS
+# row 4: clock Schmitt + drivers above the OTA, edge differentiators, timer cap
+y = row(y, [D("Xs1.Xn1", "Xs1.Xn2", "Xs1.Xn3", "Xi1.Xn"), D("Xs1.Xp1", "Xs1.Xp2", "Xs1.Xp3"), D("Xi1.Xp", "Xi2.Xn", "Xi2.Xp"),
+            D("XCd"), D("XRx"), D("Xdis", "Xdis2"), D("XCd2"), D("XRx2", "Xm6.Xn", "Xm6.Xp"), D("XCt"), D("Xm5.Xn", "Xm5.Xp", "Xm5.Xi", "Xm5.Xj"), D("Xm1.Xj", "Xm1.Xp")]) + GS
+# row 5: timer resistor + pause Schmitt (above the timer cap's left end), test-mux gates in two tiers (under the control pins), buffer N tail
+def tg2(k1, k2): return [D(f"Xm{k1}.Xi", f"Xm{k1}.Xn", f"Xm{k2}.Xi", f"Xm{k2}.Xn"), D(f"Xm{k1}.Xj", f"Xm{k1}.Xp", f"Xm{k2}.Xj", f"Xm{k2}.Xp")]
+top = row(y, [D("XRta"), D("XRtb"), D("Xs2.Xn1", "Xs2.Xn2", "Xs2.Xn3"), D("Xs2.Xp1", "Xs2.Xp2", "Xs2.Xp3")]
+           + [D("Xm2.Xi", "Xm2.Xn", "Xm6.Xi")] + tg2(3, 7) + [A("bnt", "bpt", "bp34"), A("bn12", "bn34", "bp12")])
+# row 6: buffer P tail, input pairs and mirrors
 
-groups = ['Xh.', 'Xdis', 'Xc3', 'XRx', 'Xoy.', 'XCin', 'Xct', 'Xp1.', 'XRin', 'Xcv', 'Xi1.', 'Xs3', 'Xm', 'XRb', 'Xi2.', 'Xb', 'XCt', 'XRt', 'Xi3.', 'Xp2.', 'XRv', 'Xc1', 'Xbuf.', 'Xs1', 'Xob.', 'XCd', 'Xc2', 'Xc4', 'Xs2']
-order, seen = [], set()
-for g in groups:
-    for d in devs:
-        if d["inst"].startswith(g) and d["inst"] not in seen:
-            order.append(d); seen.add(d["inst"])
-order += [d for d in devs if d["inst"] not in seen]
-pl, top = pack(order)
+seen = set(pl); missing = [d["inst"] for d in devs if d["inst"] not in seen]
+assert not missing, missing
 H = round(top + 2.0 + STRAP, 2)
 print(f"macro {W} x {H}  ({len(pl)} devices)")
 

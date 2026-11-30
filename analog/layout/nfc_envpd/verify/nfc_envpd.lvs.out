@@ -1,0 +1,168 @@
+
+Circuit 1 cell sky130_fd_pr__nfet_01v8 and Circuit 2 cell sky130_fd_pr__nfet_01v8 are black boxes.
+Warning: Equate pins:  cell sky130_fd_pr__nfet_01v8 is a placeholder, treated as a black box.
+Warning: Equate pins:  cell sky130_fd_pr__nfet_01v8 is a placeholder, treated as a black box.
+
+Subcircuit pins:
+Circuit 1: sky130_fd_pr__nfet_01v8         |Circuit 2: sky130_fd_pr__nfet_01v8         
+-------------------------------------------|-------------------------------------------
+1                                          |1                                          
+2                                          |2                                          
+3                                          |3                                          
+4                                          |4                                          
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes sky130_fd_pr__nfet_01v8 and sky130_fd_pr__nfet_01v8 are equivalent.
+
+Circuit 1 cell sky130_fd_pr__pfet_01v8 and Circuit 2 cell sky130_fd_pr__pfet_01v8 are black boxes.
+Warning: Equate pins:  cell sky130_fd_pr__pfet_01v8 is a placeholder, treated as a black box.
+Warning: Equate pins:  cell sky130_fd_pr__pfet_01v8 is a placeholder, treated as a black box.
+
+Subcircuit pins:
+Circuit 1: sky130_fd_pr__pfet_01v8         |Circuit 2: sky130_fd_pr__pfet_01v8         
+-------------------------------------------|-------------------------------------------
+1                                          |1                                          
+2                                          |2                                          
+3                                          |3                                          
+4                                          |4                                          
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes sky130_fd_pr__pfet_01v8 and sky130_fd_pr__pfet_01v8 are equivalent.
+
+Circuit 1 cell sky130_fd_pr__res_xhigh_po_0p35 and Circuit 2 cell sky130_fd_pr__res_xhigh_po_0p35 are black boxes.
+Warning: Equate pins:  cell sky130_fd_pr__res_xhigh_po_0p35 is a placeholder, treated as a black box.
+Warning: Equate pins:  cell sky130_fd_pr__res_xhigh_po_0p35 is a placeholder, treated as a black box.
+
+Subcircuit pins:
+Circuit 1: sky130_fd_pr__res_xhigh_po_0p35 |Circuit 2: sky130_fd_pr__res_xhigh_po_0p35 
+-------------------------------------------|-------------------------------------------
+1                                          |1                                          
+2                                          |2                                          
+3                                          |3                                          
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes sky130_fd_pr__res_xhigh_po_0p35 and sky130_fd_pr__res_xhigh_po_0p35 are equivalent.
+
+Circuit 1 cell sky130_fd_pr__pfet_01v8_lvt and Circuit 2 cell sky130_fd_pr__pfet_01v8_lvt are black boxes.
+Warning: Equate pins:  cell sky130_fd_pr__pfet_01v8_lvt is a placeholder, treated as a black box.
+Warning: Equate pins:  cell sky130_fd_pr__pfet_01v8_lvt is a placeholder, treated as a black box.
+
+Subcircuit pins:
+Circuit 1: sky130_fd_pr__pfet_01v8_lvt     |Circuit 2: sky130_fd_pr__pfet_01v8_lvt     
+-------------------------------------------|-------------------------------------------
+1                                          |1                                          
+2                                          |2                                          
+3                                          |3                                          
+4                                          |4                                          
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes sky130_fd_pr__pfet_01v8_lvt and sky130_fd_pr__pfet_01v8_lvt are equivalent.
+
+Circuit 1 cell sky130_fd_pr__cap_mim_m3_1 and Circuit 2 cell sky130_fd_pr__cap_mim_m3_1 are black boxes.
+Warning: Equate pins:  cell sky130_fd_pr__cap_mim_m3_1 is a placeholder, treated as a black box.
+Warning: Equate pins:  cell sky130_fd_pr__cap_mim_m3_1 is a placeholder, treated as a black box.
+
+Subcircuit pins:
+Circuit 1: sky130_fd_pr__cap_mim_m3_1      |Circuit 2: sky130_fd_pr__cap_mim_m3_1      
+-------------------------------------------|-------------------------------------------
+1                                          |1                                          
+2                                          |2                                          
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes sky130_fd_pr__cap_mim_m3_1 and sky130_fd_pr__cap_mim_m3_1 are equivalent.
+Flattening unmatched subcell dt_n_w1_l2 in circuit nfc_envpd (0)(41 instances)
+Flattening unmatched subcell sky130_fd_pr__nfet_01v8_Y3LYL4 in circuit nfc_envpd (0)(41 instances)
+Flattening unmatched subcell dt_p_w2_l0p15 in circuit nfc_envpd (0)(18 instances)
+Flattening unmatched subcell sky130_fd_pr__pfet_01v8_T4MCYG in circuit nfc_envpd (0)(18 instances)
+Flattening unmatched subcell dt_r_l28p6667 in circuit nfc_envpd (0)(6 instances)
+Flattening unmatched subcell sky130_fd_pr__res_xhigh_po_0p35_58KS3Q in circuit nfc_envpd (0)(6 instances)
+Flattening unmatched subcell dt_r_l3p05 in circuit nfc_envpd (0)(6 instances)
+Flattening unmatched subcell sky130_fd_pr__res_xhigh_po_0p35_5FLHMP in circuit nfc_envpd (0)(6 instances)
+Flattening unmatched subcell dt_pl_w8_l2 in circuit nfc_envpd (0)(4 instances)
+Flattening unmatched subcell sky130_fd_pr__pfet_01v8_lvt_URQ5PS in circuit nfc_envpd (0)(4 instances)
+Flattening unmatched subcell dt_n_w4_l2 in circuit nfc_envpd (0)(19 instances)
+Flattening unmatched subcell sky130_fd_pr__nfet_01v8_BHPSL4 in circuit nfc_envpd (0)(19 instances)
+Flattening unmatched subcell dt_c_w30 in circuit nfc_envpd (0)(3 instances)
+Flattening unmatched subcell sky130_fd_pr__cap_mim_m3_1_PP9XRG in circuit nfc_envpd (0)(3 instances)
+Flattening unmatched subcell dt_n_w1_l0p15 in circuit nfc_envpd (0)(18 instances)
+Flattening unmatched subcell sky130_fd_pr__nfet_01v8_C7TFNB in circuit nfc_envpd (0)(18 instances)
+Flattening unmatched subcell dt_n_w0p42_l0p15 in circuit nfc_envpd (0)(16 instances)
+Flattening unmatched subcell sky130_fd_pr__nfet_01v8_WZPZ5G in circuit nfc_envpd (0)(16 instances)
+Flattening unmatched subcell dt_p_w0p84_l0p15 in circuit nfc_envpd (0)(16 instances)
+Flattening unmatched subcell sky130_fd_pr__pfet_01v8_DD5JYV in circuit nfc_envpd (0)(16 instances)
+Flattening unmatched subcell dt_n_w2_l0p5 in circuit nfc_envpd (0)(29 instances)
+Flattening unmatched subcell sky130_fd_pr__nfet_01v8_3WSKC2 in circuit nfc_envpd (0)(29 instances)
+Flattening unmatched subcell dt_p_w2_l2 in circuit nfc_envpd (0)(10 instances)
+Flattening unmatched subcell sky130_fd_pr__pfet_01v8_URGQ6L in circuit nfc_envpd (0)(10 instances)
+Flattening unmatched subcell dt_p_w1_l0p15 in circuit nfc_envpd (0)(2 instances)
+Flattening unmatched subcell sky130_fd_pr__pfet_01v8_S4MC52 in circuit nfc_envpd (0)(2 instances)
+Flattening unmatched subcell dt_p_w0p42_l20 in circuit nfc_envpd (0)(1 instance)
+Flattening unmatched subcell sky130_fd_pr__pfet_01v8_K4XQ85 in circuit nfc_envpd (0)(1 instance)
+Flattening unmatched subcell dt_r_l34p75 in circuit nfc_envpd (0)(4 instances)
+Flattening unmatched subcell sky130_fd_pr__res_xhigh_po_0p35_FYV23Q in circuit nfc_envpd (0)(4 instances)
+Flattening unmatched subcell dt_n_w0p5_l0p15 in circuit nfc_envpd (0)(2 instances)
+Flattening unmatched subcell sky130_fd_pr__nfet_01v8_WTHV9C in circuit nfc_envpd (0)(2 instances)
+Flattening unmatched subcell dt_n_w4_l0p5 in circuit nfc_envpd (0)(1 instance)
+Flattening unmatched subcell sky130_fd_pr__nfet_01v8_BHNFJ3 in circuit nfc_envpd (0)(1 instance)
+Flattening unmatched subcell dt_n_w0p42_l1 in circuit nfc_envpd (0)(1 instance)
+Flattening unmatched subcell sky130_fd_pr__nfet_01v8_RMM8NJ in circuit nfc_envpd (0)(1 instance)
+Flattening unmatched subcell dt_r_l28p665 in circuit nfc_envpd (0)(2 instances)
+Flattening unmatched subcell sky130_fd_pr__res_xhigh_po_0p35_58KS3Q in circuit nfc_envpd (0)(2 instances)
+Flattening unmatched subcell dt_p_w1_l2 in circuit nfc_envpd (0)(1 instance)
+Flattening unmatched subcell sky130_fd_pr__pfet_01v8_URG2RK in circuit nfc_envpd (0)(1 instance)
+Flattening unmatched subcell dt_c_w21 in circuit nfc_envpd (0)(1 instance)
+Flattening unmatched subcell sky130_fd_pr__cap_mim_m3_1_8ZNXEM in circuit nfc_envpd (0)(1 instance)
+Flattening unmatched subcell dt_r_l6p3 in circuit nfc_envpd (0)(1 instance)
+Flattening unmatched subcell sky130_fd_pr__res_xhigh_po_0p35_NK6TT4 in circuit nfc_envpd (0)(1 instance)
+Flattening unmatched subcell dt_r_l39p5714 in circuit nfc_envpd (0)(14 instances)
+Flattening unmatched subcell sky130_fd_pr__res_xhigh_po_0p35_BJUTS8 in circuit nfc_envpd (0)(14 instances)
+Flattening unmatched subcell dt_n_w8_l2 in circuit nfc_envpd (0)(1 instance)
+Flattening unmatched subcell sky130_fd_pr__nfet_01v8_FXT9L4 in circuit nfc_envpd (0)(1 instance)
+Flattening unmatched subcell dt_c_w20 in circuit nfc_envpd (0)(1 instance)
+Flattening unmatched subcell sky130_fd_pr__cap_mim_m3_1_LS9BVT in circuit nfc_envpd (0)(1 instance)
+Flattening unmatched subcell dt_r_l34p7 in circuit nfc_envpd (0)(1 instance)
+Flattening unmatched subcell sky130_fd_pr__res_xhigh_po_0p35_ZGY55R in circuit nfc_envpd (0)(1 instance)
+Flattening unmatched subcell dt_n_w10_l10 in circuit nfc_envpd (0)(1 instance)
+Flattening unmatched subcell sky130_fd_pr__nfet_01v8_ZEKE6Q in circuit nfc_envpd (0)(1 instance)
+
+Class nfc_envpd (0):  Merged 84 parallel devices.
+Class nfc_envpd (0):  Merged 20 series devices.
+Class nfc_envpd (1):  Merged 84 parallel devices.
+Class nfc_envpd (1):  Merged 20 series devices.
+Subcircuit summary:
+Circuit 1: nfc_envpd                       |Circuit 2: nfc_envpd                       
+-------------------------------------------|-------------------------------------------
+sky130_fd_pr__nfet_01v8 (129->53)          |sky130_fd_pr__nfet_01v8 (129->53)          
+sky130_fd_pr__pfet_01v8 (48->43)           |sky130_fd_pr__pfet_01v8 (48->43)           
+sky130_fd_pr__res_xhigh_po_0p35 (34->12)   |sky130_fd_pr__res_xhigh_po_0p35 (34->12)   
+sky130_fd_pr__pfet_01v8_lvt (4->3)         |sky130_fd_pr__pfet_01v8_lvt (4->3)         
+sky130_fd_pr__cap_mim_m3_1 (5)             |sky130_fd_pr__cap_mim_m3_1 (5)             
+Number of devices: 116                     |Number of devices: 116                     
+Number of nets: 59                         |Number of nets: 59                         
+---------------------------------------------------------------------------------------
+Netlists match uniquely.
+
+Subcircuit pins:
+Circuit 1: nfc_envpd                       |Circuit 2: nfc_envpd                       
+-------------------------------------------|-------------------------------------------
+rf_in                                      |rf_in                                      
+tmx                                        |tmx                                        
+ext                                        |ext                                        
+pause_env                                  |pause_env                                  
+s_env                                      |s_env                                      
+s_vz                                       |s_vz                                       
+s_thr                                      |s_thr                                      
+s_thl                                      |s_thl                                      
+s_ecmp                                     |s_ecmp                                     
+thr_ext                                    |thr_ext                                    
+VDD                                        |VDD                                        
+th_ad                                      |th_ad                                      
+th_fh                                      |th_fh                                      
+th_fl                                      |th_fl                                      
+VSS                                        |VSS                                        
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes nfc_envpd and nfc_envpd are equivalent.
+
+Final result: Circuits match uniquely.
+.

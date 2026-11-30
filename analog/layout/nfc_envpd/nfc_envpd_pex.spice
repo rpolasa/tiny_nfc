@@ -1,0 +1,1387 @@
+* NGSPICE file created from nfc_envpd.ext - technology: sky130A
+
+.subckt sky130_fd_pr__nfet_01v8_Y3LYL4 B D S G
+X0 S G D B sky130_fd_pr__nfet_01v8 ad=0.29 pd=2.58 as=0.29 ps=2.58 w=1 l=2
+C0 S B 0.164791f
+C1 D B 0.164791f
+C2 G B 1.04606f
+.ends
+
+.subckt dt_n_w1_l2 d s g b
+Xxdev b d s g sky130_fd_pr__nfet_01v8_Y3LYL4
+C0 s b 0.164791f
+C1 d b 0.164791f
+C2 g b 1.04606f
+.ends
+
+.subckt sky130_fd_pr__pfet_01v8_T4MCYG B D S G VSUBS
+X0 S G D B sky130_fd_pr__pfet_01v8 ad=0.58 pd=4.58 as=0.58 ps=4.58 w=2 l=0.15
+C0 D B 0.162855f
+C1 B S 0.162855f
+C2 B G 0.14941f
+C3 D S 0.321048f
+C4 S VSUBS 0.085036f
+C5 D VSUBS 0.085036f
+C6 G VSUBS 0.076531f
+C7 B VSUBS 1.54637f
+.ends
+
+.subckt dt_p_w2_l0p15 b d g s VSUBS
+Xxdev b d s g VSUBS sky130_fd_pr__pfet_01v8_T4MCYG
+C0 s VSUBS 0.085036f
+C1 d VSUBS 0.085036f
+C2 g VSUBS 0.076531f
+C3 b VSUBS 1.54637f
+.ends
+
+.subckt sky130_fd_pr__res_xhigh_po_0p35_58KS3Q B R1 R2
+X0 R2 R1 B sky130_fd_pr__res_xhigh_po_0p35 l=28.67
+C0 R1 R2 0.296258f
+C1 R2 B 0.39553f
+C2 R1 B 0.39553f
+.ends
+
+.subckt dt_r_l28p6667 r1 r2 b
+Xxdev b r1 r2 sky130_fd_pr__res_xhigh_po_0p35_58KS3Q
+C0 r2 b 0.39553f
+C1 r1 b 0.39553f
+.ends
+
+.subckt sky130_fd_pr__res_xhigh_po_0p35_5FLHMP B R1 R2
+X0 R2 R1 B sky130_fd_pr__res_xhigh_po_0p35 l=3.05
+C0 R1 R2 0.296258f
+C1 R2 B 0.394188f
+C2 R1 B 0.394188f
+.ends
+
+.subckt dt_r_l3p05 r1 r2 b
+Xxdev b r1 r2 sky130_fd_pr__res_xhigh_po_0p35_5FLHMP
+C0 r2 b 0.394188f
+C1 r1 b 0.394188f
+.ends
+
+.subckt sky130_fd_pr__pfet_01v8_lvt_URQ5PS B D S G VSUBS
+X0 S G D B sky130_fd_pr__pfet_01v8_lvt ad=2.32 pd=16.58 as=2.32 ps=16.58 w=8 l=2
+C0 D B 0.531071f
+C1 G S 0.254328f
+C2 S B 0.531071f
+C3 D S 0.246248f
+C4 G B 0.556565f
+C5 D G 0.254328f
+C6 S VSUBS 0.469708f
+C7 D VSUBS 0.469708f
+C8 G VSUBS 0.504703f
+C9 B VSUBS 6.11014f
+.ends
+
+.subckt dt_pl_w8_l2 b d s g VSUBS
+Xxdev b d s g VSUBS sky130_fd_pr__pfet_01v8_lvt_URQ5PS
+C0 s VSUBS 0.469708f
+C1 d VSUBS 0.469708f
+C2 g VSUBS 0.504703f
+C3 b VSUBS 6.11014f
+.ends
+
+.subckt sky130_fd_pr__nfet_01v8_BHPSL4 B D S G
+X0 S G D B sky130_fd_pr__nfet_01v8 ad=1.16 pd=8.58 as=1.16 ps=8.58 w=4 l=2
+C0 D G 0.130444f
+C1 S D 0.123392f
+C2 S G 0.130444f
+C3 S B 0.523545f
+C4 D B 0.523545f
+C5 G B 1.03962f
+.ends
+
+.subckt dt_n_w4_l2 d s g b
+Xxdev b d s g sky130_fd_pr__nfet_01v8_BHPSL4
+C0 s b 0.523545f
+C1 d b 0.523545f
+C2 g b 1.03962f
+.ends
+
+.subckt sky130_fd_pr__cap_mim_m3_1_PP9XRG C2 C1 VSUBS
+X0 C1 C2 sky130_fd_pr__cap_mim_m3_1 l=30 w=30
+C0 C2 C1 78.8907f
+C1 C1 VSUBS 3.12051f
+C2 C2 VSUBS 18.375599f
+.ends
+
+.subckt dt_c_w30 c1 c2 VSUBS
+Xxdev c2 c1 VSUBS sky130_fd_pr__cap_mim_m3_1_PP9XRG
+C0 c2 c1 0.093414f
+C1 c1 VSUBS 3.12051f
+C2 c2 VSUBS 18.505367f
+.ends
+
+.subckt sky130_fd_pr__nfet_01v8_C7TFNB B D S G
+X0 S G D B sky130_fd_pr__nfet_01v8 ad=0.29 pd=2.58 as=0.29 ps=2.58 w=1 l=0.15
+C0 D S 0.162113f
+C1 S B 0.146149f
+C2 D B 0.146149f
+C3 G B 0.221871f
+.ends
+
+.subckt dt_n_w1_l0p15 d g s b
+Xxdev b d s g sky130_fd_pr__nfet_01v8_C7TFNB
+C0 s b 0.146149f
+C1 d b 0.146149f
+C2 g b 0.221871f
+.ends
+
+.subckt sky130_fd_pr__nfet_01v8_WZPZ5G B D S G
+X0 S G D B sky130_fd_pr__nfet_01v8 ad=0.1218 pd=1.42 as=0.1218 ps=1.42 w=0.42 l=0.15
+C0 S D 0.069931f
+C1 S B 0.086884f
+C2 D B 0.086884f
+C3 G B 0.224973f
+.ends
+
+.subckt dt_n_w0p42_l0p15 d g s b
+Xxdev b d s g sky130_fd_pr__nfet_01v8_WZPZ5G
+C0 s b 0.086884f
+C1 d b 0.086884f
+C2 g b 0.224973f
+.ends
+
+.subckt sky130_fd_pr__pfet_01v8_DD5JYV B D S G VSUBS
+X0 S G D B sky130_fd_pr__pfet_01v8 ad=0.2436 pd=2.26 as=0.2436 ps=2.26 w=0.84 l=0.15
+C0 B S 0.091582f
+C1 D B 0.091582f
+C2 D S 0.136684f
+C3 B G 0.152262f
+C4 G VSUBS 0.075926f
+C5 B VSUBS 1.14041f
+.ends
+
+.subckt dt_p_w0p84_l0p15 b d g s VSUBS
+Xxdev b d s g VSUBS sky130_fd_pr__pfet_01v8_DD5JYV
+C0 g VSUBS 0.075926f
+C1 b VSUBS 1.14041f
+.ends
+
+.subckt sky130_fd_pr__nfet_01v8_3WSKC2 B D S G
+X0 S G D B sky130_fd_pr__nfet_01v8 ad=0.58 pd=4.58 as=0.58 ps=4.58 w=2 l=0.5
+C0 S D 0.17948f
+C1 S B 0.259297f
+C2 D B 0.259297f
+C3 G B 0.330999f
+.ends
+
+.subckt dt_n_w2_l0p5 d g s b
+Xxdev b d s g sky130_fd_pr__nfet_01v8_3WSKC2
+C0 s b 0.259297f
+C1 d b 0.259297f
+C2 g b 0.330999f
+.ends
+
+.subckt sky130_fd_pr__pfet_01v8_URGQ6L B D S G VSUBS
+X0 S G D B sky130_fd_pr__pfet_01v8 ad=0.58 pd=4.58 as=0.58 ps=4.58 w=2 l=2
+C0 D S 0.061965f
+C1 G D 0.068501f
+C2 D B 0.164598f
+C3 G S 0.068501f
+C4 S B 0.164598f
+C5 G B 0.592016f
+C6 S VSUBS 0.119702f
+C7 D VSUBS 0.119702f
+C8 G VSUBS 0.461724f
+C9 B VSUBS 2.64726f
+.ends
+
+.subckt dt_p_w2_l2 b d g s VSUBS
+Xxdev b d s g VSUBS sky130_fd_pr__pfet_01v8_URGQ6L
+C0 s VSUBS 0.119702f
+C1 d VSUBS 0.119702f
+C2 g VSUBS 0.461724f
+C3 b VSUBS 2.64726f
+.ends
+
+.subckt sky130_fd_pr__pfet_01v8_S4MC52 B D S G VSUBS
+X0 S G D B sky130_fd_pr__pfet_01v8 ad=0.29 pd=2.58 as=0.29 ps=2.58 w=1 l=0.15
+C0 S B 0.101439f
+C1 G B 0.151636f
+C2 S D 0.162113f
+C3 D B 0.101439f
+C4 G VSUBS 0.076011f
+C5 B VSUBS 1.19645f
+.ends
+
+.subckt dt_p_w1_l0p15 b d g s VSUBS
+Xxdev b d s g VSUBS sky130_fd_pr__pfet_01v8_S4MC52
+C0 g VSUBS 0.076011f
+C1 b VSUBS 1.19645f
+.ends
+
+.subckt sky130_fd_pr__pfet_01v8_K4XQ85 B D S G VSUBS
+X0 S G D B sky130_fd_pr__pfet_01v8 ad=0.1218 pd=1.42 as=0.1218 ps=1.42 w=0.42 l=20
+C0 S B 0.067379f
+C1 B G 5.65339f
+C2 B D 0.067379f
+C3 G VSUBS 4.15406f
+C4 B VSUBS 8.98004f
+.ends
+
+.subckt dt_p_w0p42_l20 b d s g VSUBS
+Xxdev b d s g VSUBS sky130_fd_pr__pfet_01v8_K4XQ85
+C0 g VSUBS 4.15406f
+C1 b VSUBS 8.98004f
+.ends
+
+.subckt sky130_fd_pr__res_xhigh_po_0p35_FYV23Q B R1 R2
+X0 R2 R1 B sky130_fd_pr__res_xhigh_po_0p35 l=34.75
+C0 R2 R1 0.296258f
+C1 R2 B 0.39553f
+C2 R1 B 0.39553f
+.ends
+
+.subckt dt_r_l34p75 r1 r2 b
+Xxdev b r1 r2 sky130_fd_pr__res_xhigh_po_0p35_FYV23Q
+C0 r2 b 0.39553f
+C1 r1 b 0.39553f
+.ends
+
+.subckt sky130_fd_pr__nfet_01v8_WTHV9C B D S G
+X0 S G D B sky130_fd_pr__nfet_01v8 ad=0.145 pd=1.58 as=0.145 ps=1.58 w=0.5 l=0.15
+C0 S D 0.082646f
+C1 S B 0.095068f
+C2 D B 0.095068f
+C3 G B 0.224329f
+.ends
+
+.subckt dt_n_w0p5_l0p15 d g s b
+Xxdev b d s g sky130_fd_pr__nfet_01v8_WTHV9C
+C0 s b 0.095068f
+C1 d b 0.095068f
+C2 g b 0.224329f
+.ends
+
+.subckt sky130_fd_pr__nfet_01v8_BHNFJ3 B D S G
+X0 S G D B sky130_fd_pr__nfet_01v8 ad=1.16 pd=8.58 as=1.16 ps=8.58 w=4 l=0.5
+C0 G D 0.053441f
+C1 S D 0.357178f
+C2 S G 0.053441f
+C3 S B 0.471419f
+C4 D B 0.471419f
+C5 G B 0.33022f
+.ends
+
+.subckt dt_n_w4_l0p5 d g s b
+Xxdev b d s g sky130_fd_pr__nfet_01v8_BHNFJ3
+C0 s b 0.471419f
+C1 d b 0.471419f
+C2 g b 0.33022f
+.ends
+
+.subckt sky130_fd_pr__nfet_01v8_RMM8NJ B D S G
+X0 S G D B sky130_fd_pr__nfet_01v8 ad=0.1218 pd=1.42 as=0.1218 ps=1.42 w=0.42 l=1
+C0 S B 0.09281f
+C1 D B 0.09281f
+C2 G B 0.579508f
+.ends
+
+.subckt dt_n_w0p42_l1 d g s b
+Xxdev b d s g sky130_fd_pr__nfet_01v8_RMM8NJ
+C0 s b 0.09281f
+C1 d b 0.09281f
+C2 g b 0.579508f
+.ends
+
+.subckt dt_r_l28p665 r1 r2 b
+Xxdev b r1 r2 sky130_fd_pr__res_xhigh_po_0p35_58KS3Q
+C0 r2 b 0.39553f
+C1 r1 b 0.39553f
+.ends
+
+.subckt sky130_fd_pr__pfet_01v8_URG2RK B D S G VSUBS
+X0 S G D B sky130_fd_pr__pfet_01v8 ad=0.29 pd=2.58 as=0.29 ps=2.58 w=1 l=2
+C0 B D 0.103182f
+C1 G B 0.608675f
+C2 B S 0.103182f
+C3 S VSUBS 0.061367f
+C4 D VSUBS 0.061367f
+C5 G VSUBS 0.450459f
+C6 B VSUBS 2.07567f
+.ends
+
+.subckt dt_p_w1_l2 b d g s VSUBS
+Xxdev b d s g VSUBS sky130_fd_pr__pfet_01v8_URG2RK
+C0 s VSUBS 0.061367f
+C1 d VSUBS 0.061367f
+C2 g VSUBS 0.450459f
+C3 b VSUBS 2.07567f
+.ends
+
+.subckt sky130_fd_pr__cap_mim_m3_1_8ZNXEM C2 C1 VSUBS
+X0 C1 C2 sky130_fd_pr__cap_mim_m3_1 l=21 w=21
+C0 C2 C1 39.324997f
+C1 C1 VSUBS 2.17203f
+C2 C2 VSUBS 10.6078f
+.ends
+
+.subckt dt_c_w21 c1 c2 VSUBS
+Xxdev c2 c1 VSUBS sky130_fd_pr__cap_mim_m3_1_8ZNXEM
+C0 c2 c1 0.093414f
+C1 c1 VSUBS 2.17203f
+C2 c2 VSUBS 10.737567f
+.ends
+
+.subckt sky130_fd_pr__res_xhigh_po_0p35_NK6TT4 B R1 R2
+X0 R2 R1 B sky130_fd_pr__res_xhigh_po_0p35 l=6.29
+C0 R2 R1 0.296258f
+C1 R2 B 0.394562f
+C2 R1 B 0.394562f
+.ends
+
+.subckt dt_r_l6p3 r1 r2 b
+Xxdev b r1 r2 sky130_fd_pr__res_xhigh_po_0p35_NK6TT4
+C0 r2 b 0.394562f
+C1 r1 b 0.394562f
+.ends
+
+.subckt sky130_fd_pr__res_xhigh_po_0p35_BJUTS8 B R1 R2
+X0 R2 R1 B sky130_fd_pr__res_xhigh_po_0p35 l=39.57
+C0 R1 R2 0.296258f
+C1 R2 B 0.39553f
+C2 R1 B 0.39553f
+.ends
+
+.subckt dt_r_l39p5714 r1 r2 b
+Xxdev b r1 r2 sky130_fd_pr__res_xhigh_po_0p35_BJUTS8
+C0 r2 b 0.39553f
+C1 r1 b 0.39553f
+.ends
+
+.subckt sky130_fd_pr__nfet_01v8_FXT9L4 B D S G
+X0 S G D B sky130_fd_pr__nfet_01v8 ad=2.32 pd=16.58 as=2.32 ps=16.58 w=8 l=2
+C0 G D 0.254328f
+C1 G S 0.254328f
+C2 S D 0.246248f
+C3 S B 1.00102f
+C4 D B 1.00102f
+C5 G B 1.04761f
+.ends
+
+.subckt dt_n_w8_l2 d g s b
+Xxdev b d s g sky130_fd_pr__nfet_01v8_FXT9L4
+C0 s b 1.00102f
+C1 d b 1.00102f
+C2 g b 1.04761f
+.ends
+
+.subckt sky130_fd_pr__cap_mim_m3_1_LS9BVT C2 C1 VSUBS
+X0 C1 C2 sky130_fd_pr__cap_mim_m3_1 l=20 w=20
+C0 C2 C1 35.7692f
+C1 C1 VSUBS 2.06664f
+C2 C2 VSUBS 9.86835f
+.ends
+
+.subckt dt_c_w20 c1 c2 VSUBS
+Xxdev c2 c1 VSUBS sky130_fd_pr__cap_mim_m3_1_LS9BVT
+C0 c2 c1 0.093414f
+C1 c1 VSUBS 2.06664f
+C2 c2 VSUBS 9.998116f
+.ends
+
+.subckt sky130_fd_pr__res_xhigh_po_0p35_ZGY55R B R1 R2
+X0 R2 R1 B sky130_fd_pr__res_xhigh_po_0p35 l=34.71
+C0 R1 R2 0.296258f
+C1 R2 B 0.39553f
+C2 R1 B 0.39553f
+.ends
+
+.subckt dt_r_l34p7 r1 r2 b
+Xxdev b r1 r2 sky130_fd_pr__res_xhigh_po_0p35_ZGY55R
+C0 r2 b 0.39553f
+C1 r1 b 0.39553f
+.ends
+
+.subckt sky130_fd_pr__nfet_01v8_ZEKE6Q B D S G
+X0 S G D B sky130_fd_pr__nfet_01v8 ad=2.9 pd=20.58 as=2.9 ps=20.58 w=10 l=10
+C0 G S 0.425515f
+C1 G D 0.425515f
+C2 S B 1.49084f
+C3 D B 1.49084f
+C4 G B 4.85906f
+.ends
+
+.subckt dt_n_w10_l10 d s g b
+Xxdev b d s g sky130_fd_pr__nfet_01v8_ZEKE6Q
+C0 s b 1.49084f
+C1 d b 1.49084f
+C2 g b 4.85906f
+.ends
+
+.subckt nfc_envpd VSS VDD ext pause_env rf_in s_ecmp s_env s_thl s_thr s_vz th_ad
++ th_fh th_fl thr_ext tmx
+XXDMsnkl1r VSS VSS VSS VSS dt_n_w1_l2
+XXz0_0 XRe/r2 VSS Xs2/g VSS dt_n_w1_l2
+XXsr1_Xp VDD XCkh/c1 Xsr1_Xp/g Xth_Xp/d VSS dt_p_w2_l0p15
+XXRv1c XRv1c/r1 Xcv/g VSS dt_r_l28p6667
+XXDMsnkl0r VSS VSS VSS VSS dt_n_w1_l2
+XXRf3p XRf4/r2 XRf3q/r2 VSS dt_r_l3p05
+XXz0_1 XRe/r2 VSS Xs2/g VSS dt_n_w1_l2
+XXDMcmp0r VDD VDD VDD VDD VSS dt_pl_w8_l2
+XXDMcml0l VSS VSS VSS VSS dt_n_w4_l2
+XXRf3q XRf4/r2 XRf3q/r2 VSS dt_r_l3p05
+XXRf2p XRf3q/r2 XRf1/r1 VSS dt_r_l3p05
+XXCe Xef/s VSS VSS dt_c_w30
+XXz0_2 XRe/r2 VSS Xs2/g VSS dt_n_w1_l2
+XXre_Xn ext thr_ext Xri_Xp/s VSS dt_n_w1_l0p15
+XXRf2q XRf3q/r2 XRf1/r1 VSS dt_r_l3p05
+XXz0_3 XRe/r2 VSS Xs2/g VSS dt_n_w1_l2
+XXm_ecmp_Xn Xg1/g s_ecmp tmx VSS dt_n_w1_l0p15
+XXDMsnkf1l VSS VSS VSS VSS dt_n_w1_l2
+XXsd1_Xi Xsd1_Xp/g th_ad VSS VSS dt_n_w0p42_l0p15
+XXz0_4 XRe/r2 VSS Xs2/g VSS dt_n_w1_l2
+XXre_Xp VDD ext Xre_Xp/g Xri_Xp/s VSS dt_p_w2_l0p15
+XXDMsnkf0l VSS VSS VSS VSS dt_n_w1_l2
+XXz0_5 XRe/r2 VSS Xs2/g VSS dt_n_w1_l2
+XXsd1_Xj VDD Xsd1_Xp/g th_ad VDD VSS dt_p_w0p84_l0p15
+XXm_ecmp_Xp VDD Xg1/g Xm_ecmp_Xp/g tmx VSS dt_p_w2_l0p15
+XXDMfolf1l VSS VSS VSS VSS dt_n_w2_l0p5
+XXef VDD Xef/g Xef/s VSS dt_n_w2_l0p5
+XXsr2_Xi Xsr2_Xp/g th_fl VSS VSS dt_n_w0p42_l0p15
+XXz0_6 XRe/r2 VSS Xs2/g VSS dt_n_w1_l2
+XXDMfolf0l VSS VSS VSS VSS dt_n_w2_l0p5
+XXsr2_Xj VDD Xsr2_Xp/g th_fl VDD VSS dt_p_w0p84_l0p15
+XXs_Xp1 VDD Xs_Xp3/s Xg1/d VDD VSS dt_p_w2_l0p15
+XXDMsnkz2l VSS VSS VSS VSS dt_n_w1_l2
+XXz0_7 XRe/r2 VSS Xs2/g VSS dt_n_w1_l2
+XXs_Xp2 VDD Xa_Xp/g Xg1/d Xs_Xp3/s VSS dt_p_w2_l0p15
+XXDMcml0r VSS VSS VSS VSS dt_n_w4_l2
+XXDMsnkz1l VSS VSS VSS VSS dt_n_w1_l2
+XXel_0 VDD Xcv/g Xl0_7/d VSS dt_n_w2_l0p5
+XXDMbp1l VDD VDD VDD VDD VSS dt_p_w2_l2
+XXs_Xn1 Xs_Xn3/s Xg1/d VSS VSS dt_n_w1_l0p15
+XXs_Xp3 VDD VSS Xa_Xp/g Xs_Xp3/s VSS dt_p_w1_l0p15
+XXl0_0 Xl0_7/d VSS Xs2/g VSS dt_n_w1_l2
+XXel_1 VDD Xcv/g Xl0_7/d VSS dt_n_w2_l0p5
+XXDMsnkz0l VSS VSS VSS VSS dt_n_w1_l2
+XXsd1_Xn XCkl/c1 th_ad Xtl_Xp/d VSS dt_n_w1_l0p15
+XXDMbp0l VDD VDD VDD VDD VSS dt_p_w2_l2
+XXs_Xn2 Xa_Xp/g Xg1/d Xs_Xn3/s VSS dt_n_w1_l0p15
+XXDMsnkf1r VSS VSS VSS VSS dt_n_w1_l2
+XXl0_1 Xl0_7/d VSS Xs2/g VSS dt_n_w1_l2
+XXs1 VDD Xs3/g VDD VSS VSS dt_p_w0p42_l20
+XXRkma XCkh/c1 XRkmb/r1 VSS dt_r_l34p75
+XXDMbn2l VSS VSS VSS VSS dt_n_w4_l2
+XXm_thl_Xi Xm_thl_Xp/g s_thl VSS VSS dt_n_w0p42_l0p15
+XXri_Xi Xri_Xp/g Xxj/d VSS VSS dt_n_w0p42_l0p15
+XXs_Xn3 VDD Xa_Xp/g Xs_Xn3/s VSS dt_n_w0p5_l0p15
+XXsr2_Xn XRf3q/r2 th_fl Xth_Xp/d VSS dt_n_w1_l0p15
+XXDMsnkf0r VSS VSS VSS VSS dt_n_w1_l2
+XXl0_2 Xl0_7/d VSS Xs2/g VSS dt_n_w1_l2
+XXsd1_Xp VDD XCkl/c1 Xsd1_Xp/g Xtl_Xp/d VSS dt_p_w2_l0p15
+XXDMfolf1r VSS VSS VSS VSS dt_n_w2_l0p5
+XXRkmb XRkmb/r1 XRkmc/r1 VSS dt_r_l34p75
+XXDMbn1l VSS VSS VSS VSS dt_n_w4_l2
+XXm_thl_Xj VDD Xm_thl_Xp/g s_thl VDD VSS dt_p_w0p84_l0p15
+XXs2 Xs3/g Xs2/g VSS VSS dt_n_w4_l0p5
+XXri_Xj VDD Xri_Xp/g Xxj/d VDD VSS dt_p_w0p84_l0p15
+XXm_thr_Xi Xm_thr_Xp/g s_thr VSS VSS dt_n_w0p42_l0p15
+XXl0_3 Xl0_7/d VSS Xs2/g VSS dt_n_w1_l2
+XXs3 Xs3/d Xs3/g VSS VSS dt_n_w0p42_l1
+XXth_Xi Xth_Xp/g Xa_Xp/g VSS VSS dt_n_w0p42_l0p15
+XXCkh XCkh/c1 VSS VSS dt_c_w30
+XXDMfolf0r VSS VSS VSS VSS dt_n_w2_l0p5
+XXRkmc XRkmc/r1 XRkmd/r1 VSS dt_r_l34p75
+XXDMbn0l VSS VSS VSS VSS dt_n_w4_l2
+XXRina Xef/g XRinb/r1 VSS dt_r_l28p665
+XXm_thr_Xj VDD Xm_thr_Xp/g s_thr VDD VSS dt_p_w0p84_l0p15
+XXsr2_Xp VDD XRf3q/r2 Xsr2_Xp/g Xth_Xp/d VSS dt_p_w2_l0p15
+XXl0_4 Xl0_7/d VSS Xs2/g VSS dt_n_w1_l2
+XXDMsnkz2r VSS VSS VSS VSS dt_n_w1_l2
+XXRkmd XRkmd/r1 XCkl/c1 VSS dt_r_l34p75
+XXth_Xj VDD Xth_Xp/g Xa_Xp/g VDD VSS dt_p_w0p84_l0p15
+XXRinb XRinb/r1 Xcv/g VSS dt_r_l28p665
+XXl0_5 Xl0_7/d VSS Xs2/g VSS dt_n_w1_l2
+XXDMsnkz1r VSS VSS VSS VSS dt_n_w1_l2
+XXDMbp1r VDD VDD VDD VDD VSS dt_p_w2_l2
+XXfp VDD Xfp/d Xs3/d VDD VSS dt_p_w1_l2
+XXDMsnkz0r VSS VSS VSS VSS dt_n_w1_l2
+XXl0_6 Xl0_7/d VSS Xs2/g VSS dt_n_w1_l2
+XXDMbp0r VDD VDD VDD VDD VSS dt_p_w2_l2
+XXm_thl_Xn XCkl/c1 s_thl tmx VSS dt_n_w1_l0p15
+XXri_Xn Xef/s Xxj/d Xri_Xp/s VSS dt_n_w1_l0p15
+XXl0_7 Xl0_7/d VSS Xs2/g VSS dt_n_w1_l2
+XXDMbn2r VSS VSS VSS VSS dt_n_w4_l2
+XXCkl XCkl/c1 VSS VSS dt_c_w30
+XXsd2_Xi Xsd2_Xp/g th_fl VSS VSS dt_n_w0p42_l0p15
+XXm_thr_Xn Xe1/g s_thr tmx VSS dt_n_w1_l0p15
+XXg2_0 VDD Xg1/d Xs3/d VDD VSS dt_p_w2_l2
+XXm_env_Xi Xm_env_Xp/g s_env VSS VSS dt_n_w0p42_l0p15
+XXezf_0 VDD Xcv/g XRf1/r2 VSS dt_n_w2_l0p5
+XXth_Xn Xth_Xp/d Xa_Xp/g Xe1/g VSS dt_n_w1_l0p15
+XXsd2_Xj VDD Xsd2_Xp/g th_fl VDD VSS dt_p_w0p84_l0p15
+XXDMbn1r VSS VSS VSS VSS dt_n_w4_l2
+XXm_thl_Xp VDD XCkl/c1 Xm_thl_Xp/g tmx VSS dt_p_w2_l0p15
+XXri_Xp VDD Xef/s Xri_Xp/g Xri_Xp/s VSS dt_p_w2_l0p15
+XXg2_1 VDD Xg1/d Xs3/d VDD VSS dt_p_w2_l2
+XXm_vz_Xi Xm_vz_Xp/g s_vz VSS VSS dt_n_w0p42_l0p15
+XXsr3_Xi Xsr3_Xp/g th_fh VSS VSS dt_n_w0p42_l0p15
+XXm_env_Xj VDD Xm_env_Xp/g s_env VDD VSS dt_p_w0p84_l0p15
+XXezf_1 VDD Xcv/g XRf1/r2 VSS dt_n_w2_l0p5
+XXDMbn0r VSS VSS VSS VSS dt_n_w4_l2
+XXm_thr_Xp VDD Xe1/g Xm_thr_Xp/g tmx VSS dt_p_w2_l0p15
+XXm_vz_Xj VDD Xm_vz_Xp/g s_vz VDD VSS dt_p_w0p84_l0p15
+XXsr3_Xj VDD Xsr3_Xp/g th_fh VDD VSS dt_p_w0p84_l0p15
+XXezf_2 VDD Xcv/g XRf1/r2 VSS dt_n_w2_l0p5
+XXth_Xp VDD Xth_Xp/d Xth_Xp/g Xe1/g VSS dt_p_w2_l0p15
+XXezf_3 VDD Xcv/g XRf1/r2 VSS dt_n_w2_l0p5
+XXCin rf_in Xef/g VSS dt_c_w21
+XXRb XRb/r1 VSS VSS dt_r_l6p3
+XXezf_4 VDD Xcv/g XRf1/r2 VSS dt_n_w2_l0p5
+XXsd2_Xn XRf1/r1 th_fl Xtl_Xp/d VSS dt_n_w1_l0p15
+XXRkba XCkl/c1 XRkbb/r1 VSS dt_r_l39p5714
+XXez_0 VDD Xcv/g XRe/r2 VSS dt_n_w2_l0p5
+XXo_Xn pause_env Xo_Xp/g VSS VSS dt_n_w1_l0p15
+XXm_env_Xn Xef/s s_env tmx VSS dt_n_w1_l0p15
+XXezf_5 VDD Xcv/g XRf1/r2 VSS dt_n_w2_l0p5
+XXRkaa Xri_Xp/s XRkab/r1 VSS dt_r_l39p5714
+XXRkbb XRkbb/r1 XRkbc/r1 VSS dt_r_l39p5714
+XXzf0_0 XRf1/r2 VSS Xs2/g VSS dt_n_w1_l2
+XXg1 Xg1/d Xg1/g VSS VSS dt_n_w8_l2
+XXez_1 VDD Xcv/g XRe/r2 VSS dt_n_w2_l0p5
+XXm_vz_Xn XRe/r2 s_vz tmx VSS dt_n_w1_l0p15
+XXsr3_Xn Xfp/d th_fh Xth_Xp/d VSS dt_n_w1_l0p15
+XXezf_6 VDD Xcv/g XRf1/r2 VSS dt_n_w2_l0p5
+XXCz XRe/r2 VSS VSS dt_c_w20
+XXsd2_Xp VDD XRf1/r1 Xsd2_Xp/g Xtl_Xp/d VSS dt_p_w2_l0p15
+XXRkab XRkab/r1 XRkac/r1 VSS dt_r_l39p5714
+XXRkbc XRkbc/r1 XRkbd/r1 VSS dt_r_l39p5714
+XXRe Xef/s XRe/r2 VSS dt_r_l34p7
+XXcv VSS VSS Xcv/g VSS dt_n_w10_l10
+XXe0 Xef/s VSS Xs2/g VSS dt_n_w1_l2
+XXzf0_1 XRf1/r2 VSS Xs2/g VSS dt_n_w1_l2
+XXez_2 VDD Xcv/g XRe/r2 VSS dt_n_w2_l0p5
+XXo_Xp VDD pause_env Xo_Xp/g VDD VSS dt_p_w2_l0p15
+XXm_env_Xp VDD Xef/s Xm_env_Xp/g tmx VSS dt_p_w2_l0p15
+XXezf_7 VDD Xcv/g XRf1/r2 VSS dt_n_w2_l0p5
+XXRkac XRkac/r1 XRkad/r1 VSS dt_r_l39p5714
+XXRkbd XRkbd/r1 XRkbe/r1 VSS dt_r_l39p5714
+XXe1 VDD Xe4/g Xe2/s Xe1/g VSS dt_pl_w8_l2
+XXzf0_2 XRf1/r2 VSS Xs2/g VSS dt_n_w1_l2
+XXez_3 VDD Xcv/g XRe/r2 VSS dt_n_w2_l0p5
+XXm_vz_Xp VDD XRe/r2 Xm_vz_Xp/g tmx VSS dt_p_w2_l0p15
+XXsr3_Xp VDD Xfp/d Xsr3_Xp/g Xth_Xp/d VSS dt_p_w2_l0p15
+XXxi Xxj/d thr_ext VSS VSS dt_n_w0p42_l0p15
+XXtl_Xi Xtl_Xp/g Xo_Xp/g VSS VSS dt_n_w0p42_l0p15
+XXRkbe XRkbe/r1 XRkbf/r1 VSS dt_r_l39p5714
+XXRkad XRkad/r1 XRkae/r1 VSS dt_r_l39p5714
+XXe2 VDD Xg1/g Xe2/s Xef/s VSS dt_pl_w8_l2
+XXzf0_3 XRf1/r2 VSS Xs2/g VSS dt_n_w1_l2
+XXez_4 VDD Xcv/g XRe/r2 VSS dt_n_w2_l0p5
+XXRkbf XRkbf/r1 XRkbg/r1 VSS dt_r_l39p5714
+XXRkae XRkae/r1 XRkaf/r1 VSS dt_r_l39p5714
+XXtl_Xj VDD Xtl_Xp/g Xo_Xp/g VDD VSS dt_p_w0p84_l0p15
+XXxj VDD Xxj/d thr_ext VDD VSS dt_p_w0p84_l0p15
+XXe3 Xe4/g VSS Xe4/g VSS dt_n_w4_l2
+XXzf0_4 XRf1/r2 VSS Xs2/g VSS dt_n_w1_l2
+XXez_5 VDD Xcv/g XRe/r2 VSS dt_n_w2_l0p5
+XXDMfol2l VSS VSS VSS VSS dt_n_w2_l0p5
+XXe4 Xg1/g VSS Xe4/g VSS dt_n_w4_l2
+XXRkbg XRkbg/r1 Xl0_7/d VSS dt_r_l39p5714
+XXRkaf XRkaf/r1 XRkag/r1 VSS dt_r_l39p5714
+XXb1 Xs2/g VSS Xs2/g VSS dt_n_w4_l2
+XXzf0_5 XRf1/r2 VSS Xs2/g VSS dt_n_w1_l2
+XXb2_0 Xs3/d XRb/r1 Xs2/g VSS dt_n_w4_l2
+XXez_6 VDD Xcv/g XRe/r2 VSS dt_n_w2_l0p5
+XXDMfol1l VSS VSS VSS VSS dt_n_w2_l0p5
+XXRkag XRkag/r1 XCkh/c1 VSS dt_r_l39p5714
+XXsd3_Xi Xsd3_Xp/g th_fh VSS VSS dt_n_w0p42_l0p15
+XXRf1 XRf1/r1 XRf1/r2 VSS dt_r_l3p05
+XXzf0_6 XRf1/r2 VSS Xs2/g VSS dt_n_w1_l2
+XXb2_1 Xs3/d XRb/r1 Xs2/g VSS dt_n_w4_l2
+XXez_7 VDD Xcv/g XRe/r2 VSS dt_n_w2_l0p5
+XXDMfol0l VSS VSS VSS VSS dt_n_w2_l0p5
+XXb3 VDD Xs3/d Xs3/d VDD VSS dt_p_w2_l2
+XXsr1_Xi Xsr1_Xp/g th_ad VSS VSS dt_n_w0p42_l0p15
+XXzf0_7 XRf1/r2 VSS Xs2/g VSS dt_n_w1_l2
+XXb2_2 Xs3/d XRb/r1 Xs2/g VSS dt_n_w4_l2
+XXsd3_Xj VDD Xsd3_Xp/g th_fh VDD VSS dt_p_w0p84_l0p15
+XXDMsnkl1l VSS VSS VSS VSS dt_n_w1_l2
+XXtl_Xn Xtl_Xp/d Xo_Xp/g Xe1/g VSS dt_n_w1_l0p15
+XXb4 VDD Xs2/g Xs3/d VDD VSS dt_p_w2_l2
+XXa_Xn Xo_Xp/g Xa_Xp/g VSS VSS dt_n_w0p5_l0p15
+XXsr1_Xj VDD Xsr1_Xp/g th_ad VDD VSS dt_p_w0p84_l0p15
+XXzf0_8 XRf1/r2 VSS Xs2/g VSS dt_n_w1_l2
+XXb2_3 Xs3/d XRb/r1 Xs2/g VSS dt_n_w4_l2
+XXDMsnkl0l VSS VSS VSS VSS dt_n_w1_l2
+XXet_0 VDD Xe2/s Xs3/d VDD VSS dt_p_w2_l2
+XXzf0_9 XRf1/r2 VSS Xs2/g VSS dt_n_w1_l2
+XXb2_4 Xs3/d XRb/r1 Xs2/g VSS dt_n_w4_l2
+XXRf4 Xfp/d XRf4/r2 VSS dt_r_l3p05
+XXDMcmp0l VDD VDD VDD VDD VSS dt_pl_w8_l2
+XXtl_Xp VDD Xtl_Xp/d Xtl_Xp/g Xe1/g VSS dt_p_w2_l0p15
+XXet_1 VDD Xe2/s Xs3/d VDD VSS dt_p_w2_l2
+XXa_Xp VDD Xo_Xp/g Xa_Xp/g VDD VSS dt_p_w1_l0p15
+XXb2_5 Xs3/d XRb/r1 Xs2/g VSS dt_n_w4_l2
+XXDMfol2r VSS VSS VSS VSS dt_n_w2_l0p5
+XXre_Xi Xre_Xp/g thr_ext VSS VSS dt_n_w0p42_l0p15
+XXsd3_Xn XRf4/r2 th_fh Xtl_Xp/d VSS dt_n_w1_l0p15
+XXRv2a Xcv/g XRv2b/r1 VSS dt_r_l28p6667
+XXb2_6 Xs3/d XRb/r1 Xs2/g VSS dt_n_w4_l2
+XXDMfol1r VSS VSS VSS VSS dt_n_w2_l0p5
+XXm_ecmp_Xi Xm_ecmp_Xp/g s_ecmp VSS VSS dt_n_w0p42_l0p15
+XXsr1_Xn XCkh/c1 th_ad Xth_Xp/d VSS dt_n_w1_l0p15
+XXRv1a VDD XRv1b/r1 VSS dt_r_l28p6667
+XXRv2b XRv2b/r1 XRv2c/r1 VSS dt_r_l28p6667
+XXb2_7 Xs3/d XRb/r1 Xs2/g VSS dt_n_w4_l2
+XXre_Xj VDD Xre_Xp/g thr_ext VDD VSS dt_p_w0p84_l0p15
+XXm_ecmp_Xj VDD Xm_ecmp_Xp/g s_ecmp VDD VSS dt_p_w0p84_l0p15
+XXDMfol0r VSS VSS VSS VSS dt_n_w2_l0p5
+XXsd3_Xp VDD XRf4/r2 Xsd3_Xp/g Xtl_Xp/d VSS dt_p_w2_l0p15
+XXRv1b XRv1b/r1 XRv1c/r1 VSS dt_r_l28p6667
+XXRv2c XRv2c/r1 VSS VSS dt_r_l28p6667
+C0 Xri_Xp/g Xsr1_Xp/g 0.459511f
+C1 Xm_vz_Xp/g s_vz 0.073938f
+C2 Xm_ecmp_Xp/g Xm_thr_Xp/g 1.676f
+C3 th_fl XRf1/r1 0.052423f
+C4 VDD Xsd2_Xp/g 1.974502f
+C5 Xs3/d XRb/r1 1.115962f
+C6 XRf3q/r2 Xri_Xp/g 0.067227f
+C7 Xm_env_Xp/g Xsr1_Xp/g 0.64038f
+C8 VDD Xm_thl_Xp/g 0.135326f
+C9 Xm_thr_Xp/g XRf4/r2 0.770389f
+C10 Xo_Xp/g XCkl/c1 0.28279f
+C11 pause_env Xth_Xp/g 0.068984f
+C12 Xcv/g Xs2/g 0.266848f
+C13 Xs3/g thr_ext 0.064423f
+C14 Xri_Xp/g Xm_env_Xp/g 1.332611f
+C15 XRe/r2 th_fh 0.128946f
+C16 thr_ext Xth_Xp/g 0.347127f
+C17 XRf1/r2 Xs2/g 3.613822f
+C18 s_thr Xsd2_Xp/g 0.077587f
+C19 Xm_ecmp_Xp/g Xsr1_Xp/g 0.51428f
+C20 th_fl Xsd2_Xp/g 0.794162f
+C21 Xef/s Xsr1_Xp/g 0.221382f
+C22 Xsd1_Xp/g Xth_Xp/d 0.074168f
+C23 Xri_Xp/s XCkh/c1 1.067727f
+C24 Xs3/d Xsd3_Xp/g 0.400304f
+C25 Xre_Xp/g XCkl/c1 0.479409f
+C26 th_ad thr_ext 0.179493f
+C27 XRkab/r1 Xri_Xp/s 0.0878f
+C28 Xef/s XRf3q/r2 0.396739f
+C29 XRf4/r2 Xsr1_Xp/g 0.134434f
+C30 Xs_Xn3/s s_ecmp 0.066675f
+C31 VDD Xs3/d 5.301219f
+C32 Xfp/d Xg1/d 2.179384f
+C33 Xri_Xp/s XRe/r2 3.320371f
+C34 Xsd1_Xp/g s_vz 0.065429f
+C35 XRf3q/r2 XRf4/r2 3.871516f
+C36 Xth_Xp/d Xe1/g 1.537786f
+C37 Xef/s Xri_Xp/g 0.086835f
+C38 Xg1/g Xsd1_Xp/g 0.502609f
+C39 Xm_env_Xp/g Xm_ecmp_Xp/g 0.266009f
+C40 Xtl_Xp/d Xsd1_Xp/g 0.196852f
+C41 Xs3/g th_fh 0.050421f
+C42 Xtl_Xp/g XCkh/c1 0.103876f
+C43 Xth_Xp/d Xa_Xp/g 0.166995f
+C44 Xef/s Xef/g 0.232838f
+C45 Xri_Xp/g XRf4/r2 0.194765f
+C46 Xef/s Xm_env_Xp/g 0.976613f
+C47 Xe1/g s_vz 0.445743f
+C48 tmx Xth_Xp/d 0.079009f
+C49 th_fh Xth_Xp/g 0.061227f
+C50 Xcv/g Xg1/d 1.641904f
+C51 Xo_Xp/g XRe/r2 0.226854f
+C52 s_ecmp Xs3/g 0.158386f
+C53 Xa_Xp/g s_vz 0.227724f
+C54 Xtl_Xp/g XRe/r2 1.33393f
+C55 Xs3/d s_thr 0.173457f
+C56 Xo_Xp/g Xs_Xn3/s 2.111192f
+C57 Xsr2_Xp/g Xth_Xp/d 0.562283f
+C58 XRf1/r1 Xg1/d 0.499201f
+C59 Xg1/g Xe1/g 0.432197f
+C60 Xtl_Xp/d Xe1/g 0.23921f
+C61 tmx s_vz 0.076374f
+C62 XRf1/r2 Xg1/d 0.264288f
+C63 Xri_Xp/s Xs3/g 0.09637f
+C64 Xre_Xp/g XCkh/c1 0.052225f
+C65 tmx Xsr3_Xp/g 0.332589f
+C66 Xg1/g Xa_Xp/g 0.131616f
+C67 Xtl_Xp/d Xa_Xp/g 0.070813f
+C68 Xsr2_Xp/g s_vz 0.103193f
+C69 Xtl_Xp/d ext 0.100892f
+C70 th_ad s_ecmp 0.389671f
+C71 tmx Xg1/g 0.066741f
+C72 Xre_Xp/g XRe/r2 0.106578f
+C73 Xsr2_Xp/g Xsr3_Xp/g 0.051131f
+C74 Xfp/d Xsr1_Xp/g 0.429302f
+C75 Xef/s XRf4/r2 0.405924f
+C76 s_env s_vz 0.133714f
+C77 Xs3/d Xs2/g 3.953336f
+C78 Xsr2_Xp/g Xtl_Xp/d 0.405998f
+C79 s_thl Xth_Xp/d 0.319066f
+C80 Xg1/g Xsr2_Xp/g 0.315565f
+C81 Xo_Xp/g Xs3/g 0.066211f
+C82 XRf3q/r2 Xfp/d 0.062784f
+C83 Xtl_Xp/g Xs3/g 0.05176f
+C84 XRkbe/r1 ext 0.168894f
+C85 s_env Xsr3_Xp/g 0.609342f
+C86 Xo_Xp/g Xth_Xp/g 0.520114f
+C87 Xs_Xp3/s XCkh/c1 0.051832f
+C88 s_thl s_vz 1.742976f
+C89 s_thl Xsr3_Xp/g 0.066496f
+C90 th_ad Xo_Xp/g 0.296559f
+C91 Xtl_Xp/d s_thl 0.137414f
+C92 Xsd1_Xp/g XCkl/c1 0.17001f
+C93 Xm_thr_Xp/g Xm_thl_Xp/g 0.652069f
+C94 XRkbb/r1 XCkl/c1 0.149246f
+C95 XRe/r2 Xm_vz_Xp/g 0.219452f
+C96 XRf3q/r2 XRf1/r1 1.99734f
+C97 th_fh thr_ext 0.077983f
+C98 Xth_Xp/d Xsd3_Xp/g 0.179148f
+C99 Xl0_7/d XCkh/c1 0.349299f
+C100 Xef/g Xcv/g 1.623268f
+C101 Xri_Xp/g XRf1/r1 0.07346f
+C102 Xe2/s Xe1/g 0.157733f
+C103 VDD Xth_Xp/d 2.410062f
+C104 Xm_ecmp_Xp/g Xfp/d 0.106337f
+C105 Xs3/d Xg1/d 0.717568f
+C106 s_ecmp thr_ext 0.186555f
+C107 Xef/s Xfp/d 2.58565f
+C108 Xsd3_Xp/g Xsr3_Xp/g 0.077635f
+C109 Xri_Xp/s thr_ext 0.216743f
+C110 VDD s_vz 0.970342f
+C111 ext XCkl/c1 0.099829f
+C112 XRf4/r2 Xfp/d 0.062794f
+C113 tmx XCkl/c1 0.507491f
+C114 Xg1/g Xsd3_Xp/g 0.052537f
+C115 VDD Xsr3_Xp/g 1.184929f
+C116 Xs3/g Xm_vz_Xp/g 0.058792f
+C117 VDD Xtl_Xp/d 1.531444f
+C118 Xo_Xp/g pause_env 0.843106f
+C119 VDD Xg1/g 1.603387f
+C120 Xef/s Xcv/g 0.200073f
+C121 Xsd1_Xp/g XCkh/c1 0.060728f
+C122 th_fl Xth_Xp/d 0.191768f
+C123 s_thr Xth_Xp/d 0.063586f
+C124 Xri_Xp/g Xsd2_Xp/g 0.087488f
+C125 Xo_Xp/g thr_ext 1.000211f
+C126 s_env XCkl/c1 0.074389f
+C127 Xef/s XRf1/r1 1.097384f
+C128 Xri_Xp/g Xm_thl_Xp/g 0.084782f
+C129 th_fl s_vz 0.053543f
+C130 s_thr s_vz 0.407819f
+C131 th_ad Xm_vz_Xp/g 0.558454f
+C132 s_ecmp th_fh 0.067609f
+C133 Xs_Xn3/s Xsd1_Xp/g 0.06841f
+C134 XRf1/r1 XRf4/r2 1.229132f
+C135 XCkh/c1 Xe1/g 0.900465f
+C136 Xm_env_Xp/g Xm_thl_Xp/g 0.274398f
+C137 s_thl XCkl/c1 0.164722f
+C138 Xs3/d Xsr1_Xp/g 3.242339f
+C139 th_fl Xtl_Xp/d 2.02255f
+C140 ext XCkh/c1 4.592538f
+C141 XRe/r2 Xe1/g 0.056787f
+C142 Xre_Xp/g thr_ext 0.12852f
+C143 Xs_Xn3/s Xe1/g 0.129395f
+C144 Xri_Xp/s s_ecmp 0.134027f
+C145 XRe/r2 Xa_Xp/g 0.056174f
+C146 XRe/r2 ext 3.010103f
+C147 Xsr2_Xp/g XCkh/c1 0.253792f
+C148 tmx XRe/r2 0.237978f
+C149 Xs_Xn3/s Xa_Xp/g 0.177175f
+C150 Xsd1_Xp/g Xs3/g 0.097184f
+C151 Xo_Xp/g th_fh 0.473281f
+C152 Xm_ecmp_Xp/g Xm_thl_Xp/g 0.852482f
+C153 pause_env Xs_Xp3/s 0.052048f
+C154 tmx Xs_Xn3/s 2.313266f
+C155 Xtl_Xp/g th_fh 0.090177f
+C156 Xef/g Xs3/d 0.206118f
+C157 Xsr2_Xp/g XRe/r2 0.209768f
+C158 Xsd1_Xp/g Xth_Xp/g 0.065221f
+C159 s_env XCkh/c1 0.47666f
+C160 Xg1/g Xs2/g 0.069883f
+C161 Xxj/d s_vz 0.323206f
+C162 Xtl_Xp/g s_ecmp 0.32687f
+C163 Xsd3_Xp/g XCkl/c1 0.108646f
+C164 th_ad Xsd1_Xp/g 0.425887f
+C165 s_thl XCkh/c1 0.212424f
+C166 Xe2/s VDD 1.194135f
+C167 VDD XCkl/c1 1.25633f
+C168 Xs3/g Xa_Xp/g 0.050878f
+C169 XRf1/r1 Xfp/d 1.110778f
+C170 ext Xs3/g 0.292978f
+C171 Xm_vz_Xp/g thr_ext 0.073438f
+C172 tmx Xs3/g 1.549876f
+C173 Xth_Xp/g Xa_Xp/g 1.420924f
+C174 XRe/r2 s_thl 0.144286f
+C175 Xs3/d Xm_ecmp_Xp/g 0.05711f
+C176 XRkbe/r1 XRkag/r1 0.101131f
+C177 Xef/s Xs3/d 0.137651f
+C178 tmx Xth_Xp/g 0.098144f
+C179 Xs_Xn3/s s_thl 0.05341f
+C180 XRe/r2 XRb/r1 0.563001f
+C181 Xs3/d XRf4/r2 0.154742f
+C182 Xre_Xp/g Xri_Xp/s 0.433398f
+C183 Xg1/d s_vz 0.094703f
+C184 Xtl_Xp/g Xo_Xp/g 1.164495f
+C185 Xsr2_Xp/g Xth_Xp/g 0.26807f
+C186 th_ad tmx 0.125121f
+C187 XRf1/r2 Xcv/g 2.325131f
+C188 s_thr XCkl/c1 0.186549f
+C189 Xg1/g Xg1/d 0.289111f
+C190 Xtl_Xp/d Xg1/d 0.189766f
+C191 s_env Xth_Xp/g 0.162263f
+C192 XRf1/r2 XRf1/r1 0.123861f
+C193 th_ad Xsr2_Xp/g 1.040658f
+C194 VDD XCkh/c1 1.457306f
+C195 pause_env Xsd1_Xp/g 0.090188f
+C196 XRe/r2 Xsd3_Xp/g 0.091421f
+C197 Xtl_Xp/d Xm_thr_Xp/g 0.401552f
+C198 Xe2/s Xs2/g 0.09655f
+C199 Xsd1_Xp/g thr_ext 0.071939f
+C200 VDD XRe/r2 2.937899f
+C201 Xe4/g Xe1/g 0.23381f
+C202 th_ad s_thl 0.203622f
+C203 Xth_Xp/d Xsr1_Xp/g 0.334987f
+C204 VDD Xs_Xn3/s 0.340312f
+C205 pause_env Xe1/g 0.053783f
+C206 XRf1/r1 Xsd2_Xp/g 0.195824f
+C207 Xri_Xp/s Xm_vz_Xp/g 0.422556f
+C208 XRf3q/r2 Xth_Xp/d 0.07239f
+C209 Xo_Xp/g Xs_Xp3/s 0.153872f
+C210 Xsr1_Xp/g s_vz 0.054851f
+C211 pause_env Xa_Xp/g 0.055146f
+C212 Xs3/d Xfp/d 0.72702f
+C213 s_thr XCkh/c1 0.086872f
+C214 XRkbe/r1 XRkad/r1 0.101131f
+C215 Xri_Xp/g Xth_Xp/d 0.528006f
+C216 tmx pause_env 0.244661f
+C217 thr_ext Xa_Xp/g 0.544137f
+C218 Xs3/g Xsd3_Xp/g 1.0008f
+C219 Xri_Xp/s Xl0_7/d 0.108697f
+C220 th_fl XRe/r2 0.227442f
+C221 Xtl_Xp/d Xsr1_Xp/g 0.158529f
+C222 tmx thr_ext 1.438725f
+C223 VDD Xs3/g 0.861462f
+C224 Xs_Xn3/s s_thr 0.205618f
+C225 Xri_Xp/g s_vz 0.394056f
+C226 XRkbe/r1 XRkbd/r1 0.101347f
+C227 Xg1/g XRf3q/r2 0.211085f
+C228 XRf3q/r2 Xtl_Xp/d 0.071066f
+C229 Xsd1_Xp/g th_fh 0.259428f
+C230 VDD Xth_Xp/g 0.599472f
+C231 Xs3/d Xcv/g 0.225012f
+C232 Xm_env_Xp/g s_vz 0.521362f
+C233 XCkh/c1 Xs2/g 0.617249f
+C234 Xri_Xp/g Xtl_Xp/d 0.063474f
+C235 Xg1/d XCkl/c1 0.21679f
+C236 s_ecmp Xsd1_Xp/g 0.075274f
+C237 XRf1/r2 Xs3/d 2.291333f
+C238 th_ad VDD 1.362844f
+C239 XRe/r2 Xs2/g 2.721609f
+C240 Xre_Xp/g Xm_vz_Xp/g 0.818924f
+C241 Xm_ecmp_Xp/g Xth_Xp/d 0.068254f
+C242 Xef/s Xth_Xp/d 1.488117f
+C243 th_fh Xa_Xp/g 1.297685f
+C244 s_thl thr_ext 0.258278f
+C245 s_thr Xth_Xp/g 0.112126f
+C246 Xm_thr_Xp/g XCkl/c1 0.080502f
+C247 XRf4/r2 Xth_Xp/d 0.811869f
+C248 tmx th_fh 0.071576f
+C249 s_ecmp Xa_Xp/g 0.623118f
+C250 Xef/s Xsr3_Xp/g 1.40665f
+C251 th_ad s_thr 0.528347f
+C252 XRf4/r2 s_vz 0.22791f
+C253 th_ad th_fl 2.012954f
+C254 tmx s_ecmp 0.069199f
+C255 Xo_Xp/g Xsd1_Xp/g 0.199766f
+C256 Xtl_Xp/d Xm_ecmp_Xp/g 0.11399f
+C257 Xef/s Xg1/g 0.498209f
+C258 Xri_Xp/s ext 3.246144f
+C259 Xs3/g Xs2/g 0.202331f
+C260 Xsr2_Xp/g s_ecmp 0.054135f
+C261 s_env th_fh 0.224078f
+C262 Xg1/g XRf4/r2 0.289055f
+C263 Xtl_Xp/d XRf4/r2 0.113655f
+C264 XCkh/c1 Xg1/d 0.48431f
+C265 VDD Xe4/g 0.200274f
+C266 Xo_Xp/g Xe1/g 0.50987f
+C267 Xtl_Xp/g Xe1/g 0.558823f
+C268 VDD pause_env 3.125549f
+C269 s_env s_ecmp 0.082262f
+C270 XRe/r2 Xg1/d 0.069451f
+C271 Xo_Xp/g Xa_Xp/g 1.204108f
+C272 XRf3q/r2 XCkl/c1 1.261287f
+C273 Xtl_Xp/g Xa_Xp/g 0.145007f
+C274 Xs_Xn3/s Xg1/d 0.424169f
+C275 tmx Xo_Xp/g 0.193211f
+C276 VDD thr_ext 0.722823f
+C277 s_ecmp s_thl 0.481491f
+C278 Xri_Xp/g XCkl/c1 0.067996f
+C279 XRe/r2 XRv1c/r1 0.051042f
+C280 Xth_Xp/d Xfp/d 0.311228f
+C281 Xo_Xp/g Xsr2_Xp/g 0.061773f
+C282 XRe/r2 Xm_thr_Xp/g 0.393711f
+C283 Xri_Xp/s s_thl 0.0547f
+C284 th_ad Xxj/d 0.520409f
+C285 Xtl_Xp/g Xsr2_Xp/g 0.051005f
+C286 XRkbe/r1 XRkbc/r1 0.056842f
+C287 Xef/g XCkl/c1 0.086262f
+C288 Xre_Xp/g Xa_Xp/g 0.213628f
+C289 Xfp/d s_vz 0.789287f
+C290 Xre_Xp/g ext 0.226501f
+C291 Xo_Xp/g s_env 0.351253f
+C292 Xre_Xp/g tmx 0.241187f
+C293 Xs3/g Xg1/d 0.067296f
+C294 Xfp/d Xsr3_Xp/g 0.406891f
+C295 s_thr thr_ext 0.05485f
+C296 th_fl thr_ext 0.11172f
+C297 XCkh/c1 Xsr1_Xp/g 0.319269f
+C298 th_fh Xsd3_Xp/g 0.26685f
+C299 Xg1/g Xfp/d 0.078683f
+C300 Xre_Xp/g Xsr2_Xp/g 1.298642f
+C301 Xtl_Xp/d Xfp/d 0.292793f
+C302 Xo_Xp/g s_thl 0.096132f
+C303 XRkbe/r1 XRkae/r1 0.101131f
+C304 Xs_Xp3/s Xe1/g 1.374267f
+C305 VDD th_fh 1.135353f
+C306 XRf3q/r2 XCkh/c1 0.200369f
+C307 XRf1/r1 Xth_Xp/d 0.089885f
+C308 Xef/s Xe2/s 0.969549f
+C309 XRe/r2 Xsr1_Xp/g 0.227108f
+C310 Xef/s XCkl/c1 1.599325f
+C311 Xs_Xp3/s Xa_Xp/g 0.232187f
+C312 Xs3/g Xm_thr_Xp/g 1.529414f
+C313 Xri_Xp/g XCkh/c1 0.369177f
+C314 VDD s_ecmp 1.772157f
+C315 XRf3q/r2 XRe/r2 0.623496f
+C316 XRf4/r2 XCkl/c1 0.333849f
+C317 Xri_Xp/s VDD 0.866791f
+C318 Xm_env_Xp/g XCkh/c1 0.092772f
+C319 Xsr2_Xp/g Xs_Xp3/s 0.365514f
+C320 Xri_Xp/g XRe/r2 0.129562f
+C321 Xtl_Xp/d XRf1/r1 0.617797f
+C322 Xg1/g XRf1/r2 0.105295f
+C323 XRkbc/r1 XCkl/c1 0.066434f
+C324 s_thr th_fh 0.115289f
+C325 tmx Xm_vz_Xp/g 0.10192f
+C326 th_fl th_fh 1.40191f
+C327 Xef/g XRe/r2 0.176864f
+C328 Xxj/d thr_ext 1.376646f
+C329 Xo_Xp/g Xsd3_Xp/g 0.061514f
+C330 Xs3/g Xsr1_Xp/g 0.111679f
+C331 Xtl_Xp/g Xsd3_Xp/g 0.289798f
+C332 th_fl s_ecmp 0.081564f
+C333 s_ecmp s_thr 0.15407f
+C334 Xo_Xp/g VDD 1.940632f
+C335 Xtl_Xp/g VDD 1.109283f
+C336 Xef/s XCkh/c1 0.143259f
+C337 th_ad Xsr1_Xp/g 0.171197f
+C338 XRf4/r2 XCkh/c1 0.113888f
+C339 Xtl_Xp/d Xsd2_Xp/g 1.53174f
+C340 pause_env Xg1/d 1.131299f
+C341 Xef/s XRe/r2 1.306906f
+C342 Xm_vz_Xp/g s_thl 0.076342f
+C343 th_ad XRf3q/r2 0.071721f
+C344 Xm_env_Xp/g Xs3/g 0.88752f
+C345 Xfp/d XCkl/c1 0.075441f
+C346 Xre_Xp/g VDD 0.379863f
+C347 Xtl_Xp/d Xm_thl_Xp/g 0.052836f
+C348 Xef/s Xs_Xn3/s 0.050927f
+C349 thr_ext Xg1/d 0.071341f
+C350 XRe/r2 XRf4/r2 0.066388f
+C351 Xo_Xp/g th_fl 0.682841f
+C352 Xo_Xp/g s_thr 0.176544f
+C353 Xsd1_Xp/g Xa_Xp/g 0.473105f
+C354 Xtl_Xp/g s_thr 0.058245f
+C355 tmx Xsd1_Xp/g 0.215818f
+C356 th_ad Xm_env_Xp/g 0.054336f
+C357 Xef/g rf_in 0.066048f
+C358 Xl0_7/d XRb/r1 0.229997f
+C359 Xm_thr_Xp/g thr_ext 0.070663f
+C360 s_ecmp Xxj/d 0.06493f
+C361 Xsr2_Xp/g Xsd1_Xp/g 0.151184f
+C362 Xm_ecmp_Xp/g Xs3/g 1.36906f
+C363 Xe1/g Xa_Xp/g 0.085066f
+C364 Xef/s Xs3/g 0.058111f
+C365 VDD Xs_Xp3/s 0.549724f
+C366 tmx Xe1/g 0.225823f
+C367 Xg1/g Xs3/d 0.074492f
+C368 XRf1/r1 XCkl/c1 2.214198f
+C369 Xtl_Xp/d Xs3/d 0.098723f
+C370 Xef/s Xth_Xp/g 0.436913f
+C371 s_env Xsd1_Xp/g 0.220575f
+C372 Xs3/g XRf4/r2 0.197738f
+C373 tmx Xa_Xp/g 0.241449f
+C374 th_fh Xg1/d 0.277351f
+C375 Xsr2_Xp/g Xe1/g 0.103229f
+C376 tmx ext 0.130395f
+C377 pause_env Xsr1_Xp/g 0.07501f
+C378 th_ad Xm_ecmp_Xp/g 0.054787f
+C379 Xef/s th_ad 0.054146f
+C380 VDD Xm_vz_Xp/g 0.414829f
+C381 Xsd1_Xp/g s_thl 0.063381f
+C382 Xsr2_Xp/g Xa_Xp/g 0.251357f
+C383 thr_ext Xsr1_Xp/g 0.149465f
+C384 s_ecmp Xg1/d 0.050755f
+C385 Xo_Xp/g Xxj/d 0.053361f
+C386 th_ad XRf4/r2 0.087736f
+C387 tmx Xsr2_Xp/g 0.078871f
+C388 XRe/r2 Xfp/d 2.688536f
+C389 s_env Xa_Xp/g 0.111459f
+C390 VDD Xl0_7/d 1.606316f
+C391 s_thl Xe1/g 0.178075f
+C392 tmx s_env 0.250031f
+C393 Xri_Xp/g thr_ext 0.408766f
+C394 s_ecmp Xm_thr_Xp/g 0.086321f
+C395 s_thl Xa_Xp/g 0.497865f
+C396 th_fl Xm_vz_Xp/g 0.056063f
+C397 s_env Xsr2_Xp/g 1.250601f
+C398 XRf1/r1 XCkh/c1 0.239363f
+C399 XRe/r2 Xcv/g 2.288842f
+C400 Xm_env_Xp/g thr_ext 0.261014f
+C401 tmx s_thl 0.203794f
+C402 Xri_Xp/s Xm_thr_Xp/g 0.578516f
+C403 Xo_Xp/g Xg1/d 0.1979f
+C404 Xtl_Xp/g Xg1/d 0.793704f
+C405 Xsd1_Xp/g Xsd3_Xp/g 0.053419f
+C406 XRe/r2 XRf1/r1 0.326536f
+C407 Xs3/g Xfp/d 1.151951f
+C408 th_fh Xsr1_Xp/g 0.071622f
+C409 VDD Xsd1_Xp/g 1.143436f
+C410 s_env s_thl 0.265295f
+C411 Xe4/g XRf4/r2 0.111518f
+C412 Xo_Xp/g Xm_thr_Xp/g 0.115703f
+C413 s_ecmp Xsr1_Xp/g 0.124192f
+C414 Xe2/s Xs3/d 0.440664f
+C415 Xm_ecmp_Xp/g thr_ext 0.210113f
+C416 Xre_Xp/g Xg1/d 0.068029f
+C417 pause_env XRf4/r2 2.02783f
+C418 Xsd3_Xp/g Xa_Xp/g 0.051639f
+C419 VDD Xe1/g 2.190577f
+C420 XRf4/r2 thr_ext 0.277608f
+C421 Xl0_7/d Xs2/g 2.570047f
+C422 tmx Xsd3_Xp/g 0.292497f
+C423 Xri_Xp/s XRf3q/r2 2.205042f
+C424 Xxj/d Xm_vz_Xp/g 0.792965f
+C425 VDD Xa_Xp/g 1.676586f
+C426 Xm_env_Xp/g th_fh 0.22775f
+C427 VDD ext 1.018989f
+C428 Xth_Xp/d s_vz 0.076042f
+C429 Xsd1_Xp/g s_thr 1.001515f
+C430 th_fl Xsd1_Xp/g 0.073391f
+C431 tmx VDD 1.659635f
+C432 Xre_Xp/g Xm_thr_Xp/g 0.12613f
+C433 Xsr2_Xp/g Xsd3_Xp/g 0.058816f
+C434 Xri_Xp/s Xri_Xp/g 0.535888f
+C435 Xth_Xp/d Xsr3_Xp/g 0.905954f
+C436 Xo_Xp/g Xsr1_Xp/g 0.131168f
+C437 Xs_Xp3/s Xg1/d 1.056072f
+C438 VDD Xsr2_Xp/g 1.39746f
+C439 Xg1/g Xth_Xp/d 0.124828f
+C440 Xtl_Xp/d Xth_Xp/d 2.056917f
+C441 s_env Xsd3_Xp/g 0.056262f
+C442 th_ad XRf1/r1 0.961431f
+C443 th_fl Xe1/g 0.703595f
+C444 s_env VDD 0.547267f
+C445 s_thr Xa_Xp/g 0.363594f
+C446 Xo_Xp/g Xri_Xp/g 0.179613f
+C447 Xm_vz_Xp/g Xg1/d 0.087763f
+C448 s_thl Xsd3_Xp/g 0.265386f
+C449 Xtl_Xp/g Xri_Xp/g 0.055914f
+C450 tmx s_thr 0.860148f
+C451 s_ecmp Xm_ecmp_Xp/g 0.520764f
+C452 XRe/r2 Xs3/d 0.317437f
+C453 Xs3/g Xm_thl_Xp/g 1.921927f
+C454 VDD s_thl 0.852003f
+C455 Xg1/g Xtl_Xp/d 1.656086f
+C456 Xsr2_Xp/g s_thr 0.264424f
+C457 Xri_Xp/s Xm_ecmp_Xp/g 0.077033f
+C458 th_fl Xsr2_Xp/g 0.175207f
+C459 Xl0_7/d Xg1/d 0.28378f
+C460 Xef/s Xri_Xp/s 0.564681f
+C461 Xe1/g Xs2/g 0.278784f
+C462 th_ad Xsd2_Xp/g 2.95804f
+C463 Xm_thr_Xp/g Xm_vz_Xp/g 0.644786f
+C464 Xre_Xp/g Xri_Xp/g 2.837135f
+C465 s_env s_thr 0.310635f
+C466 s_env th_fl 0.162439f
+C467 th_ad Xm_thl_Xp/g 0.204941f
+C468 Xre_Xp/g Xm_env_Xp/g 0.052274f
+C469 Xxj/d Xe1/g 0.610732f
+C470 Xef/s Xo_Xp/g 0.051722f
+C471 s_thr s_thl 0.92567f
+C472 th_fl s_thl 0.373334f
+C473 Xs3/d Xs3/g 0.147504f
+C474 Xo_Xp/g XRf4/r2 0.060606f
+C475 Xs3/d Xth_Xp/g 1.779238f
+C476 VDD Xsd3_Xp/g 0.969188f
+C477 XRf1/r1 thr_ext 0.234254f
+C478 Xth_Xp/d XCkl/c1 0.849414f
+C479 th_fh Xfp/d 1.386933f
+C480 Xe1/g Xg1/d 0.322721f
+C481 s_ecmp Xfp/d 2.633959f
+C482 Xri_Xp/g Xm_vz_Xp/g 0.055612f
+C483 XRb/r1 Xs2/g 1.946213f
+C484 Xa_Xp/g Xg1/d 1.108148f
+C485 Xsr3_Xp/g XCkl/c1 0.064468f
+C486 Xm_env_Xp/g Xm_vz_Xp/g 0.055253f
+C487 Xe2/s Xg1/g 0.768849f
+C488 tmx Xg1/d 0.056357f
+C489 Xtl_Xp/d XCkl/c1 1.215969f
+C490 Xg1/g XCkl/c1 0.075373f
+C491 Xxj/d s_thl 0.383179f
+C492 VDD th_fl 1.211846f
+C493 VDD s_thr 0.787964f
+C494 Xm_thr_Xp/g Xe1/g 0.12323f
+C495 Xsr2_Xp/g Xg1/d 0.056259f
+C496 ext Xm_thr_Xp/g 0.12826f
+C497 XRkbe/r1 XCkl/c1 0.21243f
+C498 Xsd1_Xp/g Xsr1_Xp/g 0.167401f
+C499 Xri_Xp/s Xcv/g 0.161608f
+C500 tmx Xm_thr_Xp/g 0.156588f
+C501 Xth_Xp/d XCkh/c1 0.209112f
+C502 Xri_Xp/s XRkac/r1 0.08533f
+C503 Xm_ecmp_Xp/g Xm_vz_Xp/g 1.655294f
+C504 Xef/s Xm_vz_Xp/g 0.094147f
+C505 Xsr2_Xp/g Xm_thr_Xp/g 0.244081f
+C506 Xri_Xp/s XRf1/r1 0.371791f
+C507 XRe/r2 Xth_Xp/d 0.236765f
+C508 VDD Xs2/g 1.962334f
+C509 th_fl s_thr 0.080485f
+C510 Xe1/g Xsr1_Xp/g 0.421274f
+C511 th_fh Xsd2_Xp/g 0.155856f
+C512 Xg1/g XCkh/c1 0.064316f
+C513 XRf3q/r2 Xe1/g 3.476434f
+C514 Xtl_Xp/d XCkh/c1 0.216311f
+C515 Xm_env_Xp/g Xsd1_Xp/g 0.085927f
+C516 Xs_Xn3/s s_vz 0.057232f
+C517 VDD Xxj/d 0.585649f
+C518 tmx Xsr1_Xp/g 0.842095f
+C519 Xm_thr_Xp/g s_thl 0.096911f
+C520 Xg1/g XRe/r2 0.155558f
+C521 XRe/r2 Xtl_Xp/d 0.183349f
+C522 tmx XRf3q/r2 0.111227f
+C523 s_ecmp Xm_thl_Xp/g 0.051448f
+C524 Xsr2_Xp/g Xsr1_Xp/g 0.109035f
+C525 XRkbe/r1 XCkh/c1 1.08398f
+C526 Xri_Xp/g Xa_Xp/g 0.497449f
+C527 Xs3/g Xth_Xp/d 0.058617f
+C528 Xri_Xp/g ext 0.263959f
+C529 Xri_Xp/s Xm_thl_Xp/g 1.058517f
+C530 Xe2/s XCkl/c1 0.334625f
+C531 s_env Xsr1_Xp/g 2.412695f
+C532 Xth_Xp/d Xth_Xp/g 0.291234f
+C533 Xsd3_Xp/g Xg1/d 1.10269f
+C534 Xre_Xp/g XRf1/r1 0.082385f
+C535 Xef/s Xsd1_Xp/g 0.109002f
+C536 Xsr2_Xp/g Xri_Xp/g 2.848085f
+C537 tmx Xm_env_Xp/g 0.49627f
+C538 VDD Xg1/d 2.989055f
+C539 Xs3/d th_fh 0.069927f
+C540 Xs3/g Xsr3_Xp/g 0.189884f
+C541 th_ad Xth_Xp/d 1.45824f
+C542 Xsd1_Xp/g XRf4/r2 0.298681f
+C543 s_thl Xsr1_Xp/g 0.052f
+C544 Xsr2_Xp/g Xm_env_Xp/g 0.05182f
+C545 Xth_Xp/g Xsr3_Xp/g 1.309493f
+C546 Xo_Xp/g Xm_thl_Xp/g 0.291523f
+C547 Xm_ecmp_Xp/g Xe1/g 0.060344f
+C548 Xtl_Xp/d Xs3/g 0.148317f
+C549 Xef/s Xe1/g 0.321676f
+C550 VDD XRv1c/r1 0.090114f
+C551 Xm_ecmp_Xp/g Xa_Xp/g 0.178658f
+C552 VDD Xm_thr_Xp/g 0.261258f
+C553 XRf4/r2 Xe1/g 0.381544f
+C554 tmx Xm_ecmp_Xp/g 0.218047f
+C555 Xef/s ext 0.209908f
+C556 Xre_Xp/g Xsd2_Xp/g 1.404112f
+C557 Xef/s tmx 1.012276f
+C558 th_ad Xtl_Xp/d 0.731865f
+C559 Xre_Xp/g Xm_thl_Xp/g 0.353083f
+C560 tmx XRf4/r2 0.140168f
+C561 XCkh/c1 XCkl/c1 4.660538f
+C562 Xef/g XRb/r1 1.377245f
+C563 XRf1/r1 Xm_vz_Xp/g 0.214243f
+C564 Xo_Xp/g Xs3/d 0.275101f
+C565 Xl0_7/d Xcv/g 3.855126f
+C566 XRe/r2 XCkl/c1 1.99101f
+C567 s_thr Xm_thr_Xp/g 0.123385f
+C568 VDD Xsr1_Xp/g 0.849656f
+C569 Xs_Xn3/s XCkl/c1 1.515954f
+C570 pause_env Xth_Xp/d 0.095092f
+C571 XRf1/r2 Xl0_7/d 0.175427f
+C572 Xs2/g Xg1/d 2.153303f
+C573 Xm_ecmp_Xp/g s_thl 0.054459f
+C574 Xef/s s_thl 1.128445f
+C575 VDD XRf3q/r2 1.459226f
+C576 Xth_Xp/d thr_ext 0.174279f
+C577 Xef/s XRb/r1 0.135236f
+C578 Xm_vz_Xp/g Xsd2_Xp/g 2.02233f
+C579 VDD Xri_Xp/g 0.968261f
+C580 Xm_env_Xp/g Xsd3_Xp/g 0.061199f
+C581 Xg1/g Xe4/g 0.787023f
+C582 Xxj/d Xg1/d 0.156936f
+C583 thr_ext s_vz 0.064295f
+C584 Xef/g VDD 0.55682f
+C585 VDD Xm_env_Xp/g 1.108911f
+C586 Xm_vz_Xp/g Xm_thl_Xp/g 1.851053f
+C587 Xg1/g pause_env 0.107117f
+C588 th_fl Xsr1_Xp/g 0.052695f
+C589 s_thr Xsr1_Xp/g 0.138118f
+C590 Xs3/g XCkl/c1 0.0995f
+C591 tmx Xfp/d 0.141454f
+C592 XRf3q/r2 th_fl 0.232469f
+C593 Xtl_Xp/d thr_ext 0.686832f
+C594 Xg1/g thr_ext 1.590367f
+C595 XRe/r2 XCkh/c1 3.059952f
+C596 Xxj/d Xm_thr_Xp/g 0.201952f
+C597 Xsr2_Xp/g Xfp/d 0.060264f
+C598 Xm_ecmp_Xp/g Xsd3_Xp/g 0.156983f
+C599 th_ad XCkl/c1 0.731515f
+C600 VDD Xm_ecmp_Xp/g 0.554725f
+C601 Xef/s VDD 3.752656f
+C602 XRf1/r2 Xe1/g 0.717492f
+C603 Xs_Xn3/s XRe/r2 0.459707f
+C604 th_fl Xm_env_Xp/g 0.145676f
+C605 th_fh s_vz 1.372489f
+C606 VDD XRf4/r2 1.969888f
+C607 XRf3q/r2 Xs2/g 0.225483f
+C608 ext XRf1/r1 0.88855f
+C609 tmx XRf1/r1 0.228546f
+C610 VDD XRv1b/r1 0.090309f
+C611 th_fh Xsr3_Xp/g 0.133106f
+C612 Xs3/g XCkh/c1 0.071103f
+C613 Xl0_7/d Xs3/d 0.461164f
+C614 s_ecmp s_vz 1.67175f
+C615 Xm_thr_Xp/g Xg1/d 0.08762f
+C616 Xtl_Xp/d th_fh 0.115693f
+C617 XRkbe/r1 XRkaf/r1 0.101131f
+C618 XRf3q/r2 Xxj/d 0.238054f
+C619 s_ecmp Xsr3_Xp/g 0.071706f
+C620 Xef/g Xs2/g 0.333316f
+C621 XRe/r2 Xs3/g 0.108661f
+C622 Xtl_Xp/d s_ecmp 0.383034f
+C623 Xe2/s Xe4/g 0.664844f
+C624 Xri_Xp/g Xxj/d 0.213613f
+C625 Xo_Xp/g Xth_Xp/d 0.332831f
+C626 ext Xsd2_Xp/g 0.336929f
+C627 Xtl_Xp/g Xth_Xp/d 0.561237f
+C628 tmx Xsd2_Xp/g 0.136293f
+C629 Xm_env_Xp/g Xxj/d 0.337629f
+C630 XRf1/r1 s_thl 0.386641f
+C631 ext Xm_thl_Xp/g 0.18499f
+C632 Xo_Xp/g s_vz 0.13523f
+C633 tmx Xm_thl_Xp/g 0.723288f
+C634 Xsd1_Xp/g Xs3/d 0.317112f
+C635 thr_ext XCkl/c1 1.008148f
+C636 Xfp/d Xsd3_Xp/g 0.249043f
+C637 Xef/s Xs2/g 0.510274f
+C638 Xo_Xp/g Xsr3_Xp/g 0.060402f
+C639 XRf3q/r2 Xg1/d 1.916588f
+C640 Xri_Xp/s XRkbe/r1 0.706805f
+C641 VDD Xfp/d 1.194357f
+C642 Xo_Xp/g Xtl_Xp/d 0.064575f
+C643 Xo_Xp/g Xg1/g 0.182949f
+C644 s_env Xsd2_Xp/g 0.280181f
+C645 Xtl_Xp/g Xg1/g 0.066926f
+C646 Xri_Xp/g Xg1/d 0.052745f
+C647 Xxj/d Xm_ecmp_Xp/g 0.178438f
+C648 Xef/s Xxj/d 0.102357f
+C649 XRf3q/r2 Xm_thr_Xp/g 0.803127f
+C650 Xs3/d Xa_Xp/g 0.295349f
+C651 Xxj/d XRf4/r2 0.663585f
+C652 VDD Xcv/g 2.513493f
+C653 tmx Xs3/d 1.151843f
+C654 s_thl Xm_thl_Xp/g 0.097669f
+C655 Xre_Xp/g Xg1/g 1.223107f
+C656 th_ad Xth_Xp/g 0.073543f
+C657 ext XRinb/r1 0.102248f
+C658 VDD XRf1/r1 0.623664f
+C659 VDD XRf1/r2 1.07583f
+C660 Xm_env_Xp/g Xm_thr_Xp/g 0.356796f
+C661 Xm_ecmp_Xp/g Xg1/d 0.072565f
+C662 s_ecmp XCkl/c1 0.322926f
+C663 Xs_Xn3/s pause_env 0.318448f
+C664 Xef/s Xg1/d 0.367438f
+C665 XRe/r2 thr_ext 0.425384f
+C666 XRf3q/r2 Xsr1_Xp/g 0.071159f
+C667 Xri_Xp/s XCkl/c1 2.974534f
+C668 XRf4/r2 Xg1/d 0.066858f
+C669 Xs_Xn3/s thr_ext 0.161067f
+C670 Xtl_Xp/d Xs_Xp3/s 0.090481f
+C671 Xg1/g Xs_Xp3/s 0.572445f
+C672 XRv1c/r1 VSS 1.108792f
+C673 Xm_ecmp_Xp/g VSS 2.112741f
+C674 s_ecmp VSS 2.759615f
+C675 Xre_Xp/g VSS 2.0268f
+C676 thr_ext VSS 3.213552f
+C677 XRv2c/r1 VSS 1.310429f
+C678 XRv1b/r1 VSS 1.12876f
+C679 XRv2b/r1 VSS 1.285951f
+C680 Xfp/d VSS 7.755822f
+C681 Xsr1_Xp/g VSS 1.930727f
+C682 Xsd3_Xp/g VSS 1.791945f
+C683 XCkh/c1 VSS 9.766358f
+C684 XRb/r1 VSS 9.383498f
+C685 Xs3/d VSS 14.825053f
+C686 Xs2/g VSS 52.969856f
+C687 XRkag/r1 VSS 1.075225f
+C688 Xe4/g VSS 4.998866f
+C689 Xxj/d VSS 2.577078f
+C690 Xtl_Xp/g VSS 2.101274f
+C691 XRkaf/r1 VSS 1.075955f
+C692 XRkbg/r1 VSS 1.279454f
+C693 XRkae/r1 VSS 1.075564f
+C694 XRkbf/r1 VSS 1.27475f
+C695 Xe2/s VSS 3.754631f
+C696 Xe1/g VSS 4.784302f
+C697 XRkbe/r1 VSS 3.878123f
+C698 XRkad/r1 VSS 1.07582f
+C699 tmx VSS 4.922553f
+C700 pause_env VSS 2.922173f
+C701 Xo_Xp/g VSS 4.685709f
+C702 Xef/s VSS 13.949901f
+C703 XRkbd/r1 VSS 1.075545f
+C704 XRkac/r1 VSS 1.085052f
+C705 XRe/r2 VSS 17.748892f
+C706 VDD VSS 0.144756p
+C707 Xg1/d VSS 7.569314f
+C708 Xg1/g VSS 8.112127f
+C709 XRkbc/r1 VSS 1.068077f
+C710 XRkbb/r1 VSS 1.237087f
+C711 XRkab/r1 VSS 1.153275f
+C712 Xri_Xp/s VSS 4.895641f
+C713 XCkl/c1 VSS 11.392513f
+C714 rf_in VSS 4.021812f
+C715 Xef/g VSS 19.335258f
+C716 Xsr3_Xp/g VSS 1.782851f
+C717 th_fh VSS 3.69299f
+C718 Xm_vz_Xp/g VSS 1.856398f
+C719 s_vz VSS 2.121077f
+C720 Xm_env_Xp/g VSS 1.792718f
+C721 s_env VSS 2.744116f
+C722 Xsd2_Xp/g VSS 1.667604f
+C723 th_fl VSS 4.640224f
+C724 XRf1/r2 VSS 13.096163f
+C725 Xth_Xp/g VSS 1.200296f
+C726 Xm_thr_Xp/g VSS 2.507423f
+C727 s_thr VSS 2.175642f
+C728 XRinb/r1 VSS 1.293305f
+C729 XRkmd/r1 VSS 1.283106f
+C730 Xri_Xp/g VSS 1.203185f
+C731 Xs3/g VSS 11.585101f
+C732 Xm_thl_Xp/g VSS 1.249563f
+C733 s_thl VSS 2.7589f
+C734 XRkmc/r1 VSS 1.355981f
+C735 Xtl_Xp/d VSS 4.992321f
+C736 XRkmb/r1 VSS 1.283497f
+C737 Xs_Xn3/s VSS 3.254282f
+C738 Xl0_7/d VSS 12.555008f
+C739 Xa_Xp/g VSS 6.388682f
+C740 Xs_Xp3/s VSS 0.794913f
+C741 Xsr2_Xp/g VSS 2.432416f
+C742 Xsd1_Xp/g VSS 4.358553f
+C743 th_ad VSS 3.604225f
+C744 ext VSS 12.787235f
+C745 XRf1/r1 VSS 5.736118f
+C746 XRf3q/r2 VSS 5.858944f
+C747 XRf4/r2 VSS 7.372877f
+C748 Xcv/g VSS 25.892448f
+C749 Xth_Xp/d VSS 3.423214f
+.ends
+

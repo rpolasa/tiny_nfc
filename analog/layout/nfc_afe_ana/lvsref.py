@@ -7,7 +7,8 @@ o = [f"* flat LVS reference generated from {sys.argv[1]}", f".subckt {sys.argv[2
 for d in devs:
     n = d["inst"].replace(".", "_")
     if d["kind"] == "mos":
-        o.append(f"X{n} {d['d']} {d['g']} {d['s']} {d['b']} {d['model']} W={d['W']} L={d['L']} nf=1 m=1")
+        for k in range(d.get("NF", 1)):
+            o.append(f"X{n}{'_f%d' % k if d.get('NF', 1) > 1 else ''} {d['d']} {d['g']} {d['s']} {d['b']} {d['model']} W={d['W']} L={d['L']} nf=1 m=1")
     elif d["kind"] == "res":
         o.append(f"X{n} {d['r1']} {d['r2']} {d['b']} {d['model']} l={d['L']} mult=1")
     else:

@@ -1,0 +1,24 @@
+device|role|tt27 1.8V ad: Id uA|Vds mV|Vdsat mV|margin mV|worst margin mV|worst at|points < 0
+b1|bias diode|2.24|642|98|544|439|sf 125 C 1.62 V ad|0/135
+b2|bias x8 (Rb)|2.24|472|53|419|180|sf 125 C 1.62 V ad|0/135
+b3|bias PMOS mirror|2.24|1246|232|1014|829|fs 125 C 1.62 V ad|0/135
+b4|bias PMOS mirror|2.24|1158|232|926|635|ss 125 C 1.62 V ad|0/135
+ef|peak follower|0.47|1539|53|1486|879|tt -40 C 1.8 V fl|0/135
+e0|follower sink|0.46|261|98|163|-33|ss 27 C 1.8 V fh|1/135
+ez|vz replica follower|3.72|1538|53|1486|1290|sf 125 C 1.62 V ad|0/135
+z0|vz replica sink|3.72|262|98|164|46|fs 125 C 1.62 V ad|0/135
+el|vzl offset replica|3.66|1592|72|1520|1325|sf 125 C 1.62 V ad|0/135
+l0|vzl sink|3.67|208|98|110|-20|fs 125 C 1.62 V ad|6/135
+fp|fixed-tap PMOS source|1.46|1454|266|1187|899|sf 125 C 1.62 V ad|0/135
+ezf|vzf replica follower|3.19|1532|51|1481|1290|sf 125 C 1.62 V ad|0/135
+zf0|vzf sink|4.65|268|98|169|55|fs 125 C 1.62 V ad|0/135
+et|comparator tail|4.45|788|232|556|223|sf 125 C 1.62 V fh|0/135
+e1|comparator input (thr)|2.61|361|153|208|-702|tt -40 C 1.8 V fl|8/135
+e2|comparator input (env)|1.85|948|131|818|-237|fs 125 C 1.62 V fh|89/135
+e3|comparator mirror (diode)|2.61|651|104|547|439|sf 125 C 1.62 V fh|0/135
+e4|comparator mirror (out)|1.85|64|104|-40|-121|ss 27 C 1.8 V fh|46/135
+g1|gain stage NMOS|0.00|1800|40|1760|-545|sf 125 C 1.98 V fh|88/135
+g2|gain stage PMOS load|0.00|0|232|-232|-345|sf 125 C 1.98 V ad|47/135
+s1|start-up pull-up|0.55|1792|733|1059|906|ff 125 C 1.62 V ad|0/135
+s2|start-up sense|0.55|8|69|-60|-106|ss 125 C 1.62 V ad|135/135
+s3|start-up kick|0.00|554|44|510|256|sf -40 C 1.62 V ad|0/135

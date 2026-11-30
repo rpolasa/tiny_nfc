@@ -6,14 +6,14 @@ MACRO nfc_afe_ana
   CLASS BLOCK ;
   FOREIGN nfc_afe_ana ;
   ORIGIN 0.000 0.000 ;
-  SIZE 88.000 BY 124.700 ;
+  SIZE 88.000 BY 142.660 ;
   PIN clk_out
     DIRECTION OUTPUT ;
     USE SIGNAL ;
     ANTENNADIFFAREA 1.740000 ;
     PORT
       LAYER met2 ;
-        RECT 23.680 123.700 24.180 124.700 ;
+        RECT 23.680 141.660 24.180 142.660 ;
     END
   END clk_out
   PIN pause_out
@@ -22,7 +22,7 @@ MACRO nfc_afe_ana
     ANTENNADIFFAREA 0.870000 ;
     PORT
       LAYER met2 ;
-        RECT 27.360 123.700 27.860 124.700 ;
+        RECT 27.360 141.660 27.860 142.660 ;
     END
   END pause_out
   PIN rf_in
@@ -39,7 +39,7 @@ MACRO nfc_afe_ana
     ANTENNAGATEAREA 1.278000 ;
     PORT
       LAYER met2 ;
-        RECT 31.040 123.700 31.540 124.700 ;
+        RECT 31.040 141.660 31.540 142.660 ;
     END
   END tm_buf
   PIN tm_byp
@@ -48,7 +48,7 @@ MACRO nfc_afe_ana
     ANTENNAGATEAREA 0.789000 ;
     PORT
       LAYER met2 ;
-        RECT 34.720 123.700 35.220 124.700 ;
+        RECT 34.720 141.660 35.220 142.660 ;
     END
   END tm_byp
   PIN tm_ext
@@ -57,7 +57,7 @@ MACRO nfc_afe_ana
     ANTENNADIFFAREA 0.870000 ;
     PORT
       LAYER met2 ;
-        RECT 20.000 123.700 20.500 124.700 ;
+        RECT 20.000 141.660 20.500 142.660 ;
     END
   END tm_ext
   PIN tm_out
@@ -75,7 +75,7 @@ MACRO nfc_afe_ana
     ANTENNAGATEAREA 0.339000 ;
     PORT
       LAYER met2 ;
-        RECT 38.400 123.700 38.900 124.700 ;
+        RECT 38.400 141.660 38.900 142.660 ;
     END
   END tm_s1
   PIN tm_s2
@@ -84,7 +84,7 @@ MACRO nfc_afe_ana
     ANTENNAGATEAREA 0.339000 ;
     PORT
       LAYER met2 ;
-        RECT 42.080 123.700 42.580 124.700 ;
+        RECT 42.080 141.660 42.580 142.660 ;
     END
   END tm_s2
   PIN tm_s3
@@ -93,7 +93,7 @@ MACRO nfc_afe_ana
     ANTENNAGATEAREA 0.339000 ;
     PORT
       LAYER met2 ;
-        RECT 45.760 123.700 46.260 124.700 ;
+        RECT 45.760 141.660 46.260 142.660 ;
     END
   END tm_s3
   PIN tm_s4
@@ -102,7 +102,7 @@ MACRO nfc_afe_ana
     ANTENNAGATEAREA 0.339000 ;
     PORT
       LAYER met2 ;
-        RECT 49.440 123.700 49.940 124.700 ;
+        RECT 49.440 141.660 49.940 142.660 ;
     END
   END tm_s4
   PIN tm_s5
@@ -111,7 +111,7 @@ MACRO nfc_afe_ana
     ANTENNAGATEAREA 0.339000 ;
     PORT
       LAYER met2 ;
-        RECT 53.120 123.700 53.620 124.700 ;
+        RECT 53.120 141.660 53.620 142.660 ;
     END
   END tm_s5
   PIN tm_s6
@@ -120,7 +120,7 @@ MACRO nfc_afe_ana
     ANTENNAGATEAREA 0.339000 ;
     PORT
       LAYER met2 ;
-        RECT 56.800 123.700 57.300 124.700 ;
+        RECT 56.800 141.660 57.300 142.660 ;
     END
   END tm_s6
   PIN tm_s7
@@ -129,7 +129,7 @@ MACRO nfc_afe_ana
     ANTENNAGATEAREA 0.339000 ;
     PORT
       LAYER met2 ;
-        RECT 60.480 123.700 60.980 124.700 ;
+        RECT 60.480 141.660 60.980 142.660 ;
     END
   END tm_s7
   PIN VSS
@@ -145,36 +145,36 @@ MACRO nfc_afe_ana
     USE POWER ;
     PORT
       LAYER met3 ;
-        RECT 0.000 121.700 88.000 124.700 ;
+        RECT 0.000 139.660 88.000 142.660 ;
     END
   END VDD
   OBS
       LAYER li1 ;
-        RECT 1.485 5.485 86.225 118.865 ;
+        RECT 1.485 5.485 86.425 136.835 ;
       LAYER met1 ;
-        RECT 1.450 3.700 86.460 118.960 ;
+        RECT 1.450 4.720 86.320 138.340 ;
       LAYER met2 ;
-        RECT 1.480 123.420 19.720 124.170 ;
-        RECT 20.780 123.420 23.400 124.170 ;
-        RECT 24.460 123.420 27.080 124.170 ;
-        RECT 28.140 123.420 30.760 124.170 ;
-        RECT 31.820 123.420 34.440 124.170 ;
-        RECT 35.500 123.420 38.120 124.170 ;
-        RECT 39.180 123.420 41.800 124.170 ;
-        RECT 42.860 123.420 45.480 124.170 ;
-        RECT 46.540 123.420 49.160 124.170 ;
-        RECT 50.220 123.420 52.840 124.170 ;
-        RECT 53.900 123.420 56.520 124.170 ;
-        RECT 57.580 123.420 60.200 124.170 ;
-        RECT 61.260 123.420 86.460 124.170 ;
-        RECT 1.480 1.280 86.460 123.420 ;
-        RECT 1.480 1.000 47.420 1.280 ;
+        RECT 1.400 141.380 19.720 141.850 ;
+        RECT 20.780 141.380 23.400 141.850 ;
+        RECT 24.460 141.380 27.080 141.850 ;
+        RECT 28.140 141.380 30.760 141.850 ;
+        RECT 31.820 141.380 34.440 141.850 ;
+        RECT 35.500 141.380 38.120 141.850 ;
+        RECT 39.180 141.380 41.800 141.850 ;
+        RECT 42.860 141.380 45.480 141.850 ;
+        RECT 46.540 141.380 49.160 141.850 ;
+        RECT 50.220 141.380 52.840 141.850 ;
+        RECT 53.900 141.380 56.520 141.850 ;
+        RECT 57.580 141.380 60.200 141.850 ;
+        RECT 61.260 141.380 85.540 141.850 ;
+        RECT 1.400 1.280 85.540 141.380 ;
+        RECT 1.400 1.000 47.420 1.280 ;
         RECT 48.480 1.000 66.720 1.280 ;
-        RECT 67.780 1.000 86.460 1.280 ;
+        RECT 67.780 1.000 85.540 1.280 ;
       LAYER met3 ;
-        RECT 0.000 3.300 88.000 121.400 ;
+        RECT 0.000 3.300 88.000 139.360 ;
       LAYER met4 ;
-        RECT 40.410 7.610 74.840 114.290 ;
+        RECT 13.720 7.610 76.630 107.880 ;
   END
 END nfc_afe_ana
 END LIBRARY

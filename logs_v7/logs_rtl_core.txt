@@ -1,0 +1,154 @@
+make: Entering directory '/foss/designs/improvements/tiny_nfc_v7/test'
+rm -f results.xml
+"make" -f Makefile results.xml
+make[1]: Entering directory '/foss/designs/improvements/tiny_nfc_v7/test'
+mkdir -p sim_build_core
+/foss/tools/bin/iverilog -o sim_build_core/sim.vvp -D COCOTB_SIM=1 -s tb_core -g2012 -g2012 -DRW_PAGES=2 -f sim_build_core/cmds.f  /foss/designs/improvements/tiny_nfc_v7/test/../src/nfc_rx.v /foss/designs/improvements/tiny_nfc_v7/test/../src/nfc_tx.v /foss/designs/improvements/tiny_nfc_v7/test/../src/nfc_core.v /foss/designs/improvements/tiny_nfc_v7/test/tb_core.v
+rm -f results.xml
+MODULE=test_nfc TESTCASE= TOPLEVEL=tb_core TOPLEVEL_LANG=verilog \
+         /foss/tools/bin/vvp -M /usr/local/lib/python3.12/dist-packages/cocotb/libs -m libcocotbvpi_icarus   sim_build_core/sim.vvp  
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:79   in set_program_name_in_venv        Did not detect Python virtual environment. Using system-wide Python interpreter
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:101  in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Icarus Verilog version 13.0 (devel)
+     0.00ns INFO     cocotb                             Running tests with cocotb v1.9.2 from /usr/local/lib/python3.12/dist-packages/cocotb
+     0.00ns INFO     cocotb                             Seeding Python random module with 1796036199
+     0.00ns INFO     cocotb.regression                  Found test test_nfc.test_rf_mode
+     0.00ns INFO     cocotb.regression                  Found test test_nfc.test_emu_mode
+     0.00ns INFO     cocotb.regression                  Found test test_nfc.test_cont_mode
+     0.00ns INFO     cocotb.regression                  Found test test_nfc.test_cont_pause_corners
+     0.00ns INFO     cocotb.regression                  Found test test_nfc.test_fault_selfjam
+     0.00ns INFO     cocotb.regression                  Found test test_nfc.test_fault_glitch_cont
+     0.00ns INFO     cocotb.regression                  Found test test_nfc.test_rf_pause_corners
+     0.00ns INFO     cocotb.regression                  running test_rf_mode (1/7)
+387756.47ns INFO     cocotb.tb_core                     [RF] REQA -> ATQA [68, 0]  FDT=1173 (exp 1172)
+1109287.33ns INFO     cocotb.tb_core                     [RF] ANTICOLL CL1 -> ['0x88', '0x0', '0x54', '0x54', '0x88'] FDT=1173
+4142312.82ns INFO     cocotb.tb_core                     [RF] SELECT CL2 -> SAK 00, state ACTIVE
+6147614.05ns INFO     cocotb.tb_core                     [RF] READ 0 OK  FDT=1173
+8152915.28ns INFO     cocotb.tb_core                     [RF] READ 4 OK  FDT=1237
+10158216.52ns INFO     cocotb.tb_core                     [RF] READ 14 OK  FDT=1237
+27131595.88ns INFO     cocotb.tb_core                     [RF] WRITE / ACK / NAK / locks / 8-byte RW area / ROM pages / page 16 NAK OK
+28998254.63ns INFO     cocotb.tb_core                     [RF] HLTA / REQA-ignored / WUPA OK
+29719785.49ns INFO     cocotb.tb_core                     [RF] bit-split anticollision (NVB=0x35) OK
+32535702.76ns INFO     cocotb.tb_core                     [RF] unsupported command -> silent, back to HALT OK
+32535702.76ns INFO     cocotb.regression                  test_rf_mode passed
+32535702.76ns INFO     cocotb.regression                  running test_emu_mode (2/7)
+32923459.23ns INFO     cocotb.tb_core                     [EMU] REQA -> ATQA [68, 0]  FDT=1172 (exp 1172)
+33644990.09ns INFO     cocotb.tb_core                     [EMU] ANTICOLL CL1 -> ['0x88', '0x0', '0x54', '0x54', '0x88'] FDT=1172
+36678015.58ns INFO     cocotb.tb_core                     [EMU] SELECT CL2 -> SAK 00, state ACTIVE
+38683316.81ns INFO     cocotb.tb_core                     [EMU] READ 0 OK  FDT=1172
+40688618.04ns INFO     cocotb.tb_core                     [EMU] READ 4 OK  FDT=1236
+42693919.27ns INFO     cocotb.tb_core                     [EMU] READ 14 OK  FDT=1236
+59667298.63ns INFO     cocotb.tb_core                     [EMU] WRITE / ACK / NAK / locks / 8-byte RW area / ROM pages / page 16 NAK OK
+61533957.38ns INFO     cocotb.tb_core                     [EMU] HLTA / REQA-ignored / WUPA OK
+62255488.25ns INFO     cocotb.tb_core                     [EMU] bit-split anticollision (NVB=0x35) OK
+65071405.51ns INFO     cocotb.tb_core                     [EMU] unsupported command -> silent, back to HALT OK
+65071405.51ns INFO     cocotb.regression                  test_emu_mode passed
+65071405.51ns INFO     cocotb.regression                  running test_cont_mode (3/7)
+                                                            v7 continuous clock: clk free-running, AFE pause asynchronous to clk (envelope-detector timing:
+                                                            detect 6 cycles after the carrier stops, release 2..4 cycles after it returns).
+65459161.98ns INFO     cocotb.tb_core                     [CONT] REQA -> ATQA [68, 0]  FDT=1176 (exp 1172)
+66180692.85ns INFO     cocotb.tb_core                     [CONT] ANTICOLL CL1 -> ['0x88', '0x0', '0x54', '0x54', '0x88'] FDT=1176
+69213718.33ns INFO     cocotb.tb_core                     [CONT] SELECT CL2 -> SAK 00, state ACTIVE
+/foss/designs/improvements/tiny_nfc_v7/test/test_nfc.py:30: RuntimeWarning: Timer setup with value 0, which might exhibit undefined behavior in some simulators
+  return Timer(int(round(ns * 1000)), **{_TUNIT: "ps"})
+71219019.57ns INFO     cocotb.tb_core                     [CONT] READ 0 OK  FDT=1176
+73224320.80ns INFO     cocotb.tb_core                     [CONT] READ 4 OK  FDT=1240
+75229622.03ns INFO     cocotb.tb_core                     [CONT] READ 14 OK  FDT=1240
+92203001.39ns INFO     cocotb.tb_core                     [CONT] WRITE / ACK / NAK / locks / 8-byte RW area / ROM pages / page 16 NAK OK
+94069660.14ns INFO     cocotb.tb_core                     [CONT] HLTA / REQA-ignored / WUPA OK
+94791191.01ns INFO     cocotb.tb_core                     [CONT] bit-split anticollision (NVB=0x35) OK
+97607108.27ns INFO     cocotb.tb_core                     [CONT] unsupported command -> silent, back to HALT OK
+97607108.27ns INFO     cocotb.regression                  test_cont_mode passed
+97607108.27ns INFO     cocotb.regression                  running test_cont_pause_corners (4/7)
+                                                            Continuous clock, AFE pause corners: missing-pulse timing (late detect, fast release) and envelope
+                                                            timing (early detect, slow release), shortest and longest ISO pauses.
+98716395.60ns INFO     cocotb.tb_core                     CONT pause=28 tdet=20 rel=1: OK  FDT=1174 exp=1172
+99825682.94ns INFO     cocotb.tb_core                     CONT pause=41 tdet=20 rel=1: OK  FDT=1174 exp=1172
+100934970.27ns INFO     cocotb.tb_core                     CONT pause=28 tdet=4 rel=4: OK  FDT=1177 exp=1172
+102044257.60ns INFO     cocotb.tb_core                     CONT pause=41 tdet=4 rel=4: OK  FDT=1177 exp=1172
+103153544.93ns INFO     cocotb.tb_core                     CONT pause=28 tdet=25 rel=2: OK  FDT=1175 exp=1172
+103153544.93ns INFO     cocotb.regression                  test_cont_pause_corners passed
+103153544.93ns INFO     cocotb.regression                  running test_fault_selfjam (5/7)
+                                                             Fault mode: the AFE reports the tag's own load modulation as pauses (envelope detector at a strong
+                                                             coupling). With receiver blanking (TX + 32 cycles) every session stays intact AND the receiver sees no
+                                                             extra bad frames: rx_bad pulses must equal those of the same session without self-jamming.
+103541301.40ns INFO     cocotb.tb_core                     [RF] REQA -> ATQA [68, 0]  FDT=1173 (exp 1172)
+104262832.26ns INFO     cocotb.tb_core                     [RF] ANTICOLL CL1 -> ['0x88', '0x0', '0x54', '0x54', '0x88'] FDT=1173
+107295857.75ns INFO     cocotb.tb_core                     [RF] SELECT CL2 -> SAK 00, state ACTIVE
+109301158.98ns INFO     cocotb.tb_core                     [RF] READ 0 OK  FDT=1173
+111306460.22ns INFO     cocotb.tb_core                     [RF] READ 4 OK  FDT=1237
+113311761.45ns INFO     cocotb.tb_core                     [RF] READ 14 OK  FDT=1237
+130285140.81ns INFO     cocotb.tb_core                     [RF] WRITE / ACK / NAK / locks / 8-byte RW area / ROM pages / page 16 NAK OK
+132151799.56ns INFO     cocotb.tb_core                     [RF] HLTA / REQA-ignored / WUPA OK
+132873330.42ns INFO     cocotb.tb_core                     [RF] bit-split anticollision (NVB=0x35) OK
+135689247.69ns INFO     cocotb.tb_core                     [RF] unsupported command -> silent, back to HALT OK
+136077004.16ns INFO     cocotb.tb_core                     [RF] REQA -> ATQA [68, 0]  FDT=1173 (exp 1172)
+136798535.02ns INFO     cocotb.tb_core                     [RF] ANTICOLL CL1 -> ['0x88', '0x0', '0x54', '0x54', '0x88'] FDT=1173
+139831560.51ns INFO     cocotb.tb_core                     [RF] SELECT CL2 -> SAK 00, state ACTIVE
+141836861.74ns INFO     cocotb.tb_core                     [RF] READ 0 OK  FDT=1173
+143842162.97ns INFO     cocotb.tb_core                     [RF] READ 4 OK  FDT=1237
+145847464.20ns INFO     cocotb.tb_core                     [RF] READ 14 OK  FDT=1237
+162820843.56ns INFO     cocotb.tb_core                     [RF] WRITE / ACK / NAK / locks / 8-byte RW area / ROM pages / page 16 NAK OK
+164687502.32ns INFO     cocotb.tb_core                     [RF] HLTA / REQA-ignored / WUPA OK
+165409033.18ns INFO     cocotb.tb_core                     [RF] bit-split anticollision (NVB=0x35) OK
+168224950.44ns INFO     cocotb.tb_core                     [RF] unsupported command -> silent, back to HALT OK
+168224950.44ns INFO     cocotb.tb_core                     RF: rx_bad pulses without / with self-jamming: [2, 2]
+168612706.91ns INFO     cocotb.tb_core                     [CONT] REQA -> ATQA [68, 0]  FDT=1176 (exp 1172)
+169334237.78ns INFO     cocotb.tb_core                     [CONT] ANTICOLL CL1 -> ['0x88', '0x0', '0x54', '0x54', '0x88'] FDT=1176
+172367263.26ns INFO     cocotb.tb_core                     [CONT] SELECT CL2 -> SAK 00, state ACTIVE
+174372564.50ns INFO     cocotb.tb_core                     [CONT] READ 0 OK  FDT=1176
+176377865.73ns INFO     cocotb.tb_core                     [CONT] READ 4 OK  FDT=1240
+178383166.96ns INFO     cocotb.tb_core                     [CONT] READ 14 OK  FDT=1240
+195356546.32ns INFO     cocotb.tb_core                     [CONT] WRITE / ACK / NAK / locks / 8-byte RW area / ROM pages / page 16 NAK OK
+197223205.07ns INFO     cocotb.tb_core                     [CONT] HLTA / REQA-ignored / WUPA OK
+197944735.94ns INFO     cocotb.tb_core                     [CONT] bit-split anticollision (NVB=0x35) OK
+200760653.20ns INFO     cocotb.tb_core                     [CONT] unsupported command -> silent, back to HALT OK
+201148409.67ns INFO     cocotb.tb_core                     [CONT] REQA -> ATQA [68, 0]  FDT=1176 (exp 1172)
+201869940.53ns INFO     cocotb.tb_core                     [CONT] ANTICOLL CL1 -> ['0x88', '0x0', '0x54', '0x54', '0x88'] FDT=1176
+204902966.02ns INFO     cocotb.tb_core                     [CONT] SELECT CL2 -> SAK 00, state ACTIVE
+206908267.25ns INFO     cocotb.tb_core                     [CONT] READ 0 OK  FDT=1176
+208913568.48ns INFO     cocotb.tb_core                     [CONT] READ 4 OK  FDT=1240
+210918869.72ns INFO     cocotb.tb_core                     [CONT] READ 14 OK  FDT=1240
+227892249.08ns INFO     cocotb.tb_core                     [CONT] WRITE / ACK / NAK / locks / 8-byte RW area / ROM pages / page 16 NAK OK
+229758907.83ns INFO     cocotb.tb_core                     [CONT] HLTA / REQA-ignored / WUPA OK
+230480438.69ns INFO     cocotb.tb_core                     [CONT] bit-split anticollision (NVB=0x35) OK
+233296355.96ns INFO     cocotb.tb_core                     [CONT] unsupported command -> silent, back to HALT OK
+233296355.96ns INFO     cocotb.tb_core                     CONT: rx_bad pulses without / with self-jamming: [2, 2]
+233296355.96ns INFO     cocotb.regression                  test_fault_selfjam passed
+233296355.96ns INFO     cocotb.regression                  running test_fault_glitch_cont (6/7)
+                                                             Fault mode: sub-cycle pause glitches (noise on the pause line) in continuous-clock mode, 1 per
+                                                             ~50 cycles; the pause-width filter (PMIN = 2 synchronised cycles) must reject all of them.
+233684112.43ns INFO     cocotb.tb_core                     [CONT] REQA -> ATQA [68, 0]  FDT=1176 (exp 1172)
+234405643.29ns INFO     cocotb.tb_core                     [CONT] ANTICOLL CL1 -> ['0x88', '0x0', '0x54', '0x54', '0x88'] FDT=1176
+237438668.78ns INFO     cocotb.tb_core                     [CONT] SELECT CL2 -> SAK 00, state ACTIVE
+239443970.01ns INFO     cocotb.tb_core                     [CONT] READ 0 OK  FDT=1176
+241449271.24ns INFO     cocotb.tb_core                     [CONT] READ 4 OK  FDT=1240
+243454572.47ns INFO     cocotb.tb_core                     [CONT] READ 14 OK  FDT=1240
+260427951.83ns INFO     cocotb.tb_core                     [CONT] WRITE / ACK / NAK / locks / 8-byte RW area / ROM pages / page 16 NAK OK
+262294610.59ns INFO     cocotb.tb_core                     [CONT] HLTA / REQA-ignored / WUPA OK
+263016141.45ns INFO     cocotb.tb_core                     [CONT] bit-split anticollision (NVB=0x35) OK
+265832058.71ns INFO     cocotb.tb_core                     [CONT] unsupported command -> silent, back to HALT OK
+265832058.71ns INFO     cocotb.regression                  test_fault_glitch_cont passed
+265832058.71ns INFO     cocotb.regression                  running test_rf_pause_corners (7/7)
+                                                             Shortest / longest pauses with heavy ring-down and slow MPD release.
+266941346.05ns INFO     cocotb.tb_core                     pause=28 ring=0 tdet=2 rel=1: OK  FDT=1173 exp=1172
+268050633.38ns INFO     cocotb.tb_core                     pause=41 ring=20 tdet=8 rel=3: OK  FDT=1175 exp=1172
+269159920.71ns INFO     cocotb.tb_core                     pause=28 ring=18 tdet=8 rel=3: OK  FDT=1175 exp=1172
+270269208.04ns INFO     cocotb.tb_core                     pause=41 ring=0 tdet=2 rel=1: OK  FDT=1173 exp=1172
+270269208.04ns INFO     cocotb.regression                  test_rf_pause_corners passed
+270269208.04ns INFO     cocotb.regression                  ******************************************************************************************
+                                                           ** TEST                              STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                           ******************************************************************************************
+                                                           ** test_nfc.test_rf_mode              PASS    32535702.76          46.98     692573.45  **
+                                                           ** test_nfc.test_emu_mode             PASS    32535702.76          47.76     681264.49  **
+                                                           ** test_nfc.test_cont_mode            PASS    32535702.76          67.19     484216.18  **
+                                                           ** test_nfc.test_cont_pause_corners   PASS     5546436.66          11.44     484848.01  **
+                                                           ** test_nfc.test_fault_selfjam        PASS   130142811.02         229.23     567732.72  **
+                                                           ** test_nfc.test_fault_glitch_cont    PASS    32535702.76          67.96     478719.86  **
+                                                           ** test_nfc.test_rf_pause_corners     PASS     4437149.33           6.33     700671.17  **
+                                                           ******************************************************************************************
+                                                           ** TESTS=7 PASS=7 FAIL=0 SKIP=0              270269208.04         477.11     566471.72  **
+                                                           ******************************************************************************************
+                                                           
+make[1]: Leaving directory '/foss/designs/improvements/tiny_nfc_v7/test'
+make: Leaving directory '/foss/designs/improvements/tiny_nfc_v7/test'

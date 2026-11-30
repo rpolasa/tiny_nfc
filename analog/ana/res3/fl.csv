@@ -1,0 +1,7 @@
+corner,temp,vdd,amp,Q,mode,ext,I_uA,mp_false,mp_detect_us,mp_margin_us,mp_release_after_pause_end_ns,mp_release_after_first_edge_ns,env_false,env_detect_us,env_margin_us,env_release_after_pause_end_ns,env_release_after_first_edge_ns,env_minus_vz_mV,thr_minus_vz_mV,env_ripple_min_minus_thr_mV,clk_edges_per_us
+tt,27,1.8,0.6,12.0,fl,,70.25,False,1.463,0.597,15.7,0.6,False,0.774,1.286,203.9,188.9,293.5,12.4,266.2,24.0
+tt,27,1.8,0.3,12.0,fl,,70.18,False,1.322,0.738,65.8,0.6,False,0.524,1.536,382.1,316.8,120.0,25.3,88.2,25.0
+ss,-40,1.62,0.6,12.0,fl,,47.97,False,1.505,0.555,20.6,1.1,False,0.931,1.129,207.2,187.7,283.5,-1.6,274.5,25.0
+ss,-40,1.62,0.3,12.0,fl,,47.85,False,1.283,0.777,69.7,1.1,False,0.614,1.446,383.3,314.7,117.4,21.7,91.2,25.0
+ff,-40,1.98,0.6,12.0,fl,,61.8,False,1.553,0.507,15.2,0.4,False,0.817,1.243,204.1,189.3,312.8,8.9,286.6,25.0
+ff,-40,1.98,0.3,12.0,fl,,61.64,False,1.331,0.729,66.3,0.4,False,0.575,1.485,364.7,298.8,130.5,23.0,100.0,25.0
