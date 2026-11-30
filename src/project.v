@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  *
  * Tiny Tapeout blackbox stub for the custom-GDS submission.
- * The implementation is src/nfc_top.v (+ nfc_core/rx/tx/afe), hardened with LibreLane
+ * The implementation is src/nfc_top.v (+ nfc_core/rx/tx, analog macros nfc_afe_ana + nfc_envpd), hardened with LibreLane
  * into gds/tt_um_rakesh_tiny_nfc.gds and lef/tt_um_rakesh_tiny_nfc.lef.
  */
 `default_nettype none

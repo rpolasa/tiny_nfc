@@ -17,6 +17,8 @@ module nfc_rx (
     input  wire        clk,
     input  wire        rst_n,        // synchronously released reset
     input  wire        pause_async,  // 1 = carrier absent (from AFE or emulation pin)
+    input  wire        cont,         // 1 = clock runs during pauses (clk pin): pauses shorter than PMIN
+                                     //     synchronised cycles are glitches and produce no event
     output reg  [10:0] cnt,          // carrier cycles since last pause end (saturating)
     output reg         ev,           // pulse: a pause just ended
     output reg         bit_vld,      // decoded data bit strobe
@@ -32,7 +34,10 @@ module nfc_rx (
     // synchronised pause level is low again.  The D input equals the set value
     // while pause is asserted, so async-set release cannot go metastable.
     reg pflag, s1, s2, s3, p1, p2;
+    reg [1:0] pw;                           // synchronised pause width, saturating (continuous-clock mode)
+    localparam [1:0] PMIN = 2'd2;           // 2 cycles = 0.15 us; shortest real detector output ~0.27 us
     wire done_w = s2 & ~p2;                 // pause seen AND pause over
+    wire long_ok = ~cont | (pw >= PMIN);
     wire pclr   = done_w | ~rst_n;
     always @(posedge clk or posedge pause_async)
         if (pause_async) pflag <= 1'b1;
@@ -42,8 +47,10 @@ module nfc_rx (
         s1 <= pflag; s2 <= s1;
         p1 <= pause_async; p2 <= p1;        // level synchroniser (emulation mode: clock keeps running)
         s3 <= done_w;
+        if (!s2)                      pw <= 2'd0;
+        else if (p2 && pw != 2'd3)    pw <= pw + 2'd1;
     end
-    wire ev_w = done_w & ~s3 & rst_n;
+    wire ev_w = done_w & ~s3 & rst_n & long_ok;
 
     // ---------------------------------------------------------- Miller decoder
     reg in_frame, phase, prev, have_pend, pend, defer, defer_bit;

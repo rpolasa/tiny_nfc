@@ -8,6 +8,9 @@ The carrier is simulated cycle by cycle. Two physical modes are modelled:
         clock-less time (modelled by RING cycles of clock that continue into
         the pause).
   EMU : clock free-running, pause pin = carrier off (TT-board/FPGA emulation).
+  CONT: clock free-running on the clk pin (v7 CLK_SRC = 1) and the pause comes from the AFE: it rises
+        T_DET cycles after the carrier disappears and falls REL cycles after it returns, at a random
+        phase inside the clock period (asynchronous to clk, exercises the pause synchroniser).
 """
 import os, sys, random
 import cocotb
@@ -24,12 +27,16 @@ _TUNIT = "unit" if int(cocotb.__version__.split(".")[0]) >= 2 else "units"
 
 def T(ns):
     """Timer compatible with cocotb 1.9 (units=) and 2.x (unit=), chosen once at import."""
-    return Timer(ns, **{_TUNIT: "ns"})
+    return Timer(int(round(ns * 1000)), **{_TUNIT: "ps"})
 
 
 class Reader:
-    def __init__(self, dut, mode="RF", pause_len=32, t_det=4, rel=1, ring=0, jitter=0):
+    def __init__(self, dut, mode="RF", pause_len=32, t_det=4, rel=1, ring=0, jitter=0, selfjam=False, glitch=0.0):
         self.dut, self.mode = dut, mode
+        # selfjam: the AFE reports the tag's own load modulation as a pause (lm high for >= 4 cycles -> pause,
+        #          released 3 cycles after lm falls): fault model for the envelope detector during TX
+        # glitch : probability per cycle of a sub-cycle pause glitch (continuous-clock mode only)
+        self.selfjam, self.glitch, self.lm_hist, self.jam_on = selfjam, glitch, [], False
         self.pause_len, self.t_det, self.rel, self.ring, self.jitter = pause_len, t_det, rel, ring, jitter
         self.n = 0                 # carrier cycle index
         self.lm_log = []           # (cycle, lm)
@@ -46,6 +53,27 @@ class Reader:
                 await T(HP)
                 d.clk.value = 0
                 await T(HP)
+            elif self.mode == "CONT":
+                if off:
+                    p = (n - field_off_from) >= self.t_det
+                else:
+                    p = (field_off_to is not None and field_off_from is not None
+                         and field_off_to <= n < field_off_to + self.rel
+                         and int(d.pause.value) == 1)
+                p = p or self.jam()
+                if self.glitch and not p and random.random() < self.glitch:
+                    # sub-cycle glitch between two clock edges (never seen by the level synchroniser)
+                    d.clk.value = 1; await T(10.0); d.pause.value = 1; await T(8.0); d.pause.value = 0
+                    await T(round(HP - 18.0, 3)); d.clk.value = 0; await T(HP)
+                    self.log_lm(n); continue
+                ph = round(random.uniform(0.5, 2 * HP - 0.5), 3)  # pause edge at a random phase of the period
+                d.clk.value = 1
+                if ph < HP:
+                    await T(ph); d.pause.value = 1 if p else 0; await T(round(HP - ph, 3))
+                    d.clk.value = 0; await T(HP)
+                else:
+                    await T(HP); d.clk.value = 0
+                    await T(round(ph - HP, 3)); d.pause.value = 1 if p else 0; await T(round(2 * HP - ph, 3))
             else:
                 # clock present unless inside the pause (minus ring-down cycles)
                 clk_on = (not off) or (n - field_off_from < self.ring)
@@ -55,6 +83,7 @@ class Reader:
                     p = (field_off_to is not None and field_off_from is not None
                          and field_off_to <= n < field_off_to + self.rel
                          and int(d.pause.value) == 1)
+                p = p or self.jam()
                 d.pause.value = 1 if p else 0
                 if clk_on:
                     d.clk.value = 1
@@ -63,9 +92,19 @@ class Reader:
                     await T(HP)
                 else:
                     await T(2 * HP)
-            v = d.lm.value
-            self.lm_log.append((n, int(v) if v.is_resolvable else 0))
-            self.n += 1
+            self.log_lm(n)
+
+    def log_lm(self, n):
+        v = self.dut.lm.value
+        b = int(v) if v.is_resolvable else 0
+        self.lm_log.append((n, b))
+        self.lm_hist = (self.lm_hist + [b])[-8:]
+        self.n += 1
+
+    def jam(self):
+        h = self.lm_hist
+        self.jam_on = self.selfjam and len(h) >= 4 and (all(h[-4:]) or (any(h[-3:]) and self.jam_on))
+        return self.jam_on
 
     async def send(self, bits):
         """Transmit a frame (list of bits) with modified Miller pauses; return
@@ -144,6 +183,8 @@ async def reset(dut, rd):
     dut.pause.value = 0
     dut.uid_cfg.value = 0x5
     dut.fdt_trim.value = int(os.environ.get("FDT_TRIM", "0"))
+    if hasattr(dut, "cont"):
+        dut.cont.value = 1 if rd.mode in ("CONT", "EMU") else 0
     await rd.cycles(10)
     dut.rst_n.value = 1
     await rd.cycles(200)
@@ -193,7 +234,9 @@ async def full_session(dut, mode, **kw):
     assert int(dut.state.value) == 3
     log.info(f"[{mode}] SELECT CL2 -> SAK 00, state ACTIVE")
 
-    mem = iso.default_memory(UID)
+    RW = int(os.environ.get("RW_PAGES", "4"))
+    last = 3 + RW
+    mem = iso.default_memory(UID, RW)
     for page in (0, 4, 14):
         r, fdt, lo = await txrx(rd, iso.std_frame_bits(with_crc([0x30, page])))
         exp = [mem[(page * 4 + i) % 64] for i in range(16)]
@@ -202,30 +245,46 @@ async def full_session(dut, mode, **kw):
         log.info(f"[{mode}] READ {page} OK  FDT={fdt}")
 
     # WRITE page 5 then read back
-    r, fdt, lo = await txrx(rd, iso.std_frame_bits(with_crc([0xA2, 5, 0xDE, 0xAD, 0xBE, 0xEF])), short4=True)
+    wp = 5 if RW >= 2 else 4
+    r, fdt, lo = await txrx(rd, iso.std_frame_bits(with_crc([0xA2, wp, 0xDE, 0xAD, 0xBE, 0xEF])), short4=True)
     assert r == [0x0A], f"WRITE ACK {r}"
     r, _, _ = await txrx(rd, iso.std_frame_bits(with_crc([0x30, 4])))
-    assert r[4:8] == [0xDE, 0xAD, 0xBE, 0xEF], f"readback {r}"
+    assert r[4 * (wp - 4):4 * (wp - 4) + 4] == [0xDE, 0xAD, 0xBE, 0xEF], f"readback {r}"
     # WRITE to UID page / CC page -> NAK
     for pg in (0, 3):
         r, _, _ = await txrx(rd, iso.std_frame_bits(with_crc([0xA2, pg, 1, 2, 3, 4])), short4=True)
         assert r == [0x00], f"NAK page {pg}: {r}"
-    # last data page (15) is writable in the 48-byte RW build; READ 15 rolls over to pages 0..2
-    r, _, _ = await txrx(rd, iso.std_frame_bits(with_crc([0xA2, 15, 0x11, 0x22, 0x33, 0x44])), short4=True)
-    assert r == [0x0A], f"WRITE 15 {r}"
-    r, _, _ = await txrx(rd, iso.std_frame_bits(with_crc([0x30, 15])))
-    assert r[0:4] == [0x11, 0x22, 0x33, 0x44] and r[4:8] == mem[0:4], f"READ 15 rollover {r}"
-    # page 10 (middle of the RW area)
-    r, _, _ = await txrx(rd, iso.std_frame_bits(with_crc([0xA2, 10, 0xA5, 0x5A, 0xC3, 0x3C])), short4=True)
-    assert r == [0x0A], f"WRITE 10 {r}"
-    r, _, _ = await txrx(rd, iso.std_frame_bits(with_crc([0x30, 8])))
-    assert r[8:12] == [0xA5, 0x5A, 0xC3, 0x3C], f"readback 10 {r}"
-    # lock page 5 (lock0 bit5) and page 12 (lock1 bit4), then try to write -> NAK; page 13 still writable
-    r, _, _ = await txrx(rd, iso.std_frame_bits(with_crc([0xA2, 2, 0, 0, 0x20, 0x10])), short4=True)
+    if RW == 12:
+        # last data page (15) is writable in the 48-byte RW build; READ 15 rolls over to pages 0..2
+        r, _, _ = await txrx(rd, iso.std_frame_bits(with_crc([0xA2, 15, 0x11, 0x22, 0x33, 0x44])), short4=True)
+        assert r == [0x0A], f"WRITE 15 {r}"
+        r, _, _ = await txrx(rd, iso.std_frame_bits(with_crc([0x30, 15])))
+        assert r[0:4] == [0x11, 0x22, 0x33, 0x44] and r[4:8] == mem[0:4], f"READ 15 rollover {r}"
+    else:
+        # last RW page writable, first ROM page NAKs, ROM content unchanged
+        r, _, _ = await txrx(rd, iso.std_frame_bits(with_crc([0xA2, last, 0x11, 0x22, 0x33, 0x44])), short4=True)
+        assert r == [0x0A], f"WRITE {last} {r}"
+        r, _, _ = await txrx(rd, iso.std_frame_bits(with_crc([0xA2, last + 1, 0x55, 0x66, 0x77, 0x88])), short4=True)
+        assert r == [0x00], f"WRITE ROM page {last + 1} {r}"
+        r, _, _ = await txrx(rd, iso.std_frame_bits(with_crc([0x30, last])))
+        assert r[0:4] == [0x11, 0x22, 0x33, 0x44] and r[4:8] == mem[4 * (last + 1):4 * (last + 2)], f"READ {last} {r}"
+    mid = 4 + RW // 2
+    r, _, _ = await txrx(rd, iso.std_frame_bits(with_crc([0xA2, mid, 0xA5, 0x5A, 0xC3, 0x3C])), short4=True)
+    assert r == [0x0A], f"WRITE {mid} {r}"
+    r, _, _ = await txrx(rd, iso.std_frame_bits(with_crc([0x30, mid])))
+    assert r[0:4] == [0xA5, 0x5A, 0xC3, 0x3C], f"readback {mid} {r}"
+    # lock one RW page (lock0 bit) [and page 12 (lock1 bit4) in the 48-byte build], then write -> NAK;
+    # the next RW page (if any) stays writable
+    lp = 5 if RW >= 2 else 4
+    l0 = 1 << lp
+    l1 = 0x10 if RW == 12 else 0x00
+    r, _, _ = await txrx(rd, iso.std_frame_bits(with_crc([0xA2, 2, 0, 0, l0, l1])), short4=True)
     assert r == [0x0A]
     r, _, _ = await txrx(rd, iso.std_frame_bits(with_crc([0x30, 2])))
-    assert r[2:4] == [0x20, 0x10], f"lock bytes {r}"
-    for pg, exp in ((5, 0x00), (12, 0x00), (13, 0x0A)):
+    rl = iso.default_memory(UID, RW)[10:12]
+    assert r[2:4] == [rl[0] | l0, rl[1] | l1], f"lock bytes {r}"
+    checks = [(lp, 0x00)] + ([(12, 0x00), (13, 0x0A)] if RW == 12 else []) + ([(lp + 1, 0x0A)] if lp + 1 <= last else [])
+    for pg, exp in checks:
         r, _, _ = await txrx(rd, iso.std_frame_bits(with_crc([0xA2, pg, 1, 2, 3, 4])), short4=True)
         assert r == [exp], f"page {pg} after lock: {r}"
     # out of range page (16): WRITE and READ -> NAK
@@ -233,7 +292,7 @@ async def full_session(dut, mode, **kw):
     assert r == [0x00], f"WRITE 16 {r}"
     r, _, _ = await txrx(rd, iso.std_frame_bits(with_crc([0x30, 16])), short4=True)
     assert r == [0x00], f"READ 16 {r}"
-    log.info(f"[{mode}] WRITE / ACK / NAK / lock0+lock1 / 48-byte RW area / page 16 NAK OK")
+    log.info(f"[{mode}] WRITE / ACK / NAK / locks / {4 * RW}-byte RW area / ROM pages / page 16 NAK OK")
 
     # CRC error -> silence
     bad = with_crc([0x30, 4]); bad[-1] ^= 1
@@ -283,6 +342,58 @@ async def test_rf_mode(dut):
 @cocotb.test()
 async def test_emu_mode(dut):
     await full_session(dut, "EMU", pause_len=34)
+
+
+@cocotb.test(skip=GL)
+async def test_cont_mode(dut):
+    """v7 continuous clock: clk free-running, AFE pause asynchronous to clk (envelope-detector timing:
+    detect 6 cycles after the carrier stops, release 2..4 cycles after it returns)."""
+    await full_session(dut, "CONT", pause_len=34, t_det=6, rel=3)
+
+
+@cocotb.test(skip=GL)
+async def test_cont_pause_corners(dut):
+    """Continuous clock, AFE pause corners: missing-pulse timing (late detect, fast release) and envelope
+    timing (early detect, slow release), shortest and longest ISO pauses."""
+    for pl, tdet, rel in [(28, 20, 1), (41, 20, 1), (28, 4, 4), (41, 4, 4), (28, 25, 2)]:
+        rd = Reader(dut, mode="CONT", pause_len=pl, t_det=tdet, rel=rel)
+        await reset(dut, rd)
+        r, fdt, lo = await txrx(rd, iso.short_frame_bits(0x26))
+        assert r == [0x44, 0x00], f"cont corner {pl},{tdet},{rel}: ATQA {r}"
+        r, fdt, lo = await txrx(rd, iso.std_frame_bits([0x93, 0x20]))
+        assert r == CL1, f"cont corner {pl},{tdet},{rel}: CL1 {r}"
+        dut._log.info(f"CONT pause={pl} tdet={tdet} rel={rel}: OK  FDT={fdt} exp={iso.fdt_cycles(lo)}")
+
+
+async def count_rx_bad(dut, box):
+    from cocotb.triggers import RisingEdge
+    while True:
+        await RisingEdge(dut.rx_bad)
+        box[0] += 1
+
+
+@cocotb.test(skip=GL)
+async def test_fault_selfjam(dut):
+    """Fault mode: the AFE reports the tag's own load modulation as pauses (envelope detector at a strong
+    coupling). With receiver blanking (TX + 32 cycles) every session stays intact AND the receiver sees no
+    extra bad frames: rx_bad pulses must equal those of the same session without self-jamming."""
+    for mode, kw in (("RF", dict(pause_len=34, t_det=4, rel=1, ring=8)), ("CONT", dict(pause_len=34, t_det=6, rel=3))):
+        counts = []
+        for jam in (False, True):
+            box = [0]
+            h = cocotb.start_soon(count_rx_bad(dut, box))
+            await full_session(dut, mode, selfjam=jam, **kw)
+            h.kill()
+            counts.append(box[0])
+        dut._log.info(f"{mode}: rx_bad pulses without / with self-jamming: {counts}")
+        assert counts[0] == counts[1], f"{mode}: self-jamming produced extra bad frames {counts}"
+
+
+@cocotb.test(skip=GL)
+async def test_fault_glitch_cont(dut):
+    """Fault mode: sub-cycle pause glitches (noise on the pause line) in continuous-clock mode, 1 per
+    ~50 cycles; the pause-width filter (PMIN = 2 synchronised cycles) must reject all of them."""
+    await full_session(dut, "CONT", pause_len=34, t_det=6, rel=3, glitch=0.02)
 
 
 @cocotb.test(skip=GL)

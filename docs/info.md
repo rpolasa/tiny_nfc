@@ -1,54 +1,62 @@
 ## How it works
 
-tiny_nfc is a semi-passive ISO/IEC 14443A tag with an NFC Forum Type 2 memory, built in SKY130 on a 2x2 analog tile.
-There are two RF front ends on chip, both fed from ua[0]; uio[1] selects which one clocks the protocol core.
+tiny_nfc is a semi-passive ISO/IEC 14443A tag with an NFC Forum Type 2 memory, built in SKY130 on a 2x2 analog tile
+(v7). The digital logic sits at x < 124 um under its pins; the analog region (x >= 124 um) holds two hard macros,
+both fed from ua[0]:
 
-* **Transistor-level AFE (default, uio[1]=0)** - a full-custom hard macro (147 devices, 88 x 125 um). The clamped
-  antenna voltage is AC-coupled (0.9 pF MIM) into two resistively loaded differential preamps (NMOS pairs,
-  xhigh-poly loads, constant-gm bias), then a hysteresis comparator, a 5-transistor OTA and a 6T Schmitt trigger.
-  The output is the 13.56 MHz carrier clock. Sensitivity is about 2-7 mV peak over PVT (schematic).
-* **Pause detector (analog AFE)** - capacitive edge differentiators on both clock phases discharge an RC timer
-  (360 kOhm, 0.45 pF); a Schmitt trigger on the timer raises PAUSE 150-240 ns after the last carrier edge.
-  ISO 14443A uses 100 % ASK, so a reader pause simply stops the clock.
-* **Standard-cell AFE (fallback, uio[1]=1)** - the original front end: a self-biased `inv_1` amplifier with a
-  640 kOhm feedback resistor and a Schmitt latch built from NAND4/OR4 cells, plus an RC missing-pulse detector.
-* **Protocol core** - runs on the recovered carrier clock, which stops during pauses as in a passive tag. Pauses are
-  captured by an asynchronously set flag; bits are decoded from carrier-cycle counts between pause ends (modified
-  Miller). It implements REQA/WUPA, full bit-oriented anticollision with a 7-byte UID (cascade levels 1+2), SELECT,
-  HLTA, and Type 2 READ/WRITE with ACK/NAK. Responses (Manchester on an fc/16 = 847.5 kHz subcarrier) start 1172 or
-  1236 carrier cycles after the last pause (exact in emulation mode; in RF mode the pause-detector release adds
-  1-3 cycles, which FDT_TRIM on ui[3:2] can take back).
+* **AFE macro (nfc_afe_ana, macro v4, unchanged from v6)** - clamped antenna voltage AC-coupled (0.9 pF MIM) into
+  two resistively loaded differential preamps (constant-gm bias), a hysteresis comparator, a 5T OTA and a 6T
+  Schmitt trigger: the output is the 13.56 MHz carrier clock (about 2-7 mV pk sensitivity over PVT). Its
+  **missing-pulse detector** (edge differentiators + RC timer + Schmitt) raises PAUSE when the clock stops.
+  It also carries the analog test-mux buffer that drives ua[1].
+* **Envelope pause detector (nfc_envpd, new in v7)** - own bias and AC coupling. An NMOS peak follower gives the
+  carrier envelope; a matched replica gives its zero-amplitude level vz. The comparator (lvt PMOS input + gain
+  stage + Schmitt) declares a pause when the envelope falls below a threshold and releases it above a higher one:
+  * adaptive: 0.4 / 0.6 of the averaged envelope (amplitude-independent; works from about 0.3 V pk at the pin),
+  * external: the same taps of a reference voltage applied to ua[1],
+  * fixed: 30/45 mV or 60/90 mV above vz (nominal at 27 C; derived from the bias current, -25 % / +80 % over PVT).
+* **Protocol core** - REQA/WUPA, 7-byte UID cascade with bit-oriented anticollision, SELECT, HLTA, Type 2
+  READ/WRITE with ACK/NAK; modified-Miller decoding from cycle counts between pause ends; Manchester on an
+  fc/16 subcarrier; responses 1172 / 1236 cycles after the last pause (2 cycles of envelope release lag taken off
+  automatically for PSEL 1-4, plus FDT_TRIM). The core clock is either the recovered carrier (stops in pauses, like a
+  passive tag) or the clk pin (continuous 13.56 MHz). The receiver is blanked while the tag answers (its own load
+  modulation would look like pauses), and with the continuous clock pauses shorter than 2 cycles are ignored.
 * **Memory** - 16 pages x 4 bytes: UID, lock bytes (OTP), CC (E1 10 06 00) and an NDEF URI record
-  "https://tinytapeout.com". Pages 4-15 (the full 48-byte NDEF area) are writable and lockable with the lock bytes.
-* **Load modulation** - uo[0] drives the gate of an external logic-level MOSFET across the antenna tank. There is no
-  on-chip load-modulation switch.
-* **Analog test mux (ua[1])** - uio[4:2] selects an internal node onto ua[1]: 0 off (Hi-Z), 1 analog-AFE timer (vt),
-  2 input mid-rail reference (vcm), 3 NMOS bias (nb), 4 PMOS bias (pb), 5 preamp output (a2p), 6 comparator
-  output (hp), 7 standard-cell AFE timer. With uio[5]=0 the node goes through an on-chip rail-to-rail unity-gain
-  buffer (about 0.45-1.5 V, settles in about 1 us into 15 pF); with uio[5]=1 it is connected directly
-  (use a high-impedance meter for DC levels only).
-* **Hybrid mode (uio[0]=1)** - the core runs from the selected AFE clock but takes the pause from ui[1], to separate
-  clock-recovery problems from pause-detector problems on silicon.
+  "https://tinytapeout.com". Page 4 is writable (RW_PAGES = 1, sized to the digital area); pages 5-15 are ROM.
+* **Load modulation** - uo[0] drives the gate of an external logic-level MOSFET across the antenna tank.
+
+## Pin settings
+
+| Pins | Function |
+|---|---|
+| ui[0] CLK_SRC | 0 = recovered carrier, 1 = clk pin (continuous 13.56 MHz) |
+| uio[0] PAUSE_SRC | 0 = AFE pause (PSEL), 1 = ui[1] |
+| {ui[4], uio[6], uio[1]} PSEL | 0 missing-pulse (default), 1 envelope adaptive, 2 envelope with ua[1] reference, 3 envelope fixed 30/45 mV, 4 envelope fixed 60/90 mV, 5 missing-pulse OR envelope adaptive, 6 / 7 missing-pulse AND envelope fixed low / high |
+| {uio[7], uio[4:2]} TM_SEL | test mux on ua[1]: 0 off, 1 vt, 2 vcm, 3 nb, 4 pb, 5 a2p, 6 hp, 7 env, 8 thr, 9 vz, 10 thl, 11 ecmp, 12-15 off; forced off while PSEL = 2 |
+| uio[5] TM_BYP | 0 buffered, 1 direct |
+| ui[3:2] FDT_TRIM, ui[7:5] UID_CFG | response-time trim (cycles); UID byte 6 = 0x30 + ui[7:5] (101 gives 0x35) |
+| uo[7:5] STATE, uo[4] RX_BAD, uo[3] RX_OK, uo[2] PAUSE_MON, uo[1] CLK_MON, uo[0] LM_OUT | state, frame toggles, AFE pause (selected by PSEL), core clock / 2, load modulation |
+
+CLK_SRC, PAUSE_SRC and PSEL must only change while rst_n is low. All uio are inputs.
 
 ## How to test
 
-MODE (ui[0]), HYBRID (uio[0]) and AFE_SEL (uio[1]) must only change while rst_n is low. All uio pins are inputs.
-
-1. **Digital only (no RF):** set ui[0]=1. Drive `clk` with 13.56 MHz and ui[1] with ISO 14443A pauses (1 = carrier
-   off), e.g. from an FPGA or the RP2040. Send REQA (0x26, 7-bit short frame) and capture the Manchester response
-   (ATQA 44 00) on uo[0]. uo[7:5] shows the state (0 idle, 1 ready1, 2 ready2, 3 active, 4 halt).
-2. **Front end:** set ui[0]=0. Apply a 13.56 MHz sine (10-600 mV peak around 0.9 V) through about 1 kOhm to ua[0].
-   uo[1] shows the recovered clock / 2. Gate the sine off for 2-3 us: uo[2] (PAUSE) must rise and fall.
-   Repeat with uio[1]=1 for the standard-cell AFE. With uio[4:2]=1 and a scope on ua[1] the pause timer ramp is
-   visible; uio[4:2]=2..4 give the bias levels (vcm should be about 0.9 V).
-3. **With a reader:** connect an antenna tank (e.g. 40x40 mm, 4 turns, ~1.3 uH, tuned to 13.56 MHz, loaded Q <= 12).
-   Feed ua[0] from a ~1:10 capacitive tap biased at 0.9 V and clamped to 0..1.8 V, and drive a logic-level MOSFET +
-   150 Ohm across the tank from uo[0]. A phone or a PN532/ACR122U reader should read the NDEF URL. If the reader
-   reports timing errors, trim the response time with ui[3:2]. If it does not, try hybrid mode (uio[0]=1, pauses
-   from an FPGA on ui[1]) and the other AFE (uio[1]=1).
+1. **Digital only (no RF):** ui[0] = 1, uio[0] = 1. Drive clk with 13.56 MHz and ui[1] with ISO 14443A pauses
+   (1 = carrier off), e.g. from the RP2040 or the Pico 2 W reader (`pico/host.py`). REQA (0x26, 7 bits) must give
+   ATQA 44 00 on uo[0].
+2. **Front end:** ui[0] = 0, uio[0] = 0. Apply a 13.56 MHz sine (10-600 mV pk around 0.9 V) through about
+   1 kOhm to ua[0]; uo[1] shows the recovered clock / 2. Gate the sine off for 2-3 us: uo[2] must pulse. Repeat with
+   PSEL = 1 at 0.3-0.6 V pk (envelope detector). TM_SEL 7 / 9 / 8 show env, vz and the active threshold on ua[1].
+3. **External threshold (PSEL = 2):** first measure vz and env on the test mux, then drive ua[1] with a DC
+   reference between them (0-1.8 V only; ua[1] must not float in this mode).
+4. **With a reader:** antenna tank (e.g. 40x40 mm, 4 turns, ~1.3 uH, tuned to 13.56 MHz, loaded Q <= 12), ~1:10
+   capacitive tap biased at 0.9 V and clamped to 0..1.8 V into ua[0], logic-level MOSFET + 150 Ohm across the tank
+   from uo[0]. Use PSEL 0 at weak fields, PSEL 5 for weak and strong fields (PSEL 5 has no automatic FDT
+   correction: at strong field set FDT_TRIM = 2). With ui[0] = 1 (continuous clock)
+   feed clk from a 13.56 MHz oscillator.
 
 ## External hardware
 
-Antenna coil + tuning capacitor + damping resistor, a capacitive tap with dual Schottky clamp to ua[0], and a
-logic-level N-MOSFET (plus series resistor) for load modulation driven from uo[0] (see the design document in the
-repository). A scope or high-impedance meter on ua[1] for the analog test mux.
+Antenna coil + tuning capacitor + damping resistor, a capacitive tap with dual Schottky clamp to ua[0], a
+logic-level N-MOSFET (plus series resistor) for load modulation on uo[0], optionally a 13.56 MHz oscillator on
+clk and a DC reference / high-impedance meter on ua[1].

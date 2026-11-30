@@ -42,7 +42,9 @@ COCOTB_TEST_MODULES ?= test_nfc
 TOPLEVEL = tb_core
 MODULE ?= test_nfc
 endif
-COMPILE_ARGS += -g2012
+RW_PAGES ?= 2
+export RW_PAGES
+COMPILE_ARGS += -g2012 -DRW_PAGES=$(RW_PAGES)
 ifeq ($(WAVES),1)
 COMPILE_ARGS += -DWAVES
 endif

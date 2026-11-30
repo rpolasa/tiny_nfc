@@ -3,8 +3,8 @@ project:
   title:        "tiny_nfc - ISO14443A NFC Type 2 tag (mixed-signal)"
   author:       "Rakesh"
   discord:      ""
-  description:  "Semi-passive ISO/IEC 14443A / NFC Forum Type 2 tag: transistor-level RF front end (clock recovery, pause detector) + std-cell fallback AFE, analog test mux, 48-byte RW protocol core"
-  language:     "Verilog + custom analog (transistor-level AFE macro, std-cell AFE, poly-R / MIM-C macros)"
+  description:  "Semi-passive ISO/IEC 14443A / NFC Forum Type 2 tag: transistor-level RF front end (clock recovery, missing-pulse and envelope pause detectors with adaptive / fixed / external threshold), analog test mux, carrier or continuous clock, protocol core"
+  language:     "Verilog + custom analog (transistor-level AFE macro v4, envelope pause detector macro)"
   clock_hz:     13560000
 
   tiles: "2x2"
@@ -19,19 +19,19 @@ project:
 
 pinout:
   # Inputs
-  ui[0]: "MODE (0=RF, 1=emulation)"
-  ui[1]: "PAUSE_IN (emulation / hybrid)"
+  ui[0]: "CLK_SRC (0 recovered carrier, 1 clk pin continuous)"
+  ui[1]: "PAUSE_IN (with PAUSE_SRC = 1)"
   ui[2]: "FDT_TRIM[0]"
   ui[3]: "FDT_TRIM[1]"
-  ui[4]: "UID_CFG[0]"
-  ui[5]: "UID_CFG[1]"
-  ui[6]: "UID_CFG[2]"
-  ui[7]: "UID_CFG[3]"
+  ui[4]: "PSEL[2] (pause detector select)"
+  ui[5]: "UID_CFG[0]"
+  ui[6]: "UID_CFG[1]"
+  ui[7]: "UID_CFG[2]"
 
   # Outputs
   uo[0]: "LM_OUT (external MOSFET gate)"
   uo[1]: "CLK_MON (core clock / 2)"
-  uo[2]: "PAUSE_MON"
+  uo[2]: "PAUSE_MON (AFE pause selected by PSEL)"
   uo[3]: "RX_OK (toggle)"
   uo[4]: "RX_BAD (toggle)"
   uo[5]: "STATE[0]"
@@ -39,18 +39,18 @@ pinout:
   uo[7]: "STATE[2]"
 
   # Bidirectional pins
-  uio[0]: "HYBRID (in: AFE clock + PAUSE_IN)"
-  uio[1]: "AFE_SEL (in: 0 analog AFE, 1 std-cell AFE)"
+  uio[0]: "PAUSE_SRC (in: 0 AFE, 1 ui[1])"
+  uio[1]: "PSEL[0] (in)"
   uio[2]: "TM_SEL[0] (in: analog test mux)"
   uio[3]: "TM_SEL[1] (in)"
   uio[4]: "TM_SEL[2] (in)"
   uio[5]: "TM_BYP (in: 1 = unbuffered)"
-  uio[6]: ""
-  uio[7]: ""
+  uio[6]: "PSEL[1] (in)"
+  uio[7]: "TM_SEL[3] (in)"
 
   # Analog pins
   ua[0]: "RF_IN (clamped antenna tap)"
-  ua[1]: "TEST (analog test-mux output)"
+  ua[1]: "TEST / THR_REF (test-mux output; envelope reference input when PSEL = 2)"
   ua[2]: ""
   ua[3]: ""
   ua[4]: ""

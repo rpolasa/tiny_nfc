@@ -17,8 +17,9 @@ module nfc_core #(
     input  wire       clk,
     input  wire       rst_n,
     input  wire       pause_async,
+    input  wire       cont,        // 1 = clk runs continuously (clk pin): enables the pause-width filter in nfc_rx
     input  wire [3:0] uid_cfg,     // low nibble of UID byte 6 (strap)
-    input  wire [1:0] fdt_trim,    // compensates AFE + synchroniser latency (cycles)
+    input  wire [2:0] fdt_trim,    // compensates AFE + synchroniser latency (cycles, 0..7)
     output wire       lm,
     output wire       tx_busy,
     output wire [2:0] state_o,
@@ -32,7 +33,24 @@ module nfc_core #(
     wire ev, bit_vld, bit_val, sof, eof_r, ferr, last_one;
     reg  eof;                     // delayed one cycle so the final bit is absorbed by the deframer
     always @(posedge clk) eof <= eof_r & rst_n;
-    nfc_rx u_rx (.clk(clk), .rst_n(rst_n), .pause_async(pause_async), .cnt(cnt), .ev(ev),
+    // receiver blanking during the tag's own response (+ RX_GUARD cycles): the tag's load modulation lowers
+    // the carrier at its own antenna and an envelope (or, at weak fields, missing-pulse) detector would report
+    // it as reader pauses.  ISO 14443-3: the reader may not transmit during, and for >= 1172 fc after, a PICC
+    // frame, so no real pause is lost.
+    localparam RX_GUARD = 6'd32;
+    // rx_blank is a flip-flop output (glitch-free gate on the asynchronous pause path); it follows tx_busy one
+    // cycle late, far inside the >= 4-cycle reaction time of either pause detector to the tag's own modulation
+    reg  [5:0] rx_gc;
+    reg        rx_blank;
+    always @(posedge clk)
+        if (!rst_n) begin rx_gc <= 6'd0; rx_blank <= 1'b0; end
+        else begin
+            if (tx_busy)            rx_gc <= RX_GUARD;
+            else if (rx_gc != 6'd0) rx_gc <= rx_gc - 6'd1;
+            rx_blank <= tx_busy | (rx_gc != 6'd0);
+        end
+    wire pause_g  = pause_async & ~rx_blank;
+    nfc_rx u_rx (.clk(clk), .rst_n(rst_n), .pause_async(pause_g), .cont(cont), .cnt(cnt), .ev(ev),
                  .bit_vld(bit_vld), .bit_val(bit_val), .sof(sof), .eof(eof_r), .ferr(ferr),
                  .last_one(last_one));
 
@@ -172,7 +190,7 @@ module nfc_core #(
     end
 
     // FDT: (n*128 + 84 or 20) cycles after the last pause end, n = 9
-    wire [10:0] fdt = (t_one ? 11'd1236 : 11'd1172) - 11'd4 - {9'd0, fdt_trim};
+    wire [10:0] fdt = (t_one ? 11'd1236 : 11'd1172) - 11'd4 - {8'd0, fdt_trim};
     wire tx_start = pend_tx && (cnt == fdt);
 
     nfc_tx u_tx (.clk(clk), .rst_n(rst_n), .start(tx_start), .nbytes(t_nbytes), .first_bit(t_first),
