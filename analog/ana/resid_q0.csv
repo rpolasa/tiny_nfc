@@ -1,0 +1,2 @@
+corner,temp,vdd,amp,QR,tp_us,floor_mV,floor_pct,pause_seen,detect_us,margin_us,clk_edges_late_pause,false_pause
+tt,27,1.8,0.6,0.0,2.0599999999999996,0.0,0.0,True,1.4462007600000002,0.6137992399999993,7,False

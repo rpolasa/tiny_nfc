@@ -1,0 +1,5 @@
+== shortest ISO pause (2.06 us), reader Q 0/10/15/25, no floor, 0.6 V ==
+corner=tt temp=27 vdd=1.8 amp=0.6 QR=0 tp_us=2.06 floor_mV=0 floor_pct=0 pause_seen=True detect_us=1.45 margin_us=0.614 clk_edges_late_pause=7 false_pause=False
+corner=tt temp=27 vdd=1.8 amp=0.6 QR=10 tp_us=2.06 floor_mV=0 floor_pct=0 pause_seen=True detect_us=1.89 margin_us=0.17 clk_edges_late_pause=19 false_pause=False
+corner=tt temp=27 vdd=1.8 amp=0.6 QR=15 tp_us=2.06 floor_mV=0 floor_pct=0 pause_seen=False detect_us=nan margin_us=nan clk_edges_late_pause=28 false_pause=False
+corner=tt temp=27 vdd=1.8 amp=0.6 QR=25 tp_us=2.06 floor_mV=0 floor_pct=0 pause_seen=False detect_us=nan margin_us=nan clk_edges_late_pause=28 false_pause=False

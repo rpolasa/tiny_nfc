@@ -1,0 +1,10 @@
+== RC522-like pause (QR=30, 2.88 us), pin amplitude 0.6 / 0.2 / 0.1 V, floor 0/2/4 % ==
+corner=tt temp=27 vdd=1.8 amp=0.6 QR=30 tp_us=2.88 floor_mV=0 floor_pct=0 pause_seen=False detect_us=nan margin_us=nan clk_edges_late_pause=39 false_pause=False
+corner=tt temp=27 vdd=1.8 amp=0.6 QR=30 tp_us=2.88 floor_mV=12 floor_pct=2 pause_seen=False detect_us=nan margin_us=nan clk_edges_late_pause=39 false_pause=False
+corner=tt temp=27 vdd=1.8 amp=0.6 QR=30 tp_us=2.88 floor_mV=24 floor_pct=4 pause_seen=False detect_us=nan margin_us=nan clk_edges_late_pause=39 false_pause=False
+corner=tt temp=27 vdd=1.8 amp=0.2 QR=30 tp_us=2.88 floor_mV=0 floor_pct=0 pause_seen=False detect_us=nan margin_us=nan clk_edges_late_pause=39 false_pause=False
+corner=tt temp=27 vdd=1.8 amp=0.2 QR=30 tp_us=2.88 floor_mV=4 floor_pct=2 pause_seen=False detect_us=nan margin_us=nan clk_edges_late_pause=39 false_pause=False
+corner=tt temp=27 vdd=1.8 amp=0.2 QR=30 tp_us=2.88 floor_mV=8 floor_pct=4 pause_seen=False detect_us=nan margin_us=nan clk_edges_late_pause=39 false_pause=False
+corner=tt temp=27 vdd=1.8 amp=0.1 QR=30 tp_us=2.88 floor_mV=0 floor_pct=0 pause_seen=True detect_us=2.56 margin_us=0.32 clk_edges_late_pause=26 false_pause=False
+corner=tt temp=27 vdd=1.8 amp=0.1 QR=30 tp_us=2.88 floor_mV=2 floor_pct=2 pause_seen=True detect_us=2.86 margin_us=0.0249 clk_edges_late_pause=34 false_pause=False
+corner=tt temp=27 vdd=1.8 amp=0.1 QR=30 tp_us=2.88 floor_mV=4 floor_pct=4 pause_seen=False detect_us=nan margin_us=nan clk_edges_late_pause=39 false_pause=False
