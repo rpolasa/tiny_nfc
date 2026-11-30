@@ -1,0 +1,121 @@
+--- C/rc522.c	2026-11-29 19:05:46.053237555 +0530
++++ D/rc522.c	2026-11-29 20:23:50.502677414 +0530
+@@ -17,7 +17,13 @@
+ #define PIN_RC_SCK  18
+ #define PIN_RC_MOSI 19
+ #define PIN_RC_RST  20
+-#define RC_SPI_HZ   4000000u
++#define RC_SPI_HZ   4000000u                       // default; 'rd init <kHz>' overrides
++// MFRC522 SPI timing: NSS must stay high between two transfers and must not change right next to an
++// SCK edge. At 150 MHz two gpio_put() calls are ~7 ns apart, so back-to-back accesses (init, transceive)
++// were merged by the chip (1.1: wrong reads such as VersionReg EE, ErrorReg 8C on every REQA).
++// 1.1a: >= 1 us NSS high between transfers and >= 200 ns set-up / hold around them.
++#define RC_CS_SETUP_CYC 30u                        // 200 ns at 150 MHz
++#define RC_CS_GAP_US    1u
+ 
+ enum {                                     // registers
+     CommandReg = 0x01, ComIEnReg = 0x02, ComIrqReg = 0x04, DivIrqReg = 0x05, ErrorReg = 0x06,
+@@ -31,16 +37,23 @@
+ static const char *st_name[] = {"ok", "timeout", "err", "coll", "crc", "noinit"};
+ 
+ static bool rc_ready;
++static uint32_t rc_hz = RC_SPI_HZ;
+ static uint8_t rc_err;                     // ErrorReg of the last failed transceive
+ 
+ // ------------------------------------------------------------------ SPI register access
++static inline void cs_lo(void) { gpio_put(PIN_RC_CS, 0); busy_wait_at_least_cycles(RC_CS_SETUP_CYC); }
++static inline void cs_hi(void) {
++    busy_wait_at_least_cycles(RC_CS_SETUP_CYC);
++    gpio_put(PIN_RC_CS, 1);
++    busy_wait_us_32(RC_CS_GAP_US);
++}
+ static void wr(uint8_t reg, uint8_t v) {
+     uint8_t b[2] = {(uint8_t)((reg << 1) & 0x7E), v};
+-    gpio_put(PIN_RC_CS, 0); spi_write_blocking(RC_SPI, b, 2); gpio_put(PIN_RC_CS, 1);
++    cs_lo(); spi_write_blocking(RC_SPI, b, 2); cs_hi();
+ }
+ static uint8_t rd(uint8_t reg) {
+     uint8_t t[2] = {(uint8_t)(0x80 | ((reg << 1) & 0x7E)), 0}, r[2];
+-    gpio_put(PIN_RC_CS, 0); spi_write_read_blocking(RC_SPI, t, r, 2); gpio_put(PIN_RC_CS, 1);
++    cs_lo(); spi_write_read_blocking(RC_SPI, t, r, 2); cs_hi();
+     return r[1];
+ }
+ static void setb(uint8_t reg, uint8_t m) { wr(reg, (uint8_t)(rd(reg) | m)); }
+@@ -73,7 +86,7 @@
+ 
+ // ------------------------------------------------------------------ init and transceive
+ static int rc_init(void) {
+-    spi_init(RC_SPI, RC_SPI_HZ);
++    rc_hz = spi_init(RC_SPI, rc_hz);                 // actual rate the divider gives
+     spi_set_format(RC_SPI, 8, SPI_CPOL_0, SPI_CPHA_0, SPI_MSB_FIRST);
+     gpio_set_function(PIN_RC_MISO, GPIO_FUNC_SPI);
+     gpio_set_function(PIN_RC_SCK, GPIO_FUNC_SPI);
+@@ -187,12 +200,28 @@
+     if (!sub) { printf("rd err usage: see help\n"); return; }
+     char *a1 = strtok(NULL, " "), *a2 = strtok(NULL, " ");
+     if (!strcmp(sub, "init")) {
++        if (a1) { int k = atoi(a1); if (k < 100 || k > 10000) { printf("rd err init kHz 100..10000\n"); return; } rc_hz = (uint32_t)k * 1000u; }
+         int v = rc_init();
+-        printf("rd init version=%02X %s\n", v, rc_ready ? "ok" : "no-chip");
++        printf("rd init version=%02X spi=%lukHz %s\n", v, (unsigned long)(rc_hz / 1000u), rc_ready ? "ok" : "no-chip");
+         return;
+     }
+     if (!rc_ready) { printf("rd noinit (run 'rd init')\n"); return; }
+-    if (!strcmp(sub, "on")) { setb(TxControlReg, 0x03); printf("rd field on\n"); }
++    if (!strcmp(sub, "spitest")) {
++        // back-to-back write / read-back of two R/W registers, as fast as the driver allows: every
++        // access pattern the transceive path uses. Restores the registers afterwards.
++        int n = a1 ? atoi(a1) : 256, bad = 0;
++        uint8_t keep_mw = rd(ModWidthReg), keep_tr = rd(TReloadRegL);
++        uint8_t ver0 = rd(VersionReg);
++        for (int i = 0; i < n; i++) {
++            uint8_t v1 = (uint8_t)(i * 37 + 11), v2 = (uint8_t)~v1;
++            wr(ModWidthReg, v1); wr(TReloadRegL, v2);
++            uint8_t r1 = rd(ModWidthReg), r2 = rd(TReloadRegL), rv = rd(VersionReg);
++            if (r1 != v1 || r2 != v2 || rv != ver0) bad++;
++        }
++        wr(ModWidthReg, keep_mw); wr(TReloadRegL, keep_tr);
++        printf("rd spitest n=%d errors=%d version=%02X spi=%lukHz %s\n", n, bad, ver0,
++               (unsigned long)(rc_hz / 1000u), bad ? "FAIL" : "ok");
++    } else if (!strcmp(sub, "on")) { setb(TxControlReg, 0x03); printf("rd field on\n"); }
+     else if (!strcmp(sub, "off")) { clrb(TxControlReg, 0x03); printf("rd field off\n"); }
+     else if (!strcmp(sub, "reqa") || !strcmp(sub, "wupa")) {
+         int st = rc_short(!strcmp(sub, "wupa") ? 0x52 : 0x26, atqa);
+@@ -272,5 +301,5 @@
+         }
+         printf("rd cfg modwidth=%02X gain=%d drive=%02X modgsp=%02X txask=%02X version=%02X\n", rd(ModWidthReg),
+                (rd(RFCfgReg) >> 4) & 7, rd(CWGsPReg) & 0x3F, rd(ModGsPReg) & 0x3F, rd(TxASKReg), rd(VersionReg));
+-    } else printf("rd err unknown '%s' (init|on|off|reqa|wupa|id|read|write|dump|halt|poll|raw|rawc|reg|cfg)\n", sub);
++    } else printf("rd err unknown '%s' (init|spitest|on|off|reqa|wupa|id|read|write|dump|halt|poll|raw|rawc|reg|cfg)\n", sub);
+ }
+--- C/main.c	2026-11-29 19:04:30.988171227 +0530
++++ D/main.c	2026-11-29 20:23:50.502889614 +0530
+@@ -34,7 +34,7 @@
+ #include "nfc_tag.pio.h"
+ #include "nfc_reader.pio.h"
+ 
+-#define FW_VERSION "1.1"
++#define FW_VERSION "1.1a"
+ 
+ #define PIN_CARRIER   2
+ #define PIN_PAUSE     3
+@@ -451,7 +451,7 @@
+     else if (!strcmp(line, "rd")) rc522_cmd(arg);
+     else if (!strcmp(line, "help"))
+         printf("cmds: ping | cfg [mpd=1..31 fdt=+-n lm=ext|onchip|off uid=0..15 rw=0..12 cc=rw|ro pl=28..41 reader=on|off]"
+-               " | reset | t <bits> | tag | mem | log | tm [reset] | rd <init|on|off|reqa|wupa|id|read p|write p hex8|"
++               " | reset | t <bits> | tag | mem | log | tm [reset] | rd <init [kHz]|spitest [n]|on|off|reqa|wupa|id|read p|write p hex8|"
+                "dump [n]|halt|poll n [ms]|raw hex [bits]|rawc hex|reg a [v]|cfg modwidth= gain= drive=>\n");
+     else printf("err unknown command %s\n", line);
+ }
+--- C/CMakeLists.txt	2026-11-29 19:04:39.216802957 +0530
++++ D/CMakeLists.txt	2026-11-29 20:23:53.730485735 +0530
+@@ -18,7 +18,7 @@
+ pico_enable_stdio_usb(tiny_nfc_pico 1)
+ pico_enable_stdio_uart(tiny_nfc_pico 0)
+ pico_set_program_name(tiny_nfc_pico "tiny_nfc_pico")
+-pico_set_program_version(tiny_nfc_pico "1.1")
++pico_set_program_version(tiny_nfc_pico "1.1a")
+ # whole image runs from SRAM: no XIP cache misses in the tag loop on core1
+ pico_set_binary_type(tiny_nfc_pico copy_to_ram)
+ pico_add_extra_outputs(tiny_nfc_pico)

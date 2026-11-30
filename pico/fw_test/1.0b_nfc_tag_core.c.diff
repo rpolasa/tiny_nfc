@@ -1,0 +1,76 @@
+--- base/nfc_tag_core.c	2026-11-28 18:49:35.941482525 +0530
++++ B/nfc_tag_core.c	2026-11-28 18:53:12.978534557 +0530
+@@ -155,7 +155,8 @@
+     return n;
+ }
+ 
+-static int TAG_FUNC(build_slots)(nfc_tag_t *t, uint32_t *w, int max_words) {
++#ifdef TAG_SLOTS_REF
++int build_slots_ref(nfc_tag_t *t, uint32_t *w, int max_words) {
+     uint8_t bits[1 + 18 * 9];
+     int nb = tag_reply_bits(t, bits, (int)sizeof bits);
+     int nslots = (t->t_one ? 8 : 0) + nb * 16 + 1;     // + final 0 pad
+@@ -174,6 +175,63 @@
+     }
+     return nslots;
+ }
++#endif
++
++// Reply slots, word by word (1.0b).  Same output as the per-bit reference (build_slots_ref, kept
++// for the host-side equivalence test): every reply bit becomes 16 slots, '1' = subcarrier in the
++// first half (slots 0,2,4,6 -> 0x0055), '0' = in the second half (slots 8,10,12,14 -> 0x5500).
++// The bits are generated on the fly (tag_reply_bits order: SOF, data + odd parity, CRC_A + parity)
++// and appended to a 64-bit accumulator, so an 18-byte READ reply costs ~170 short steps instead of
++// ~650 single-bit stores plus a 163-byte staging array.
++static inline uint16_t crc_byte(uint16_t c, uint8_t v) {          // CRC_A, LSB first, = 8 x crc_step
++    v ^= (uint8_t)c;
++    v ^= (uint8_t)(v << 4);
++    return (uint16_t)((c >> 8) ^ ((uint16_t)v << 8) ^ ((uint16_t)v << 3) ^ (v >> 4));
++}
++
++typedef struct { uint64_t acc; int n; uint32_t *w; } slot_acc_t;
++
++static inline void TAG_FUNC(slot_bit)(slot_acc_t *a, int b) {
++    a->acc |= (uint64_t)(b ? 0x0055u : 0x5500u) << a->n;
++    a->n += 16;
++    if (a->n >= 32) { *a->w++ = (uint32_t)a->acc; a->acc >>= 32; a->n -= 32; }
++}
++
++static int TAG_FUNC(build_slots)(nfc_tag_t *t, uint32_t *w, int max_words) {
++    if (!t->pend_tx) return 0;
++    const int p0 = t->t_first;
++    const bool shrt = t->t_short && t->t_nbytes;           // as tag_reply_bits: a 4-bit frame needs a byte
++    const int nb = shrt ? 1 + 4
++                 : 1 + (t->t_nbytes ? 9 * t->t_nbytes - p0 : 0) + (t->t_crc ? 18 : 0);
++    const int nslots = (t->t_one ? 8 : 0) + nb * 16 + 1;   // + final 0 pad
++    const int nw = 1 + (nslots + 31) / 32;
++    if (nw > max_words) return 0;
++    w[0] = (uint32_t)(nslots - 1);
++    slot_acc_t a = {0, t->t_one ? 8 : 0, w + 1};            // 1236/fc: one extra half bit of silence
++    slot_bit(&a, 1);                                       // SOF
++    if (shrt) {                                            // 4-bit ACK / NAK
++        uint8_t v = tx_byte(t, 0);
++        for (int k = 0; k < 4; k++) slot_bit(&a, (v >> k) & 1);
++    } else {
++        uint16_t crc = 0x6363;
++        for (int bi = 0; bi < t->t_nbytes; bi++) {
++            uint8_t v = tx_byte(t, bi);
++            for (int k = (bi == 0) ? p0 : 0; k < 8; k++) slot_bit(&a, (v >> k) & 1);
++            slot_bit(&a, parity_odd(v));
++            if (bi == 0 && p0) for (int k = p0; k < 8; k++) crc = crc_step(crc, (v >> k) & 1);
++            else crc = crc_byte(crc, v);                   // partial first byte only in ANTICOLLISION
++        }
++        if (t->t_crc) {
++            const uint8_t c[2] = {(uint8_t)(crc & 0xFF), (uint8_t)(crc >> 8)};
++            for (int j = 0; j < 2; j++) {
++                for (int k = 0; k < 8; k++) slot_bit(&a, (c[j] >> k) & 1);
++                slot_bit(&a, parity_odd(c[j]));
++            }
++        }
++    }
++    while (a.w < w + nw) { *a.w++ = (uint32_t)a.acc; a.acc >>= 32; }   // tail + zero padding
++    return nslots;
++}
+ 
+ // ------------------------------------------------------------------ command decode at EOF (nfc_core.v)
+ static bool wr_ok(const nfc_tag_t *t, int p) {

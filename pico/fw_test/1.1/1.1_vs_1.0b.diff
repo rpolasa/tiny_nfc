@@ -1,0 +1,849 @@
+--- B/main.c	2026-11-28 18:52:37.124642129 +0530
++++ C/main.c	2026-11-29 19:04:30.988171227 +0530
+@@ -30,10 +30,11 @@
+ 
+ #include "nfc_tag_core.h"
+ #include "nfc_reader_codec.h"
++#include "rc522.h"
+ #include "nfc_tag.pio.h"
+ #include "nfc_reader.pio.h"
+ 
+-#define FW_VERSION "1.0b"
++#define FW_VERSION "1.1"
+ 
+ #define PIN_CARRIER   2
+ #define PIN_PAUSE     3
+@@ -61,13 +62,14 @@
+     int uid_cfg, rw_pages, cc3;
+     int pause_len;         // reader pause length in carrier cycles (28..41)
+     bool reader_on;
++    bool lm_off;           // 1.1: decode and log only, never load-modulate (S2/S3, sniffing)
+ } cfg_t;
+ 
+-static cfg_t cfg = {16, 0, PIN_LM_EXT, 5, 2, 0x00, 34, true};
++static cfg_t cfg = {16, 0, PIN_LM_EXT, 5, 12, 0x00, 34, true, false};   // 1.1: RW_PAGES 12 as the 2x2 chip
+ static volatile bool cfg_req, cfg_ack, reset_req, mem_req;
+ static volatile uint8_t mem_copy[64];
+ static volatile uint8_t tag_state_copy;
+-static volatile uint32_t stat_copy[8];
++static volatile uint32_t stat_copy[9];
+ 
+ // ------------------------------------------------------------------ frame log (core1 -> core0)
+ typedef struct {
+@@ -89,9 +91,9 @@
+ 
+ // ================================================================== TAG (core1)
+ static nfc_tag_t tag;
+-static uint32_t tx_words[TAG_MAX_SLOT_WORDS];
+-static int tx_len, tx_pos;
+-static uint32_t n_fdt, n_late, n_abort;
++static tag_slotgen_t tx_gen;                          // 1.1: reply streamed word by word
++static int tx_left;                                   // words of the queued reply not yet in the FIFO
++static uint32_t n_fdt, n_late, n_abort, n_quiet;
+ 
+ static void tag_pio_config(void) {
+     PIO pio = pio0;
+@@ -120,7 +122,7 @@
+     gpio_put(PIN_LM_ONCHIP, 0);
+     gpio_set_function(PIN_LM_EXT, GPIO_FUNC_SIO);      // the unused LM pin stays a low SIO output
+     gpio_set_function(PIN_LM_ONCHIP, GPIO_FUNC_SIO);
+-    pio_gpio_init(pio, (uint)cfg.lm_pin);
++    if (!cfg.lm_off) pio_gpio_init(pio, (uint)cfg.lm_pin);   // lm=off: both LM pins stay low SIO outputs
+     c = nfc_tag_tx_program_get_default_config(off_tx);
+     sm_config_set_in_pins(&c, PIN_CARRIER);
+     sm_config_set_out_pins(&c, (uint)cfg.lm_pin, 1);
+@@ -146,12 +148,12 @@
+     pio_sm_exec(pio, SM_TX, pio_encode_jmp(off_tx));
+     pio_interrupt_clear(pio, 1);
+     pio_sm_set_enabled(pio, SM_TX, true);
+-    tx_len = tx_pos = 0;
++    tx_left = 0;
+     n_abort++;
+ }
+ 
+ static inline bool tx_busy(void) {
+-    return tx_pos < tx_len || !pio_sm_is_tx_fifo_empty(pio0, SM_TX) || pio_sm_get_pc(pio0, SM_TX) != off_tx;
++    return tx_left > 0 || !pio_sm_is_tx_fifo_empty(pio0, SM_TX) || pio_sm_get_pc(pio0, SM_TX) != off_tx;
+ }
+ 
+ static void __not_in_flash_func(log_frame)(uint32_t t, int nslots, bool late) {
+@@ -190,7 +192,7 @@
+         if (cfg_req) {                                // apply configuration / reset between frames
+             tag_pio_config();
+             tag_init(&tag, (uint8_t)cfg.uid_cfg, (uint8_t)cfg.rw_pages, (uint8_t)cfg.cc3);
+-            tx_len = tx_pos = 0; frame_open = false;
++            tx_left = 0; frame_open = false;
+             cfg_req = false; cfg_ack = true;
+         }
+         if (reset_req) {
+@@ -202,7 +204,7 @@
+             tag_state_copy = tag.state;
+             stat_copy[0] = tag.n_sof; stat_copy[1] = tag.n_eof; stat_copy[2] = tag.n_ok;
+             stat_copy[3] = tag.n_bad; stat_copy[4] = tag.n_ferr; stat_copy[5] = tag.n_reply;
+-            stat_copy[6] = n_late; stat_copy[7] = n_abort;
++            stat_copy[6] = n_late; stat_copy[7] = n_abort; stat_copy[8] = n_quiet;
+             mem_req = false;
+         }
+         if (!pio_sm_is_rx_fifo_empty(pio0, SM_RX)) {
+@@ -217,20 +219,28 @@
+             frame_open = false;
+             uint32_t okb = tag.n_ok, badb = tag.n_bad;
+             uint32_t t0 = timer_hw->timerawl;
+-            int n = tag_rx_eof(&tag, tx_words, TAG_MAX_SLOT_WORDS);
+-            uint32_t t1 = timer_hw->timerawl;
+-            tm_record(n ? tag.kind : K_NONE, t0 - t_last, t1 - t0);
++            int n = tag_rx_eof_begin(&tag, &tx_gen, TAG_MAX_SLOT_WORDS);   // decode + reply set-up only
+             bool late = false;
+             if (n) {
+-                if (timer_hw->timerawl - t_last < GUARD_US) { tx_len = 1 + (n + 31) / 32; tx_pos = 0; }
+-                else { late = true; n_late++; }
++                if (cfg.lm_off) { n_quiet++; }
++                else if (timer_hw->timerawl - t_last < GUARD_US) {
++                    tx_left = tx_gen.words;                  // queue now; the rest follows below and
++                    while (tx_left && !pio_sm_is_tx_fifo_full(pio0, SM_TX)) {   // while it is sent
++                        pio0->txf[SM_TX] = tag_slots_next(&tx_gen);
++                        tx_left--;
++                    }
++                } else { late = true; n_late++; }
+             }
++            uint32_t t1 = timer_hw->timerawl;                // proc = decode + set-up + first FIFO fill
++            tm_record(n ? tag.kind : K_NONE, t0 - t_last, t1 - t0);
+             if (tag.n_ok != okb) gpio_xor_mask(1u << PIN_RX_OK);
+             if (tag.n_bad != badb) gpio_xor_mask(1u << PIN_RX_BAD);
+             log_frame(t_last, late ? 0 : n, late);
+         }
+-        while (tx_pos < tx_len && !pio_sm_is_tx_fifo_full(pio0, SM_TX))
+-            pio0->txf[SM_TX] = tx_words[tx_pos++];
++        while (tx_left && !pio_sm_is_tx_fifo_full(pio0, SM_TX)) {   // 1 word per 18.9 us drains
++            pio0->txf[SM_TX] = tag_slots_next(&tx_gen);
++            tx_left--;
++        }
+     }
+ }
+ 
+@@ -338,7 +348,7 @@
+ 
+ static void print_cfg(void) {
+     printf("cfg mpd=%d fdt=%d lm=%s uid=%d rw=%d cc=%s pl=%d reader=%s nfdt=%lu clk=%lu\n",
+-           cfg.mpd, cfg.fdt_adj, cfg.lm_pin == PIN_LM_EXT ? "ext" : "onchip", cfg.uid_cfg, cfg.rw_pages,
++           cfg.mpd, cfg.fdt_adj, cfg.lm_off ? "off" : cfg.lm_pin == PIN_LM_EXT ? "ext" : "onchip", cfg.uid_cfg, cfg.rw_pages,
+            cfg.cc3 ? "ro" : "rw", cfg.pause_len, cfg.reader_on ? "on" : "off",
+            (unsigned long)(N_FDT_DEFAULT + cfg.fdt_adj), (unsigned long)clock_get_hz(clk_sys));
+ }
+@@ -352,7 +362,12 @@
+         const char *k = tok, *v = eq + 1;
+         if (!strcmp(k, "mpd")) { int n = atoi(v); if (n < 1 || n > 31) { printf("err mpd 1..31\n"); return; } cfg.mpd = n; tag_change = true; }
+         else if (!strcmp(k, "fdt")) { cfg.fdt_adj = atoi(v); tag_change = true; }
+-        else if (!strcmp(k, "lm")) { cfg.lm_pin = strcmp(v, "onchip") ? PIN_LM_EXT : PIN_LM_ONCHIP; tag_change = true; }
++        else if (!strcmp(k, "lm")) {
++            if (strcmp(v, "ext") && strcmp(v, "onchip") && strcmp(v, "off")) { printf("err lm ext|onchip|off\n"); return; }
++            cfg.lm_off = !strcmp(v, "off");
++            cfg.lm_pin = strcmp(v, "onchip") ? PIN_LM_EXT : PIN_LM_ONCHIP;
++            tag_change = true;
++        }
+         else if (!strcmp(k, "uid")) { cfg.uid_cfg = atoi(v) & 15; tag_change = true; }
+         else if (!strcmp(k, "rw")) { int n = atoi(v); if (n < 0 || n > 12) { printf("err rw 0..12\n"); return; } cfg.rw_pages = n; tag_change = true; }
+         else if (!strcmp(k, "cc")) { cfg.cc3 = strcmp(v, "ro") ? 0x00 : 0x0F; tag_change = true; }
+@@ -410,19 +425,20 @@
+     else if (!strcmp(line, "cfg")) { if (*arg) cmd_cfg(arg); else print_cfg(); }
+     else if (!strcmp(line, "tag")) {
+         snapshot();
+-        printf("tag state=%u sof=%lu eof=%lu ok=%lu bad=%lu ferr=%lu reply=%lu late=%lu abort=%lu\n",
++        printf("tag state=%u sof=%lu eof=%lu ok=%lu bad=%lu ferr=%lu reply=%lu late=%lu abort=%lu quiet=%lu\n",
+                tag_state_copy, (unsigned long)stat_copy[0], (unsigned long)stat_copy[1], (unsigned long)stat_copy[2],
+                (unsigned long)stat_copy[3], (unsigned long)stat_copy[4], (unsigned long)stat_copy[5],
+-               (unsigned long)stat_copy[6], (unsigned long)stat_copy[7]);
++               (unsigned long)stat_copy[6], (unsigned long)stat_copy[7], (unsigned long)stat_copy[8]);
+     } else if (!strcmp(line, "mem")) {
+         snapshot();
+         printf("mem ");
+         for (int a = 0; a < 64; a++) printf("%02X", mem_copy[a]);
+         putchar('\n');
+     } else if (!strcmp(line, "log")) cmd_log();
+-    else if (!strcmp(line, "tm reset")) { tm_clear = true; printf("ok tm reset\n"); }
++    else if (!strcmp(line, "tm") && !strcmp(arg, "reset")) { tm_clear = true; printf("ok tm reset\n"); }
+     else if (!strcmp(line, "tm")) {
+-        // per reply kind: frames, EOF detection delay and tag_rx_eof time (last / max, us)
++        // per reply kind: frames, EOF detection delay and EOF processing time (last / max, us);
++        // 1.1: proc = decode + reply set-up + first FIFO fill (the rest is streamed while sending)
+         for (int k = 0; k <= K_NONE; k++) {
+             if (!tm_n[k]) continue;
+             printf("tm %-4s n=%lu det=%lu/%lu proc=%lu/%lu total_max=%lu guard=%d\n", kind_name(k),
+@@ -432,9 +448,11 @@
+         }
+         printf("tm end\n");
+     }
++    else if (!strcmp(line, "rd")) rc522_cmd(arg);
+     else if (!strcmp(line, "help"))
+-        printf("cmds: ping | cfg [mpd=1..31 fdt=+-n lm=ext|onchip uid=0..15 rw=0..12 cc=rw|ro pl=28..41 reader=on|off]"
+-               " | reset | t <bits> | tag | mem | log\n");
++        printf("cmds: ping | cfg [mpd=1..31 fdt=+-n lm=ext|onchip|off uid=0..15 rw=0..12 cc=rw|ro pl=28..41 reader=on|off]"
++               " | reset | t <bits> | tag | mem | log | tm [reset] | rd <init|on|off|reqa|wupa|id|read p|write p hex8|"
++               "dump [n]|halt|poll n [ms]|raw hex [bits]|rawc hex|reg a [v]|cfg modwidth= gain= drive=>\n");
+     else printf("err unknown command %s\n", line);
+ }
+ 
+--- B/nfc_tag_core.c	2026-11-28 18:53:12.978534557 +0530
++++ C/nfc_tag_core.c	2026-11-29 19:02:38.914466011 +0530
+@@ -177,27 +177,27 @@
+ }
+ #endif
+ 
+-// Reply slots, word by word (1.0b).  Same output as the per-bit reference (build_slots_ref, kept
+-// for the host-side equivalence test): every reply bit becomes 16 slots, '1' = subcarrier in the
+-// first half (slots 0,2,4,6 -> 0x0055), '0' = in the second half (slots 8,10,12,14 -> 0x5500).
+-// The bits are generated on the fly (tag_reply_bits order: SOF, data + odd parity, CRC_A + parity)
+-// and appended to a 64-bit accumulator, so an 18-byte READ reply costs ~170 short steps instead of
+-// ~650 single-bit stores plus a 163-byte staging array.
++// Reply slots, streamed (1.1).  Same slot words as the per-bit reference (build_slots_ref, the 1.0
++// code, kept for the host-side equivalence test sim/test_slots.c): every reply bit becomes 16 slots,
++// '1' = subcarrier in the first half (slots 0,2,4,6 -> 0x0055), '0' = second half (0x5500).
++// tag_slots_begin() packs the reply bits bytewise (SOF, data + odd parity, CRC_A + parity: ~20 steps
++// for an 18-byte READ reply); tag_slots_next() expands two bits per 32-slot word on demand, so the
++// time to queue a reply no longer grows with its length.
+ static inline uint16_t crc_byte(uint16_t c, uint8_t v) {          // CRC_A, LSB first, = 8 x crc_step
+     v ^= (uint8_t)c;
+     v ^= (uint8_t)(v << 4);
+     return (uint16_t)((c >> 8) ^ ((uint16_t)v << 8) ^ ((uint16_t)v << 3) ^ (v >> 4));
+ }
+ 
+-typedef struct { uint64_t acc; int n; uint32_t *w; } slot_acc_t;
++typedef struct { uint64_t acc; int n, w; uint32_t *bb; } bitpack_t;
+ 
+-static inline void TAG_FUNC(slot_bit)(slot_acc_t *a, int b) {
+-    a->acc |= (uint64_t)(b ? 0x0055u : 0x5500u) << a->n;
+-    a->n += 16;
+-    if (a->n >= 32) { *a->w++ = (uint32_t)a->acc; a->acc >>= 32; a->n -= 32; }
++static inline void TAG_FUNC(pack)(bitpack_t *p, uint32_t v, int len) {
++    p->acc |= (uint64_t)v << p->n;
++    p->n += len;
++    while (p->n >= 32) { p->bb[p->w++] = (uint32_t)p->acc; p->acc >>= 32; p->n -= 32; }
+ }
+ 
+-static int TAG_FUNC(build_slots)(nfc_tag_t *t, uint32_t *w, int max_words) {
++int TAG_FUNC(tag_slots_begin)(const nfc_tag_t *t, tag_slotgen_t *g, int max_words) {
+     if (!t->pend_tx) return 0;
+     const int p0 = t->t_first;
+     const bool shrt = t->t_short && t->t_nbytes;           // as tag_reply_bits: a 4-bit frame needs a byte
+@@ -206,33 +206,50 @@
+     const int nslots = (t->t_one ? 8 : 0) + nb * 16 + 1;   // + final 0 pad
+     const int nw = 1 + (nslots + 31) / 32;
+     if (nw > max_words) return 0;
+-    w[0] = (uint32_t)(nslots - 1);
+-    slot_acc_t a = {0, t->t_one ? 8 : 0, w + 1};            // 1236/fc: one extra half bit of silence
+-    slot_bit(&a, 1);                                       // SOF
+-    if (shrt) {                                            // 4-bit ACK / NAK
+-        uint8_t v = tx_byte(t, 0);
+-        for (int k = 0; k < 4; k++) slot_bit(&a, (v >> k) & 1);
++    bitpack_t p = {0, 0, 0, g->bb};
++    pack(&p, 1, 1);                                        // SOF
++    if (shrt) {
++        pack(&p, tx_byte(t, 0) & 0x0Fu, 4);                // 4-bit ACK / NAK
+     } else {
+         uint16_t crc = 0x6363;
+         for (int bi = 0; bi < t->t_nbytes; bi++) {
+             uint8_t v = tx_byte(t, bi);
+-            for (int k = (bi == 0) ? p0 : 0; k < 8; k++) slot_bit(&a, (v >> k) & 1);
+-            slot_bit(&a, parity_odd(v));
+-            if (bi == 0 && p0) for (int k = p0; k < 8; k++) crc = crc_step(crc, (v >> k) & 1);
+-            else crc = crc_byte(crc, v);                   // partial first byte only in ANTICOLLISION
++            uint32_t f = (uint32_t)v | ((uint32_t)parity_odd(v) << 8);
++            if (bi == 0 && p0) {
++                pack(&p, f >> p0, 9 - p0);
++                for (int k = p0; k < 8; k++) crc = crc_step(crc, (v >> k) & 1);
++            } else {
++                pack(&p, f, 9);
++                crc = crc_byte(crc, v);
++            }
+         }
+         if (t->t_crc) {
+-            const uint8_t c[2] = {(uint8_t)(crc & 0xFF), (uint8_t)(crc >> 8)};
+-            for (int j = 0; j < 2; j++) {
+-                for (int k = 0; k < 8; k++) slot_bit(&a, (c[j] >> k) & 1);
+-                slot_bit(&a, parity_odd(c[j]));
+-            }
++            uint8_t c0 = (uint8_t)(crc & 0xFF), c1 = (uint8_t)(crc >> 8);
++            pack(&p, (uint32_t)c0 | ((uint32_t)parity_odd(c0) << 8), 9);
++            pack(&p, (uint32_t)c1 | ((uint32_t)parity_odd(c1) << 8), 9);
+         }
+     }
+-    while (a.w < w + nw) { *a.w++ = (uint32_t)a.acc; a.acc >>= 32; }   // tail + zero padding
++    if (p.n) g->bb[p.w] = (uint32_t)p.acc;
++    g->nbits = nb; g->i = 0;
++    g->acc = 0; g->n = t->t_one ? 8 : 0;                   // 1236/fc: one extra half bit of silence
++    g->hdr = (uint32_t)(nslots - 1); g->words = nw; g->hdr_sent = false;
+     return nslots;
+ }
+ 
++uint32_t TAG_FUNC(tag_slots_next)(tag_slotgen_t *g) {
++    if (!g->hdr_sent) { g->hdr_sent = true; return g->hdr; }
++    while (g->n < 32 && g->i < g->nbits) {
++        int b = (int)((g->bb[g->i >> 5] >> (g->i & 31)) & 1u);
++        g->i++;
++        g->acc |= (uint64_t)(b ? 0x0055u : 0x5500u) << g->n;
++        g->n += 16;
++    }
++    uint32_t w = (uint32_t)g->acc;
++    g->acc >>= 32;
++    g->n = g->n > 32 ? g->n - 32 : 0;
++    return w;
++}
++
+ // ------------------------------------------------------------------ command decode at EOF (nfc_core.v)
+ static bool wr_ok(const nfc_tag_t *t, int p) {
+     if (p < 2 || p == 3) return false;
+@@ -247,8 +264,8 @@
+     t->t_crc = crc; t->t_short = shrt; t->pend_tx = true;
+ }
+ 
+-int TAG_FUNC(tag_rx_eof)(nfc_tag_t *t, uint32_t *words, int max_words) {
+-    if (!t->in_frame) return 0;
++static void TAG_FUNC(rx_eof_decode)(nfc_tag_t *t) {
++    if (!t->in_frame) { t->pend_tx = false; return; }
+     // nfc_rx EOF: if the last pause was a Z it was the EOF logic-0 -> drop it
+     t->in_frame = false;
+     if (t->phase && t->have_pend) deframe_bit(t, t->pend);
+@@ -337,8 +354,20 @@
+     t->last_ok = rx_ok; t->last_bad = rx_bad;
+     if (rx_ok) t->n_ok++;
+     if (rx_bad) t->n_bad++;
++}
++
++int TAG_FUNC(tag_rx_eof_begin)(nfc_tag_t *t, tag_slotgen_t *g, int max_words) {
++    if (!t->in_frame) return 0;
++    rx_eof_decode(t);
+     if (!t->pend_tx) return 0;
+-    int ns = build_slots(t, words, max_words);
++    int ns = tag_slots_begin(t, g, max_words);
+     if (ns) t->n_reply++;
+     return ns;
+ }
++
++int TAG_FUNC(tag_rx_eof)(nfc_tag_t *t, uint32_t *words, int max_words) {
++    tag_slotgen_t g;
++    int ns = tag_rx_eof_begin(t, &g, max_words);
++    for (int i = 0; ns && i < g.words; i++) words[i] = tag_slots_next(&g);
++    return ns;
++}
+--- B/nfc_tag_core.h	2026-11-28 18:52:37.035448469 +0530
++++ C/nfc_tag_core.h	2026-11-29 19:02:38.911094195 +0530
+@@ -61,6 +61,25 @@
+ // The 8 leading zero slots of the 1236/fc FDT case (last bit '1') are included.
+ int  tag_rx_eof(nfc_tag_t *t, uint32_t *words, int max_words);
+ 
++// Streaming reply (1.1): the same slot words as tag_rx_eof(), produced one word at a time so the
++// firmware can queue a reply right after decoding and finish it while it is being transmitted.
++typedef struct {
++    uint32_t bb[6];                 // packed reply bits, LSB first (<= 163 bits)
++    int      nbits, i;              // number of bits, next bit to expand
++    uint64_t acc;                   // slot accumulator
++    int      n;                     // valid slots in acc
++    uint32_t hdr;                   // words[0] = S
++    int      words;                 // total words incl. header
++    bool     hdr_sent;
++} tag_slotgen_t;
++
++// End of frame, streaming form: decode exactly as tag_rx_eof() and prepare the generator.
++// Returns S+1 (0 = no reply); then call tag_slots_next() 1 + (S+1+31)/32 times.
++int  tag_rx_eof_begin(nfc_tag_t *t, tag_slotgen_t *g, int max_words);
++uint32_t tag_slots_next(tag_slotgen_t *g);
++// Generator only (no decode), for tests: reply of the current descriptor in *t.
++int  tag_slots_begin(const nfc_tag_t *t, tag_slotgen_t *g, int max_words);
++
+ // Reply bits (SOF + data + parity + CRC) of the last tag_rx_eof(), for logging / tests.
+ int  tag_reply_bits(const nfc_tag_t *t, uint8_t *bits, int max_bits);
+ 
+--- B/CMakeLists.txt	2026-11-28 18:58:19.026063788 +0530
++++ C/CMakeLists.txt	2026-11-29 19:04:39.216802957 +0530
+@@ -9,16 +9,16 @@
+ set(CMAKE_C_STANDARD 11)
+ pico_sdk_init()
+ 
+-add_executable(tiny_nfc_pico main.c nfc_tag_core.c nfc_reader_codec.c)
++add_executable(tiny_nfc_pico main.c nfc_tag_core.c nfc_reader_codec.c rc522.c)
+ pico_generate_pio_header(tiny_nfc_pico ${CMAKE_CURRENT_LIST_DIR}/nfc_tag.pio)
+ pico_generate_pio_header(tiny_nfc_pico ${CMAKE_CURRENT_LIST_DIR}/nfc_reader.pio)
+ target_compile_options(tiny_nfc_pico PRIVATE -Wall -Wextra -O2)
+-target_link_libraries(tiny_nfc_pico pico_stdlib pico_multicore hardware_pio hardware_dma)
++target_link_libraries(tiny_nfc_pico pico_stdlib pico_multicore hardware_pio hardware_dma hardware_spi)
+ 
+ pico_enable_stdio_usb(tiny_nfc_pico 1)
+ pico_enable_stdio_uart(tiny_nfc_pico 0)
+ pico_set_program_name(tiny_nfc_pico "tiny_nfc_pico")
+-pico_set_program_version(tiny_nfc_pico "1.0b")
++pico_set_program_version(tiny_nfc_pico "1.1")
+ # whole image runs from SRAM: no XIP cache misses in the tag loop on core1
+ pico_set_binary_type(tiny_nfc_pico copy_to_ram)
+ pico_add_extra_outputs(tiny_nfc_pico)
+--- B/host.py	2026-11-28 19:06:55.384574937 +0530
++++ C/host.py	2026-11-29 19:05:46.054701971 +0530
+@@ -16,6 +16,7 @@
+ import csv
+ import datetime as dt
+ import json
++import re
+ import os
+ import sys
+ import time
+@@ -107,6 +108,14 @@
+     print("saved", os.path.relpath(fn))
+ 
+ 
++def pico_rw(pico, a):
++    """RW_PAGES the checks assume: --rw if given, else the tag's current cfg (firmware 1.1 default 12)."""
++    if getattr(a, "rw", None) is not None:
++        return a.rw
++    m = re.search(r"\brw=(\d+)", pico.cmd("cfg"))
++    return int(m.group(1)) if m else 2
++
++
+ def run_session(pico, read_state=True, tol=2, quiet=False, rw_pages=2):
+     s = session.Session(PicoTransport(pico, read_state), fdt_tol=tol,
+                         log=(lambda m: None) if quiet else print, rw_pages=rw_pages)
+@@ -119,9 +128,10 @@
+     p = Pico(a.port)
+     print(p.version, "on", p.port)
+     print(p.cmd("cfg reader=on"))
+-    res, fdts, t = run_session(p, tol=a.tol)
++    rw = pico_rw(p, a)
++    res, fdts, t = run_session(p, tol=a.tol, rw_pages=rw)
+     npass = sum(1 for _, ok, _ in res if ok)
+-    print(f"P1 loopback: {npass}/{len(res)} checks pass in {t:.1f} s")
++    print(f"P1 loopback (rw={rw}): {npass}/{len(res)} checks pass in {t:.1f} s")
+     print(p.cmd("tag"))
+     save("p1", dict(version=p.version, cfg=p.cmd("cfg"), results=res, fdts=fdts))
+     return 0 if npass == len(res) else 1
+@@ -131,9 +141,10 @@
+     p = Pico(a.port)
+     print(p.cmd("cfg reader=on"))
+     fails, hist = 0, {}
++    rw = pico_rw(p, a)
+     t0 = time.time()
+     for i in range(a.n):
+-        res, fdts, _ = run_session(p, tol=a.tol, quiet=True)
++        res, fdts, _ = run_session(p, tol=a.tol, quiet=True, rw_pages=rw)
+         bad = [r for r in res if not r[1]]
+         fails += bool(bad)
+         for _, f, e in fdts:
+@@ -155,7 +166,7 @@
+     for mpd in (4, 8, 16, 24, 31):
+         for pl in (28, 34, 41):
+             print(p.cmd(f"cfg mpd={mpd} pl={pl} reader=on"))
+-            res, fdts, _ = run_session(p, tol=a.tol, quiet=True)
++            res, fdts, _ = run_session(p, tol=a.tol, quiet=True, rw_pages=pico_rw(p, a))
+             npass = sum(1 for _, ok, _ in res if ok)
+             rows.append(dict(mpd=mpd, pause=pl, passed=npass, total=len(res)))
+             print(f"mpd={mpd:2d} ({mpd * 13.3:5.0f} ns)  pause={pl}: {npass}/{len(res)}")
+@@ -169,9 +180,10 @@
+     print(p.version, "on", p.port, "- P3: reader drives the TT chip (ui[0]=1 emulation mode)")
+     print(p.cmd("cfg reader=on"))
+     input("Power-cycle / reset the TT chip (rst_n), then press Enter ...")
+-    res, fdts, t = run_session(p, read_state=False, tol=a.tol)
++    rw = a.rw if a.rw is not None else 12            # the 2x2 chip: RW_PAGES = 12
++    res, fdts, t = run_session(p, read_state=False, tol=a.tol, rw_pages=rw)
+     npass = sum(1 for _, ok, _ in res if ok)
+-    print(f"P3 silicon (emulation mode): {npass}/{len(res)} checks pass in {t:.1f} s")
++    print(f"P3 silicon (emulation mode, rw={rw}): {npass}/{len(res)} checks pass in {t:.1f} s")
+     save("p3", dict(version=p.version, results=res, fdts=fdts))
+     return 0 if npass == len(res) else 1
+ 
+@@ -240,6 +252,7 @@
+     ap.add_argument("--port")
+     ap.add_argument("-n", type=int, default=100, help="soak: number of sessions")
+     ap.add_argument("--tol", type=int, default=2, help="FDT tolerance in carrier cycles")
++    ap.add_argument("--rw", type=int, help="RW_PAGES the checks assume (default: from the Pico's cfg; p3: 12)")
+     ap.add_argument("--reader-off", action="store_true", help="monitor: stop the on-board reader (P2)")
+     a = ap.parse_args()
+     if a.mode == "ports":
+--- B/session.py	2026-11-28 18:52:37.035719750 +0530
++++ C/session.py	2026-11-29 19:05:46.054023379 +0530
+@@ -138,9 +138,12 @@
+         need(r == [0x0A], f"lock write ACK {r}")
+         r, _, _ = self.txrx(iso.std_frame_bits(with_crc([0xA2, 5, 1, 2, 3, 4])), short4=True)
+         need(r == [0x00], f"locked page NAK {r}")
+-        r, _, _ = self.txrx(iso.std_frame_bits(with_crc([0xA2, 10, 1, 2, 3, 4])), short4=True)
+-        need(r == [0x00], f"ROM page NAK {r}")
+-        return "NAK: UID page, locked page 5, ROM page 10"
++        # first page that is not writable: ROM (statically locked) page 4 + RW_PAGES, or page 16
++        # (out of range) when all data pages 4..15 are writable (RW_PAGES = 12, the 2x2 chip)
++        rom = 10 if self.rw <= 6 else (4 + self.rw if 4 + self.rw <= 15 else 16)
++        r, _, _ = self.txrx(iso.std_frame_bits(with_crc([0xA2, rom, 1, 2, 3, 4])), short4=True)
++        need(r == [0x00], f"{'ROM' if rom < 16 else 'out-of-range'} page {rom} NAK {r}")
++        return f"NAK: UID page, locked page 5, {'ROM' if rom < 16 else 'out-of-range'} page {rom}"
+ 
+     def c09_badcrc(self):
+         bad = with_crc([0x30, 4])
+--- B/sim/test_slots.c	2026-11-28 19:06:55.546084376 +0530
++++ C/sim/test_slots.c	2026-11-29 19:02:51.677866332 +0530
+@@ -1,6 +1,7 @@
+-// test_slots.c - host check that the word-wise reply slot builder (build_slots, firmware 1.0b) gives
+-// exactly the slot words of the per-bit reference (build_slots_ref, the 1.0 code), for random reply
+-// states of every kind.   gcc -O2 -I.. sim/test_slots.c -o sim/build/test_slots && sim/build/test_slots
++// test_slots.c - host check of the streamed reply slot generator (firmware 1.1: tag_slots_begin /
++// tag_slots_next, used by core 1 and by tag_rx_eof) against the per-bit reference build_slots_ref
++// (the 1.0 code), for random reply states of every kind: same S+1 and the same slot words.
++//   gcc -O2 -I.. sim/test_slots.c -o sim/build/test_slots && sim/build/test_slots
+ #define TAG_SLOTS_REF
+ #include "../nfc_tag_core.c"
+ #include <stdio.h>
+@@ -19,15 +20,18 @@
+         uint32_t a[TAG_MAX_SLOT_WORDS], b[TAG_MAX_SLOT_WORDS];
+         memset(a, 0xA5, sizeof a); memset(b, 0x5A, sizeof b);
+         int mw = (rand() % 10 == 0) ? 1 + rand() % TAG_MAX_SLOT_WORDS : TAG_MAX_SLOT_WORDS;
+-        int ra = build_slots_ref(&t, a, mw), rb = build_slots(&t, b, mw);
+-        if (ra) nz++;
++        int ra = build_slots_ref(&t, a, mw);
++        tag_slotgen_t g;
++        int rb = tag_slots_begin(&t, &g, mw);
+         int nw = ra ? 1 + (ra + 31) / 32 : 0;
+-        if (ra != rb || memcmp(a, b, (size_t)nw * 4)) {
+-            if (fails++ < 5) printf("FAIL it=%ld kind=%d nbytes=%d crc=%d short=%d one=%d first=%d ref=%d fast=%d\n",
++        if (rb) for (int i = 0; i < g.words; i++) b[i] = tag_slots_next(&g);
++        if (ra) nz++;
++        if (ra != rb || (rb && g.words != nw) || memcmp(a, b, (size_t)nw * 4)) {
++            if (fails++ < 5) printf("FAIL it=%ld kind=%d nbytes=%d crc=%d short=%d one=%d first=%d ref=%d gen=%d\n",
+                                     it, t.kind, t.t_nbytes, t.t_crc, t.t_short, t.t_one, t.t_first, ra, rb);
+         }
+     }
+-    printf("slot builder: %ld random reply states (%ld with a reply), %ld mismatches: %s\n",
++    printf("slot generator: %ld random reply states (%ld with a reply), %ld mismatches: %s\n",
+            iters, nz, fails, fails ? "FAIL" : "OK");
+     return fails != 0;
+ }
+--- B/sim/test_codec.py	2026-11-28 18:52:37.035780857 +0530
++++ C/sim/test_codec.py	2026-11-29 19:06:01.697449247 +0530
+@@ -66,11 +66,12 @@
+ 
+ def main():
+     ok = True
+-    for P, jit in [(28, 0), (34, 0), (41, 0), (28, 8), (41, 8), (34, 12)]:
+-        tr = FrameTransport(pause_len=P, jitter=jit, rng=random.Random(P * 100 + jit))
+-        res = session.Session(tr, fdt_tol=0, log=lambda s: None).run()
++    for P, jit, rw in [(28, 0, 2), (34, 0, 2), (41, 0, 2), (28, 8, 2), (41, 8, 2), (34, 12, 2),
++                       (28, 0, 12), (34, 0, 12), (41, 8, 12)]:   # rw=12: the 2x2 chip, firmware 1.1 default
++        tr = FrameTransport(pause_len=P, jitter=jit, rng=random.Random(P * 100 + jit), rw_pages=rw)
++        res = session.Session(tr, fdt_tol=0, log=lambda s: None, rw_pages=rw).run()
+         npass = sum(1 for _, p, _ in res if p)
+-        print(f"pause={P:2d} jitter=+-{jit:2d}: {npass}/{len(res)} checks pass")
++        print(f"pause={P:2d} jitter=+-{jit:2d} rw={rw:2d}: {npass}/{len(res)} checks pass")
+         for name, p, d in res:
+             if not p:
+                 print("   FAIL", name, d)
+--- B/sim/test_p1_sim.py	2026-11-28 18:52:37.035792083 +0530
++++ C/sim/test_p1_sim.py	2026-11-29 19:06:01.698273182 +0530
+@@ -192,13 +192,13 @@
+     corners = [dict()]
+     if a.sweep:
+         corners += [dict(pause_len=28), dict(pause_len=41), dict(mpd=6), dict(mpd=31),
+-                    dict(cpu_latency_us=45.0), dict(lm_pin=5, pause_len=30)]
++                    dict(cpu_latency_us=45.0), dict(lm_pin=5, pause_len=30), dict(rw_pages=12)]
+     for c in corners:
+         t0 = time.time()
+         kw = dict(n_fdt=a.n_fdt)
+         kw.update(c)
+         sysm = P1(**kw)
+-        s = session.Session(sysm, fdt_tol=1, log=lambda m: None)
++        s = session.Session(sysm, fdt_tol=1, log=lambda m: None, rw_pages=kw.get("rw_pages", 2))
+         res = s.run()
+         npass = sum(1 for _, p, _ in res if p)
+         fdts = sorted({(e, f) for _, f, e in s.fdts})
+--- B/sim/run_all.sh	2026-11-28 19:06:55.559195353 +0530
++++ C/sim/run_all.sh	2026-11-29 19:02:51.693041628 +0530
+@@ -1,6 +1,6 @@
+ #!/bin/bash
+ # Host-side verification of the stage P firmware (no hardware needed).
+-#   0. 1.0b slot builder == 1.0 per-bit one  sim/test_slots.c
++#   0. 1.1 slot generator == 1.0 per-bit one sim/test_slots.c
+ #   1. C port vs model, frame level           sim/test_codec.py
+ #   2. host.py against a fake Pico            sim/test_host.py
+ #   3. PIO machine code + C port at 150 MHz   sim/test_p1_sim.py --sweep
+--- /dev/null	2026-11-28 22:03:45.217028056 +0530
++++ C/rc522.c	2026-11-29 19:05:46.053237555 +0530
+@@ -0,0 +1,276 @@
++// rc522.c - NXP MFRC522 reader driver + "rd" command set (firmware 1.1, core 0)
++// Register map and command sequence follow the NXP MFRC522 data sheet; the init values are the
++// usual ones (timer 25 ms timeout, Force100ASK, CRC preset 6363h). CRC_A and parity of ISO 14443A
++// frames: parity by the chip, CRC_A computed here (TxCRCEn / RxCRCEn stay off) so short frames,
++// bit-oriented anticollision and 4-bit ACK/NAK all go through one transceive path.
++// SPDX-License-Identifier: Apache-2.0
++#include <stdio.h>
++#include <stdlib.h>
++#include <string.h>
++#include "pico/stdlib.h"
++#include "hardware/spi.h"
++#include "rc522.h"
++
++#define RC_SPI      spi0
++#define PIN_RC_MISO 16
++#define PIN_RC_CS   17
++#define PIN_RC_SCK  18
++#define PIN_RC_MOSI 19
++#define PIN_RC_RST  20
++#define RC_SPI_HZ   4000000u
++
++enum {                                     // registers
++    CommandReg = 0x01, ComIEnReg = 0x02, ComIrqReg = 0x04, DivIrqReg = 0x05, ErrorReg = 0x06,
++    Status2Reg = 0x08, FIFODataReg = 0x09, FIFOLevelReg = 0x0A, ControlReg = 0x0C, BitFramingReg = 0x0D,
++    CollReg = 0x0E, ModeReg = 0x11, TxModeReg = 0x12, RxModeReg = 0x13, TxControlReg = 0x14,
++    TxASKReg = 0x15, ModWidthReg = 0x24, RFCfgReg = 0x26, CWGsPReg = 0x28, ModGsPReg = 0x29,
++    TModeReg = 0x2A, TPrescalerReg = 0x2B, TReloadRegH = 0x2C, TReloadRegL = 0x2D, VersionReg = 0x37,
++};
++enum { PCD_Idle = 0x00, PCD_Transceive = 0x0C, PCD_SoftReset = 0x0F };
++enum { ST_OK = 0, ST_TIMEOUT = 1, ST_ERR = 2, ST_COLL = 3, ST_CRC = 4, ST_NOINIT = 5 };
++static const char *st_name[] = {"ok", "timeout", "err", "coll", "crc", "noinit"};
++
++static bool rc_ready;
++static uint8_t rc_err;                     // ErrorReg of the last failed transceive
++
++// ------------------------------------------------------------------ SPI register access
++static void wr(uint8_t reg, uint8_t v) {
++    uint8_t b[2] = {(uint8_t)((reg << 1) & 0x7E), v};
++    gpio_put(PIN_RC_CS, 0); spi_write_blocking(RC_SPI, b, 2); gpio_put(PIN_RC_CS, 1);
++}
++static uint8_t rd(uint8_t reg) {
++    uint8_t t[2] = {(uint8_t)(0x80 | ((reg << 1) & 0x7E)), 0}, r[2];
++    gpio_put(PIN_RC_CS, 0); spi_write_read_blocking(RC_SPI, t, r, 2); gpio_put(PIN_RC_CS, 1);
++    return r[1];
++}
++static void setb(uint8_t reg, uint8_t m) { wr(reg, (uint8_t)(rd(reg) | m)); }
++static void clrb(uint8_t reg, uint8_t m) { wr(reg, (uint8_t)(rd(reg) & ~m)); }
++
++// ------------------------------------------------------------------ ISO 14443A helpers
++static uint16_t crc_a(const uint8_t *d, int n) {
++    uint16_t c = 0x6363;
++    for (int i = 0; i < n; i++) {
++        uint8_t v = d[i] ^ (uint8_t)c;
++        v ^= (uint8_t)(v << 4);
++        c = (uint16_t)((c >> 8) ^ ((uint16_t)v << 8) ^ ((uint16_t)v << 3) ^ (v >> 4));
++    }
++    return c;
++}
++static int add_crc(uint8_t *d, int n) { uint16_t c = crc_a(d, n); d[n] = (uint8_t)c; d[n + 1] = (uint8_t)(c >> 8); return n + 2; }
++static bool crc_good(const uint8_t *d, int n) { return n >= 3 && crc_a(d, n - 2) == (uint16_t)(d[n - 2] | (d[n - 1] << 8)); }
++
++static void hexline(const uint8_t *d, int n) { for (int i = 0; i < n; i++) printf("%02X", d[i]); }
++static int parse_hex(const char *s, uint8_t *out, int max) {
++    int n = 0, hi = -1;
++    for (; *s && n < max; s++) {
++        int v = (*s >= '0' && *s <= '9') ? *s - '0' : (*s >= 'a' && *s <= 'f') ? *s - 'a' + 10
++              : (*s >= 'A' && *s <= 'F') ? *s - 'A' + 10 : -1;
++        if (v < 0) { if (*s == ' ') continue; break; }
++        if (hi < 0) hi = v; else { out[n++] = (uint8_t)(hi << 4 | v); hi = -1; }
++    }
++    return n;
++}
++
++// ------------------------------------------------------------------ init and transceive
++static int rc_init(void) {
++    spi_init(RC_SPI, RC_SPI_HZ);
++    spi_set_format(RC_SPI, 8, SPI_CPOL_0, SPI_CPHA_0, SPI_MSB_FIRST);
++    gpio_set_function(PIN_RC_MISO, GPIO_FUNC_SPI);
++    gpio_set_function(PIN_RC_SCK, GPIO_FUNC_SPI);
++    gpio_set_function(PIN_RC_MOSI, GPIO_FUNC_SPI);
++    gpio_init(PIN_RC_CS); gpio_set_dir(PIN_RC_CS, true); gpio_put(PIN_RC_CS, 1);
++    gpio_init(PIN_RC_RST); gpio_set_dir(PIN_RC_RST, true);
++    gpio_put(PIN_RC_RST, 0); sleep_ms(2); gpio_put(PIN_RC_RST, 1); sleep_ms(50);   // hard reset
++    wr(CommandReg, PCD_SoftReset); sleep_ms(50);
++    for (int i = 0; i < 10 && (rd(CommandReg) & 0x10); i++) sleep_ms(5);          // PowerDown cleared
++    wr(TxModeReg, 0x00); wr(RxModeReg, 0x00);       // 106 kbit/s, no hardware CRC
++    wr(ModWidthReg, 0x26);
++    wr(TModeReg, 0x80); wr(TPrescalerReg, 0xA9);    // TAuto, 40 kHz timer
++    wr(TReloadRegH, 0x03); wr(TReloadRegL, 0xE8);   // 1000 ticks = 25 ms receive timeout
++    wr(TxASKReg, 0x40);                             // Force100ASK: 100 % ASK pauses (ISO 14443A)
++    wr(ModeReg, 0x3D);                              // CRC preset 6363h
++    clrb(CollReg, 0x80);                            // bits after a collision are cleared
++    setb(TxControlReg, 0x03);                       // antenna drivers TX1, TX2 on
++    uint8_t v = rd(VersionReg);
++    rc_ready = (v != 0x00 && v != 0xFF);
++    return v;
++}
++
++// tx: bytes, txbits = number of valid bits in the last byte (0 = 8). Returns status; *rxbits = bits received.
++static int rc_txrx(const uint8_t *tx, int ntx, int txlast, uint8_t *rx, int rxmax, int *rxbits, int rxalign) {
++    if (!rc_ready) return ST_NOINIT;
++    wr(CommandReg, PCD_Idle);
++    wr(ComIrqReg, 0x7F);                            // clear all IRQ flags
++    wr(FIFOLevelReg, 0x80);                         // flush FIFO
++    for (int i = 0; i < ntx; i++) wr(FIFODataReg, tx[i]);
++    wr(BitFramingReg, (uint8_t)((rxalign << 4) | (txlast & 7)));
++    wr(CommandReg, PCD_Transceive);
++    setb(BitFramingReg, 0x80);                      // StartSend
++    absolute_time_t to = make_timeout_time_ms(40);
++    uint8_t irq;
++    for (;;) {
++        irq = rd(ComIrqReg);
++        if (irq & 0x30) break;                      // RxIRq or IdleIRq
++        if ((irq & 0x01) || time_reached(to)) { clrb(BitFramingReg, 0x80); wr(CommandReg, PCD_Idle); return ST_TIMEOUT; }
++    }
++    clrb(BitFramingReg, 0x80);
++    uint8_t err = rd(ErrorReg);
++    if (err & 0x13) { rc_err = err; return ST_ERR; }        // BufferOvfl, ParityErr, ProtocolErr
++    int n = rd(FIFOLevelReg);
++    if (n > rxmax) n = rxmax;
++    for (int i = 0; i < n; i++) rx[i] = rd(FIFODataReg);
++    int last = rd(ControlReg) & 0x07;
++    *rxbits = n ? (n - 1) * 8 + (last ? last : 8) : 0;
++    if (err & 0x08) { rc_err = err; return ST_COLL; }
++    return n ? ST_OK : ST_TIMEOUT;
++}
++
++static int rc_short(uint8_t cmd7, uint8_t *atqa) {          // REQA 26h / WUPA 52h, 7-bit frame
++    int nb = 0;
++    wr(BitFramingReg, 0x00);
++    int st = rc_txrx(&cmd7, 1, 7, atqa, 2, &nb, 0);
++    if (st == ST_OK && nb != 16) st = ST_ERR;
++    return st;
++}
++
++static int rc_frame_crc(const uint8_t *d, int n, uint8_t *rx, int rxmax, int *nrx) {   // std frame + CRC_A
++    uint8_t f[24]; memcpy(f, d, (size_t)n); n = add_crc(f, n);
++    int nb = 0, st = rc_txrx(f, n, 0, rx, rxmax, &nb, 0);
++    *nrx = nb;
++    return st;
++}
++
++static uint8_t uid[7], atqa[2], sak;
++static int uid_len;
++
++// full select: REQA (or WUPA), ANTICOLL + SELECT for CL1 and, if CT = 88h, CL2
++static int rc_select(bool wupa) {
++    uid_len = 0;
++    int st = rc_short(wupa ? 0x52 : 0x26, atqa);
++    if (st) return st;
++    for (int cl = 0; cl < 2; cl++) {
++        uint8_t sel = cl ? 0x95 : 0x93, ac[2] = {sel, 0x20}, r[8];
++        int nb = 0;
++        st = rc_txrx(ac, 2, 0, r, sizeof r, &nb, 0);
++        if (st) return st;
++        if (nb != 40 || (r[0] ^ r[1] ^ r[2] ^ r[3]) != r[4]) return ST_ERR;   // 4 UID bytes + BCC
++        uint8_t s[7] = {sel, 0x70, r[0], r[1], r[2], r[3], r[4]}, sk[4];
++        st = rc_frame_crc(s, 7, sk, sizeof sk, &nb);
++        if (st) return st;
++        if (nb != 24 || !crc_good(sk, 3)) return ST_CRC;
++        sak = sk[0];
++        if (r[0] == 0x88) { memcpy(uid + uid_len, r + 1, 3); uid_len += 3; }
++        else { memcpy(uid + uid_len, r, 4); uid_len += 4; }
++        if (!(sak & 0x04)) return ST_OK;                                     // UID complete
++    }
++    return ST_ERR;
++}
++
++static int rc_read(int page, uint8_t *d16) {
++    uint8_t c[2] = {0x30, (uint8_t)page}, r[20];
++    int nb = 0, st = rc_frame_crc(c, 2, r, sizeof r, &nb);
++    if (st) return st;
++    if (nb == 4) { d16[0] = r[0]; return ST_ERR; }                         // 4-bit NAK
++    if (nb != 144 || !crc_good(r, 18)) return ST_CRC;
++    memcpy(d16, r, 16);
++    return ST_OK;
++}
++
++static void print_st(const char *what, int st) {
++    printf("rd %s %s", what, st_name[st]);
++    if (st == ST_ERR || st == ST_COLL) printf(" errreg=%02X", rc_err);
++}
++
++// ------------------------------------------------------------------ "rd" command
++void rc522_cmd(char *args) {
++    char *sub = strtok(args, " ");
++    if (!sub) { printf("rd err usage: see help\n"); return; }
++    char *a1 = strtok(NULL, " "), *a2 = strtok(NULL, " ");
++    if (!strcmp(sub, "init")) {
++        int v = rc_init();
++        printf("rd init version=%02X %s\n", v, rc_ready ? "ok" : "no-chip");
++        return;
++    }
++    if (!rc_ready) { printf("rd noinit (run 'rd init')\n"); return; }
++    if (!strcmp(sub, "on")) { setb(TxControlReg, 0x03); printf("rd field on\n"); }
++    else if (!strcmp(sub, "off")) { clrb(TxControlReg, 0x03); printf("rd field off\n"); }
++    else if (!strcmp(sub, "reqa") || !strcmp(sub, "wupa")) {
++        int st = rc_short(!strcmp(sub, "wupa") ? 0x52 : 0x26, atqa);
++        print_st(sub, st);
++        if (!st) printf(" atqa=%02X%02X", atqa[0], atqa[1]);
++        putchar('\n');
++    } else if (!strcmp(sub, "id")) {
++        int st = rc_select(a1 && !strcmp(a1, "wupa"));
++        print_st("id", st);
++        if (!st) { printf(" atqa=%02X%02X uid=", atqa[0], atqa[1]); hexline(uid, uid_len); printf(" sak=%02X", sak); }
++        putchar('\n');
++    } else if (!strcmp(sub, "read") && a1) {
++        uint8_t d[16];
++        int st = rc_read(atoi(a1), d);
++        print_st("read", st);
++        if (!st) { printf(" p=%d ", atoi(a1)); hexline(d, 16); }
++        else if (st == ST_ERR) printf(" nak=%X", d[0] & 0x0F);
++        putchar('\n');
++    } else if (!strcmp(sub, "write") && a1 && a2) {
++        uint8_t c[6] = {0xA2, (uint8_t)atoi(a1)}, r[2];
++        if (parse_hex(a2, c + 2, 4) != 4) { printf("rd err write needs 8 hex digits\n"); return; }
++        int nb = 0, st = rc_frame_crc(c, 6, r, sizeof r, &nb);
++        if (st) { print_st("write", st); putchar('\n'); return; }
++        if (nb == 4) printf("rd write %s %X\n", (r[0] & 0x0F) == 0x0A ? "ack" : "nak", r[0] & 0x0F);
++        else printf("rd write err bits=%d\n", nb);
++    } else if (!strcmp(sub, "dump")) {
++        int pages = a1 ? atoi(a1) : 16;
++        if (pages < 4 || pages > 64) pages = 16;
++        int st = rc_select(false);
++        if (st) { print_st("dump", st); printf(" (select)\n"); return; }
++        printf("rd dump ok uid="); hexline(uid, uid_len); printf(" sak=%02X pages=%d ", sak, pages);
++        for (int p = 0; p < pages; p += 4) {
++            uint8_t d[16];
++            st = rc_read(p, d);
++            if (st) { printf(" [read %d %s]", p, st_name[st]); break; }
++            hexline(d, (pages - p) >= 4 ? 16 : (pages - p) * 4);
++        }
++        putchar('\n');
++    } else if (!strcmp(sub, "halt")) {
++        uint8_t c[2] = {0x50, 0x00}, r[4];
++        int nb = 0, st = rc_frame_crc(c, 2, r, sizeof r, &nb);
++        printf("rd halt %s\n", st == ST_TIMEOUT ? "ok (no answer)" : "unexpected answer");
++    } else if (!strcmp(sub, "poll") && a1) {
++        int n = atoi(a1), ms = a2 ? atoi(a2) : 50, ok = 0, none = 0, bad = 0;
++        for (int i = 0; i < n; i++) {
++            uint8_t q[2];
++            int st = rc_short(0x26, q);
++            if (st == ST_OK && q[0] == 0x44 && q[1] == 0x00) ok++;
++            else if (st == ST_TIMEOUT) none++;
++            else bad++;
++            sleep_ms((uint32_t)ms);
++        }
++        printf("rd poll n=%d atqa4400=%d none=%d other=%d\n", n, ok, none, bad);
++    } else if ((!strcmp(sub, "raw") || !strcmp(sub, "rawc")) && a1) {
++        uint8_t f[24], r[24];
++        int n = parse_hex(a1, f, 20), last = a2 ? atoi(a2) & 7 : 0, nb = 0, st;
++        if (!n) { printf("rd err raw needs hex bytes\n"); return; }
++        if (!strcmp(sub, "rawc")) { n = add_crc(f, n); last = 0; }
++        st = rc_txrx(f, n, last, r, sizeof r, &nb, 0);
++        print_st(sub, st);
++        if (!st || st == ST_COLL) { printf(" bits=%d ", nb); hexline(r, (nb + 7) / 8); if (nb >= 24 && nb % 8 == 0) printf(" crc=%s", crc_good(r, nb / 8) ? "ok" : "bad"); }
++        putchar('\n');
++    } else if (!strcmp(sub, "reg") && a1) {
++        int reg = (int)strtol(a1, NULL, 16) & 0x3F;
++        if (a2) wr((uint8_t)reg, (uint8_t)strtol(a2, NULL, 16));
++        printf("rd reg %02X=%02X\n", reg, rd((uint8_t)reg));
++    } else if (!strcmp(sub, "cfg")) {
++        for (char *t = a1; t; t = (t == a1) ? a2 : strtok(NULL, " ")) {
++            char *eq = strchr(t, '=');
++            if (!eq) break;
++            *eq = 0;
++            int v = (int)strtol(eq + 1, NULL, 0);
++            if (!strcmp(t, "modwidth")) wr(ModWidthReg, (uint8_t)v);
++            else if (!strcmp(t, "gain")) wr(RFCfgReg, (uint8_t)((v & 7) << 4));
++            else if (!strcmp(t, "drive")) { wr(CWGsPReg, (uint8_t)(v & 0x3F)); }
++            else { printf("rd err cfg key %s\n", t); return; }
++        }
++        printf("rd cfg modwidth=%02X gain=%d drive=%02X modgsp=%02X txask=%02X version=%02X\n", rd(ModWidthReg),
++               (rd(RFCfgReg) >> 4) & 7, rd(CWGsPReg) & 0x3F, rd(ModGsPReg) & 0x3F, rd(TxASKReg), rd(VersionReg));
++    } else printf("rd err unknown '%s' (init|on|off|reqa|wupa|id|read|write|dump|halt|poll|raw|rawc|reg|cfg)\n", sub);
++}
+--- /dev/null	2026-11-28 22:03:45.217028056 +0530
++++ C/rc522.h	2026-11-29 19:04:30.968802467 +0530
+@@ -0,0 +1,8 @@
++// rc522.h - NXP MFRC522 (RC522 module) as an ISO 14443A bench reader on the Pico 2 W (firmware 1.1)
++// Wiring (SPI0, 3.3 V): SDA/SS GP17, SCK GP18, MOSI GP19, MISO GP16, RST GP20, IRQ GP21 (unused).
++// Runs on core 0 only (USB command "rd ..."); core 1 (the tag) is not touched.
++// SPDX-License-Identifier: Apache-2.0
++#ifndef RC522_H
++#define RC522_H
++void rc522_cmd(char *args);   // "rd <subcommand>", prints one line starting with "rd "
++#endif

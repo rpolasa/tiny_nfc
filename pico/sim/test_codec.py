@@ -66,11 +66,12 @@ class FrameTransport:
 
 def main():
     ok = True
-    for P, jit in [(28, 0), (34, 0), (41, 0), (28, 8), (41, 8), (34, 12)]:
-        tr = FrameTransport(pause_len=P, jitter=jit, rng=random.Random(P * 100 + jit))
-        res = session.Session(tr, fdt_tol=0, log=lambda s: None).run()
+    for P, jit, rw in [(28, 0, 2), (34, 0, 2), (41, 0, 2), (28, 8, 2), (41, 8, 2), (34, 12, 2),
+                       (28, 0, 12), (34, 0, 12), (41, 8, 12)]:   # rw=12: the 2x2 chip, firmware 1.1 default
+        tr = FrameTransport(pause_len=P, jitter=jit, rng=random.Random(P * 100 + jit), rw_pages=rw)
+        res = session.Session(tr, fdt_tol=0, log=lambda s: None, rw_pages=rw).run()
         npass = sum(1 for _, p, _ in res if p)
-        print(f"pause={P:2d} jitter=+-{jit:2d}: {npass}/{len(res)} checks pass")
+        print(f"pause={P:2d} jitter=+-{jit:2d} rw={rw:2d}: {npass}/{len(res)} checks pass")
         for name, p, d in res:
             if not p:
                 print("   FAIL", name, d)

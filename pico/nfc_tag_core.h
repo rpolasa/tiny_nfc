@@ -61,6 +61,25 @@ int  tag_rx_interval(nfc_tag_t *t, uint32_t cnt);
 // The 8 leading zero slots of the 1236/fc FDT case (last bit '1') are included.
 int  tag_rx_eof(nfc_tag_t *t, uint32_t *words, int max_words);
 
+// Streaming reply (1.1): the same slot words as tag_rx_eof(), produced one word at a time so the
+// firmware can queue a reply right after decoding and finish it while it is being transmitted.
+typedef struct {
+    uint32_t bb[6];                 // packed reply bits, LSB first (<= 163 bits)
+    int      nbits, i;              // number of bits, next bit to expand
+    uint64_t acc;                   // slot accumulator
+    int      n;                     // valid slots in acc
+    uint32_t hdr;                   // words[0] = S
+    int      words;                 // total words incl. header
+    bool     hdr_sent;
+} tag_slotgen_t;
+
+// End of frame, streaming form: decode exactly as tag_rx_eof() and prepare the generator.
+// Returns S+1 (0 = no reply); then call tag_slots_next() 1 + (S+1+31)/32 times.
+int  tag_rx_eof_begin(nfc_tag_t *t, tag_slotgen_t *g, int max_words);
+uint32_t tag_slots_next(tag_slotgen_t *g);
+// Generator only (no decode), for tests: reply of the current descriptor in *t.
+int  tag_slots_begin(const nfc_tag_t *t, tag_slotgen_t *g, int max_words);
+
 // Reply bits (SOF + data + parity + CRC) of the last tag_rx_eof(), for logging / tests.
 int  tag_reply_bits(const nfc_tag_t *t, uint8_t *bits, int max_bits);
 

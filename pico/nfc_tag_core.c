@@ -155,7 +155,8 @@ int TAG_FUNC(tag_reply_bits)(const nfc_tag_t *t, uint8_t *bits, int max_bits) {
     return n;
 }
 
-static int TAG_FUNC(build_slots)(nfc_tag_t *t, uint32_t *w, int max_words) {
+#ifdef TAG_SLOTS_REF
+int build_slots_ref(nfc_tag_t *t, uint32_t *w, int max_words) {
     uint8_t bits[1 + 18 * 9];
     int nb = tag_reply_bits(t, bits, (int)sizeof bits);
     int nslots = (t->t_one ? 8 : 0) + nb * 16 + 1;     // + final 0 pad
@@ -174,6 +175,80 @@ static int TAG_FUNC(build_slots)(nfc_tag_t *t, uint32_t *w, int max_words) {
     }
     return nslots;
 }
+#endif
+
+// Reply slots, streamed (1.1).  Same slot words as the per-bit reference (build_slots_ref, the 1.0
+// code, kept for the host-side equivalence test sim/test_slots.c): every reply bit becomes 16 slots,
+// '1' = subcarrier in the first half (slots 0,2,4,6 -> 0x0055), '0' = second half (0x5500).
+// tag_slots_begin() packs the reply bits bytewise (SOF, data + odd parity, CRC_A + parity: ~20 steps
+// for an 18-byte READ reply); tag_slots_next() expands two bits per 32-slot word on demand, so the
+// time to queue a reply no longer grows with its length.
+static inline uint16_t crc_byte(uint16_t c, uint8_t v) {          // CRC_A, LSB first, = 8 x crc_step
+    v ^= (uint8_t)c;
+    v ^= (uint8_t)(v << 4);
+    return (uint16_t)((c >> 8) ^ ((uint16_t)v << 8) ^ ((uint16_t)v << 3) ^ (v >> 4));
+}
+
+typedef struct { uint64_t acc; int n, w; uint32_t *bb; } bitpack_t;
+
+static inline void TAG_FUNC(pack)(bitpack_t *p, uint32_t v, int len) {
+    p->acc |= (uint64_t)v << p->n;
+    p->n += len;
+    while (p->n >= 32) { p->bb[p->w++] = (uint32_t)p->acc; p->acc >>= 32; p->n -= 32; }
+}
+
+int TAG_FUNC(tag_slots_begin)(const nfc_tag_t *t, tag_slotgen_t *g, int max_words) {
+    if (!t->pend_tx) return 0;
+    const int p0 = t->t_first;
+    const bool shrt = t->t_short && t->t_nbytes;           // as tag_reply_bits: a 4-bit frame needs a byte
+    const int nb = shrt ? 1 + 4
+                 : 1 + (t->t_nbytes ? 9 * t->t_nbytes - p0 : 0) + (t->t_crc ? 18 : 0);
+    const int nslots = (t->t_one ? 8 : 0) + nb * 16 + 1;   // + final 0 pad
+    const int nw = 1 + (nslots + 31) / 32;
+    if (nw > max_words) return 0;
+    bitpack_t p = {0, 0, 0, g->bb};
+    pack(&p, 1, 1);                                        // SOF
+    if (shrt) {
+        pack(&p, tx_byte(t, 0) & 0x0Fu, 4);                // 4-bit ACK / NAK
+    } else {
+        uint16_t crc = 0x6363;
+        for (int bi = 0; bi < t->t_nbytes; bi++) {
+            uint8_t v = tx_byte(t, bi);
+            uint32_t f = (uint32_t)v | ((uint32_t)parity_odd(v) << 8);
+            if (bi == 0 && p0) {
+                pack(&p, f >> p0, 9 - p0);
+                for (int k = p0; k < 8; k++) crc = crc_step(crc, (v >> k) & 1);
+            } else {
+                pack(&p, f, 9);
+                crc = crc_byte(crc, v);
+            }
+        }
+        if (t->t_crc) {
+            uint8_t c0 = (uint8_t)(crc & 0xFF), c1 = (uint8_t)(crc >> 8);
+            pack(&p, (uint32_t)c0 | ((uint32_t)parity_odd(c0) << 8), 9);
+            pack(&p, (uint32_t)c1 | ((uint32_t)parity_odd(c1) << 8), 9);
+        }
+    }
+    if (p.n) g->bb[p.w] = (uint32_t)p.acc;
+    g->nbits = nb; g->i = 0;
+    g->acc = 0; g->n = t->t_one ? 8 : 0;                   // 1236/fc: one extra half bit of silence
+    g->hdr = (uint32_t)(nslots - 1); g->words = nw; g->hdr_sent = false;
+    return nslots;
+}
+
+uint32_t TAG_FUNC(tag_slots_next)(tag_slotgen_t *g) {
+    if (!g->hdr_sent) { g->hdr_sent = true; return g->hdr; }
+    while (g->n < 32 && g->i < g->nbits) {
+        int b = (int)((g->bb[g->i >> 5] >> (g->i & 31)) & 1u);
+        g->i++;
+        g->acc |= (uint64_t)(b ? 0x0055u : 0x5500u) << g->n;
+        g->n += 16;
+    }
+    uint32_t w = (uint32_t)g->acc;
+    g->acc >>= 32;
+    g->n = g->n > 32 ? g->n - 32 : 0;
+    return w;
+}
 
 // ------------------------------------------------------------------ command decode at EOF (nfc_core.v)
 static bool wr_ok(const nfc_tag_t *t, int p) {
@@ -189,8 +264,8 @@ static void TAG_FUNC(set_tx)(nfc_tag_t *t, int kind, int nbytes, int first, bool
     t->t_crc = crc; t->t_short = shrt; t->pend_tx = true;
 }
 
-int TAG_FUNC(tag_rx_eof)(nfc_tag_t *t, uint32_t *words, int max_words) {
-    if (!t->in_frame) return 0;
+static void TAG_FUNC(rx_eof_decode)(nfc_tag_t *t) {
+    if (!t->in_frame) { t->pend_tx = false; return; }
     // nfc_rx EOF: if the last pause was a Z it was the EOF logic-0 -> drop it
     t->in_frame = false;
     if (t->phase && t->have_pend) deframe_bit(t, t->pend);
@@ -279,8 +354,20 @@ int TAG_FUNC(tag_rx_eof)(nfc_tag_t *t, uint32_t *words, int max_words) {
     t->last_ok = rx_ok; t->last_bad = rx_bad;
     if (rx_ok) t->n_ok++;
     if (rx_bad) t->n_bad++;
+}
+
+int TAG_FUNC(tag_rx_eof_begin)(nfc_tag_t *t, tag_slotgen_t *g, int max_words) {
+    if (!t->in_frame) return 0;
+    rx_eof_decode(t);
     if (!t->pend_tx) return 0;
-    int ns = build_slots(t, words, max_words);
+    int ns = tag_slots_begin(t, g, max_words);
     if (ns) t->n_reply++;
+    return ns;
+}
+
+int TAG_FUNC(tag_rx_eof)(nfc_tag_t *t, uint32_t *words, int max_words) {
+    tag_slotgen_t g;
+    int ns = tag_rx_eof_begin(t, &g, max_words);
+    for (int i = 0; ns && i < g.words; i++) words[i] = tag_slots_next(&g);
     return ns;
 }

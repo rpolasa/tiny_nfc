@@ -30,10 +30,11 @@
 
 #include "nfc_tag_core.h"
 #include "nfc_reader_codec.h"
+#include "rc522.h"
 #include "nfc_tag.pio.h"
 #include "nfc_reader.pio.h"
 
-#define FW_VERSION "1.0"
+#define FW_VERSION "1.1a"
 
 #define PIN_CARRIER   2
 #define PIN_PAUSE     3
@@ -61,13 +62,14 @@ typedef struct {
     int uid_cfg, rw_pages, cc3;
     int pause_len;         // reader pause length in carrier cycles (28..41)
     bool reader_on;
+    bool lm_off;           // 1.1: decode and log only, never load-modulate (S2/S3, sniffing)
 } cfg_t;
 
-static cfg_t cfg = {16, 0, PIN_LM_EXT, 5, 2, 0x00, 34, true};
+static cfg_t cfg = {16, 0, PIN_LM_EXT, 5, 12, 0x00, 34, true, false};   // 1.1: RW_PAGES 12 as the 2x2 chip
 static volatile bool cfg_req, cfg_ack, reset_req, mem_req;
 static volatile uint8_t mem_copy[64];
 static volatile uint8_t tag_state_copy;
-static volatile uint32_t stat_copy[8];
+static volatile uint32_t stat_copy[9];
 
 // ------------------------------------------------------------------ frame log (core1 -> core0)
 typedef struct {
@@ -89,9 +91,9 @@ static uint32_t rx_ring[RING_W] __attribute__((aligned(RING_W * 4)));
 
 // ================================================================== TAG (core1)
 static nfc_tag_t tag;
-static uint32_t tx_words[TAG_MAX_SLOT_WORDS];
-static int tx_len, tx_pos;
-static uint32_t n_fdt, n_late, n_abort;
+static tag_slotgen_t tx_gen;                          // 1.1: reply streamed word by word
+static int tx_left;                                   // words of the queued reply not yet in the FIFO
+static uint32_t n_fdt, n_late, n_abort, n_quiet;
 
 static void tag_pio_config(void) {
     PIO pio = pio0;
@@ -120,7 +122,7 @@ static void tag_pio_config(void) {
     gpio_put(PIN_LM_ONCHIP, 0);
     gpio_set_function(PIN_LM_EXT, GPIO_FUNC_SIO);      // the unused LM pin stays a low SIO output
     gpio_set_function(PIN_LM_ONCHIP, GPIO_FUNC_SIO);
-    pio_gpio_init(pio, (uint)cfg.lm_pin);
+    if (!cfg.lm_off) pio_gpio_init(pio, (uint)cfg.lm_pin);   // lm=off: both LM pins stay low SIO outputs
     c = nfc_tag_tx_program_get_default_config(off_tx);
     sm_config_set_in_pins(&c, PIN_CARRIER);
     sm_config_set_out_pins(&c, (uint)cfg.lm_pin, 1);
@@ -146,12 +148,12 @@ static void __not_in_flash_func(tx_abort)(void) {
     pio_sm_exec(pio, SM_TX, pio_encode_jmp(off_tx));
     pio_interrupt_clear(pio, 1);
     pio_sm_set_enabled(pio, SM_TX, true);
-    tx_len = tx_pos = 0;
+    tx_left = 0;
     n_abort++;
 }
 
 static inline bool tx_busy(void) {
-    return tx_pos < tx_len || !pio_sm_is_tx_fifo_empty(pio0, SM_TX) || pio_sm_get_pc(pio0, SM_TX) != off_tx;
+    return tx_left > 0 || !pio_sm_is_tx_fifo_empty(pio0, SM_TX) || pio_sm_get_pc(pio0, SM_TX) != off_tx;
 }
 
 static void __not_in_flash_func(log_frame)(uint32_t t, int nslots, bool late) {
@@ -165,6 +167,24 @@ static void __not_in_flash_func(log_frame)(uint32_t t, int nslots, bool late) {
     log_head = h + 1;
 }
 
+// ------------------------------------------------------------------ EOF timing instrumentation (1.0a)
+// det  = time from the last pause end to the start of tag_rx_eof (EOF detection: EOF_US + loop)
+// proc = time spent in tag_rx_eof (decode + reply build).  A reply is dropped as late when
+// det + proc >= GUARD_US.  Microsecond resolution (timer_hw->timerawl).
+static volatile uint32_t tm_n[K_NONE + 1], tm_det_last[K_NONE + 1], tm_det_max[K_NONE + 1],
+                         tm_proc_last[K_NONE + 1], tm_proc_max[K_NONE + 1];
+static volatile bool tm_clear;
+static void __not_in_flash_func(tm_record)(int k, uint32_t det, uint32_t proc) {
+    if (tm_clear) {
+        for (int i = 0; i <= K_NONE; i++) tm_n[i] = tm_det_last[i] = tm_det_max[i] = tm_proc_last[i] = tm_proc_max[i] = 0;
+        tm_clear = false;
+    }
+    if (k < 0 || k > K_NONE) k = K_NONE;
+    tm_n[k]++;
+    tm_det_last[k] = det;   if (det > tm_det_max[k]) tm_det_max[k] = det;
+    tm_proc_last[k] = proc; if (proc > tm_proc_max[k]) tm_proc_max[k] = proc;
+}
+
 static void __not_in_flash_func(core1_main)(void) {
     bool frame_open = false;
     uint32_t t_last = 0;
@@ -172,7 +192,7 @@ static void __not_in_flash_func(core1_main)(void) {
         if (cfg_req) {                                // apply configuration / reset between frames
             tag_pio_config();
             tag_init(&tag, (uint8_t)cfg.uid_cfg, (uint8_t)cfg.rw_pages, (uint8_t)cfg.cc3);
-            tx_len = tx_pos = 0; frame_open = false;
+            tx_left = 0; frame_open = false;
             cfg_req = false; cfg_ack = true;
         }
         if (reset_req) {
@@ -184,7 +204,7 @@ static void __not_in_flash_func(core1_main)(void) {
             tag_state_copy = tag.state;
             stat_copy[0] = tag.n_sof; stat_copy[1] = tag.n_eof; stat_copy[2] = tag.n_ok;
             stat_copy[3] = tag.n_bad; stat_copy[4] = tag.n_ferr; stat_copy[5] = tag.n_reply;
-            stat_copy[6] = n_late; stat_copy[7] = n_abort;
+            stat_copy[6] = n_late; stat_copy[7] = n_abort; stat_copy[8] = n_quiet;
             mem_req = false;
         }
         if (!pio_sm_is_rx_fifo_empty(pio0, SM_RX)) {
@@ -198,18 +218,29 @@ static void __not_in_flash_func(core1_main)(void) {
         if (frame_open && now - t_last > EOF_US) {
             frame_open = false;
             uint32_t okb = tag.n_ok, badb = tag.n_bad;
-            int n = tag_rx_eof(&tag, tx_words, TAG_MAX_SLOT_WORDS);
+            uint32_t t0 = timer_hw->timerawl;
+            int n = tag_rx_eof_begin(&tag, &tx_gen, TAG_MAX_SLOT_WORDS);   // decode + reply set-up only
             bool late = false;
             if (n) {
-                if (timer_hw->timerawl - t_last < GUARD_US) { tx_len = 1 + (n + 31) / 32; tx_pos = 0; }
-                else { late = true; n_late++; }
+                if (cfg.lm_off) { n_quiet++; }
+                else if (timer_hw->timerawl - t_last < GUARD_US) {
+                    tx_left = tx_gen.words;                  // queue now; the rest follows below and
+                    while (tx_left && !pio_sm_is_tx_fifo_full(pio0, SM_TX)) {   // while it is sent
+                        pio0->txf[SM_TX] = tag_slots_next(&tx_gen);
+                        tx_left--;
+                    }
+                } else { late = true; n_late++; }
             }
+            uint32_t t1 = timer_hw->timerawl;                // proc = decode + set-up + first FIFO fill
+            tm_record(n ? tag.kind : K_NONE, t0 - t_last, t1 - t0);
             if (tag.n_ok != okb) gpio_xor_mask(1u << PIN_RX_OK);
             if (tag.n_bad != badb) gpio_xor_mask(1u << PIN_RX_BAD);
             log_frame(t_last, late ? 0 : n, late);
         }
-        while (tx_pos < tx_len && !pio_sm_is_tx_fifo_full(pio0, SM_TX))
-            pio0->txf[SM_TX] = tx_words[tx_pos++];
+        while (tx_left && !pio_sm_is_tx_fifo_full(pio0, SM_TX)) {   // 1 word per 18.9 us drains
+            pio0->txf[SM_TX] = tag_slots_next(&tx_gen);
+            tx_left--;
+        }
     }
 }
 
@@ -317,7 +348,7 @@ static void snapshot(void) {
 
 static void print_cfg(void) {
     printf("cfg mpd=%d fdt=%d lm=%s uid=%d rw=%d cc=%s pl=%d reader=%s nfdt=%lu clk=%lu\n",
-           cfg.mpd, cfg.fdt_adj, cfg.lm_pin == PIN_LM_EXT ? "ext" : "onchip", cfg.uid_cfg, cfg.rw_pages,
+           cfg.mpd, cfg.fdt_adj, cfg.lm_off ? "off" : cfg.lm_pin == PIN_LM_EXT ? "ext" : "onchip", cfg.uid_cfg, cfg.rw_pages,
            cfg.cc3 ? "ro" : "rw", cfg.pause_len, cfg.reader_on ? "on" : "off",
            (unsigned long)(N_FDT_DEFAULT + cfg.fdt_adj), (unsigned long)clock_get_hz(clk_sys));
 }
@@ -331,7 +362,12 @@ static void cmd_cfg(char *args) {
         const char *k = tok, *v = eq + 1;
         if (!strcmp(k, "mpd")) { int n = atoi(v); if (n < 1 || n > 31) { printf("err mpd 1..31\n"); return; } cfg.mpd = n; tag_change = true; }
         else if (!strcmp(k, "fdt")) { cfg.fdt_adj = atoi(v); tag_change = true; }
-        else if (!strcmp(k, "lm")) { cfg.lm_pin = strcmp(v, "onchip") ? PIN_LM_EXT : PIN_LM_ONCHIP; tag_change = true; }
+        else if (!strcmp(k, "lm")) {
+            if (strcmp(v, "ext") && strcmp(v, "onchip") && strcmp(v, "off")) { printf("err lm ext|onchip|off\n"); return; }
+            cfg.lm_off = !strcmp(v, "off");
+            cfg.lm_pin = strcmp(v, "onchip") ? PIN_LM_EXT : PIN_LM_ONCHIP;
+            tag_change = true;
+        }
         else if (!strcmp(k, "uid")) { cfg.uid_cfg = atoi(v) & 15; tag_change = true; }
         else if (!strcmp(k, "rw")) { int n = atoi(v); if (n < 0 || n > 12) { printf("err rw 0..12\n"); return; } cfg.rw_pages = n; tag_change = true; }
         else if (!strcmp(k, "cc")) { cfg.cc3 = strcmp(v, "ro") ? 0x00 : 0x0F; tag_change = true; }
@@ -389,19 +425,34 @@ static void handle(char *line) {
     else if (!strcmp(line, "cfg")) { if (*arg) cmd_cfg(arg); else print_cfg(); }
     else if (!strcmp(line, "tag")) {
         snapshot();
-        printf("tag state=%u sof=%lu eof=%lu ok=%lu bad=%lu ferr=%lu reply=%lu late=%lu abort=%lu\n",
+        printf("tag state=%u sof=%lu eof=%lu ok=%lu bad=%lu ferr=%lu reply=%lu late=%lu abort=%lu quiet=%lu\n",
                tag_state_copy, (unsigned long)stat_copy[0], (unsigned long)stat_copy[1], (unsigned long)stat_copy[2],
                (unsigned long)stat_copy[3], (unsigned long)stat_copy[4], (unsigned long)stat_copy[5],
-               (unsigned long)stat_copy[6], (unsigned long)stat_copy[7]);
+               (unsigned long)stat_copy[6], (unsigned long)stat_copy[7], (unsigned long)stat_copy[8]);
     } else if (!strcmp(line, "mem")) {
         snapshot();
         printf("mem ");
         for (int a = 0; a < 64; a++) printf("%02X", mem_copy[a]);
         putchar('\n');
     } else if (!strcmp(line, "log")) cmd_log();
+    else if (!strcmp(line, "tm") && !strcmp(arg, "reset")) { tm_clear = true; printf("ok tm reset\n"); }
+    else if (!strcmp(line, "tm")) {
+        // per reply kind: frames, EOF detection delay and EOF processing time (last / max, us);
+        // 1.1: proc = decode + reply set-up + first FIFO fill (the rest is streamed while sending)
+        for (int k = 0; k <= K_NONE; k++) {
+            if (!tm_n[k]) continue;
+            printf("tm %-4s n=%lu det=%lu/%lu proc=%lu/%lu total_max=%lu guard=%d\n", kind_name(k),
+                   (unsigned long)tm_n[k], (unsigned long)tm_det_last[k], (unsigned long)tm_det_max[k],
+                   (unsigned long)tm_proc_last[k], (unsigned long)tm_proc_max[k],
+                   (unsigned long)(tm_det_max[k] + tm_proc_max[k]), GUARD_US);
+        }
+        printf("tm end\n");
+    }
+    else if (!strcmp(line, "rd")) rc522_cmd(arg);
     else if (!strcmp(line, "help"))
-        printf("cmds: ping | cfg [mpd=1..31 fdt=+-n lm=ext|onchip uid=0..15 rw=0..12 cc=rw|ro pl=28..41 reader=on|off]"
-               " | reset | t <bits> | tag | mem | log\n");
+        printf("cmds: ping | cfg [mpd=1..31 fdt=+-n lm=ext|onchip|off uid=0..15 rw=0..12 cc=rw|ro pl=28..41 reader=on|off]"
+               " | reset | t <bits> | tag | mem | log | tm [reset] | rd <init [kHz]|spitest [n]|on|off|reqa|wupa|id|read p|write p hex8|"
+               "dump [n]|halt|poll n [ms]|raw hex [bits]|rawc hex|reg a [v]|cfg modwidth= gain= drive=>\n");
     else printf("err unknown command %s\n", line);
 }
 

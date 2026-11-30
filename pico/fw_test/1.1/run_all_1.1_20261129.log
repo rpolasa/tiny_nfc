@@ -1,0 +1,43 @@
+slot generator: 300000 random reply states (253655 with a reply), 0 mismatches: OK
+pause=28 jitter=+- 0 rw= 2: 11/11 checks pass
+pause=34 jitter=+- 0 rw= 2: 11/11 checks pass
+pause=41 jitter=+- 0 rw= 2: 11/11 checks pass
+pause=28 jitter=+- 8 rw= 2: 11/11 checks pass
+pause=41 jitter=+- 8 rw= 2: 11/11 checks pass
+pause=34 jitter=+-12 rw= 2: 11/11 checks pass
+pause=28 jitter=+- 0 rw=12: 11/11 checks pass
+pause=34 jitter=+- 0 rw=12: 11/11 checks pass
+pause=41 jitter=+- 8 rw=12: 11/11 checks pass
+memory image rw_pages= 0 cc3=0x0F: OK
+memory image rw_pages=12 cc3=0x00: OK
+3000 random frames then WUPA -> ATQA: OK  (tag stats sof/eof/ok/bad/ferr/reply = [3001, 3001, 1, 2983, 0, 1])
+RESULT: PASS
+host.py p1 --port FAKE -> rc=0
+   P1 loopback (rw=2): 11/11 checks pass in 0.0 s
+host.py soak --port FAKE -n 3 -> rc=0
+   soak: 3/3 sessions pass in 0 s; FDT error histogram {0: 27}
+RESULT: PASS
+default                          11/11 pass  FDT(exp,meas)=[(1172, 1172), (1236, 1236)]  late=0  sim 41.7 ms in 55 s
+{'pause_len': 28}                11/11 pass  FDT(exp,meas)=[(1172, 1172), (1236, 1236)]  late=0  sim 41.7 ms in 52 s
+{'pause_len': 41}                11/11 pass  FDT(exp,meas)=[(1172, 1172), (1236, 1236)]  late=0  sim 41.7 ms in 50 s
+{'mpd': 6}                       11/11 pass  FDT(exp,meas)=[(1172, 1172), (1236, 1236)]  late=0  sim 41.7 ms in 54 s
+{'mpd': 31}                      11/11 pass  FDT(exp,meas)=[(1172, 1172), (1236, 1236)]  late=0  sim 41.7 ms in 51 s
+{'cpu_latency_us': 45.0}         11/11 pass  FDT(exp,meas)=[(1172, 1172), (1236, 1236)]  late=0  sim 41.7 ms in 52 s
+{'lm_pin': 5, 'pause_len': 30}   11/11 pass  FDT(exp,meas)=[(1172, 1172), (1236, 1236)]  late=0  sim 41.7 ms in 49 s
+{'rw_pages': 12}                 11/11 pass  FDT(exp,meas)=[(1172, 1172), (1236, 1236)]  late=0  sim 41.7 ms in 52 s
+late CPU (75 us): reply dropped, next frame clean (WUPA FDT 1236): OK
+MPD timeout 1 poll (too short): no answer, 6350 framing errors: OK
+RESULT: PASS
+305637789.64ns INFO     cocotb.tb_core                     400 frames, RTL == C port (replies, FDT class, state). Mix: {'WUPA': 70, 'WRITE': 50, 'SEL': 111, 'garbage': 24, 'READ': 45, 'ACOL': 41, 'REQA': 19, 'CMD': 21, 'HLTA': 19}
+                                                           ** TESTS=1 PASS=1 FAIL=0 SKIP=0               305637789.64         364.67     838112.80  **
+315502054.60ns INFO     cocotb.tb_core                     400 frames, RTL == C port (replies, FDT class, state). Mix: {'garbage': 21, 'WRITE': 55, 'SEL': 109, 'CMD': 15, 'WUPA': 66, 'REQA': 20, 'ACOL': 49, 'HLTA': 11, 'READ': 54}
+                                                           ** TESTS=1 PASS=1 FAIL=0 SKIP=0               315502054.60         365.46     863297.79  **
+308044859.08ns INFO     cocotb.tb_core                     400 frames, RTL == C port (replies, FDT class, state). Mix: {'WUPA': 73, 'SEL': 106, 'REQA': 23, 'ACOL': 36, 'READ': 55, 'HLTA': 19, 'garbage': 20, 'CMD': 15, 'WRITE': 53}
+                                                           ** TESTS=1 PASS=1 FAIL=0 SKIP=0               308044859.08         352.36     874224.99  **
+
+real	25m24.270s
+user	24m34.087s
+sys	0m39.314s
+rc=0
+
+# cloud workspace, copy of the working tree with pico/ = firmware 1.1 sources; pioasm (pico-sdk 2.1.1), Icarus Verilog 12.0, cocotb 1.9.2

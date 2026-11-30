@@ -1,0 +1,105 @@
+--- D/rc522.c	2026-11-29 20:23:50.502677414 +0530
++++ E/rc522.c	2026-11-29 23:18:58.581917118 +0530
+@@ -17,6 +17,7 @@
+ #define PIN_RC_SCK  18
+ #define PIN_RC_MOSI 19
+ #define PIN_RC_RST  20
++#define PIN_RC_SYNC 22                             // 1.1b: scope sync, high from StartSend to end of exchange
+ #define RC_SPI_HZ   4000000u                       // default; 'rd init <kHz>' overrides
+ // MFRC522 SPI timing: NSS must stay high between two transfers and must not change right next to an
+ // SCK edge. At 150 MHz two gpio_put() calls are ~7 ns apart, so back-to-back accesses (init, transceive)
+@@ -93,6 +94,7 @@
+     gpio_set_function(PIN_RC_MOSI, GPIO_FUNC_SPI);
+     gpio_init(PIN_RC_CS); gpio_set_dir(PIN_RC_CS, true); gpio_put(PIN_RC_CS, 1);
+     gpio_init(PIN_RC_RST); gpio_set_dir(PIN_RC_RST, true);
++    gpio_init(PIN_RC_SYNC); gpio_set_dir(PIN_RC_SYNC, true); gpio_put(PIN_RC_SYNC, 0);
+     gpio_put(PIN_RC_RST, 0); sleep_ms(2); gpio_put(PIN_RC_RST, 1); sleep_ms(50);   // hard reset
+     wr(CommandReg, PCD_SoftReset); sleep_ms(50);
+     for (int i = 0; i < 10 && (rd(CommandReg) & 0x10); i++) sleep_ms(5);          // PowerDown cleared
+@@ -118,14 +120,20 @@
+     for (int i = 0; i < ntx; i++) wr(FIFODataReg, tx[i]);
+     wr(BitFramingReg, (uint8_t)((rxalign << 4) | (txlast & 7)));
+     wr(CommandReg, PCD_Transceive);
+-    setb(BitFramingReg, 0x80);                      // StartSend
++    uint8_t bf = rd(BitFramingReg);
++    gpio_put(PIN_RC_SYNC, 1);                       // scope sync: RF frame starts ~1 SPI write after this edge
++    wr(BitFramingReg, (uint8_t)(bf | 0x80));        // StartSend
+     absolute_time_t to = make_timeout_time_ms(40);
+     uint8_t irq;
+     for (;;) {
+         irq = rd(ComIrqReg);
+         if (irq & 0x30) break;                      // RxIRq or IdleIRq
+-        if ((irq & 0x01) || time_reached(to)) { clrb(BitFramingReg, 0x80); wr(CommandReg, PCD_Idle); return ST_TIMEOUT; }
++        if ((irq & 0x01) || time_reached(to)) {
++            gpio_put(PIN_RC_SYNC, 0);
++            clrb(BitFramingReg, 0x80); wr(CommandReg, PCD_Idle); return ST_TIMEOUT;
++        }
+     }
++    gpio_put(PIN_RC_SYNC, 0);
+     clrb(BitFramingReg, 0x80);
+     uint8_t err = rd(ErrorReg);
+     if (err & 0x13) { rc_err = err; return ST_ERR; }        // BufferOvfl, ParityErr, ProtocolErr
+@@ -160,6 +168,9 @@
+ static int rc_select(bool wupa) {
+     uid_len = 0;
+     int st = rc_short(wupa ? 0x52 : 0x26, atqa);
++    // ISO 14443-3: a tag left in READY / ACTIVE by the previous command goes back to IDLE on this
++    // REQA without answering; the second one then wakes it (1.1b: retry once)
++    if (st == ST_TIMEOUT) st = rc_short(wupa ? 0x52 : 0x26, atqa);
+     if (st) return st;
+     for (int cl = 0; cl < 2; cl++) {
+         uint8_t sel = cl ? 0x95 : 0x93, ac[2] = {sel, 0x20}, r[8];
+@@ -265,16 +276,19 @@
+         int nb = 0, st = rc_frame_crc(c, 2, r, sizeof r, &nb);
+         printf("rd halt %s\n", st == ST_TIMEOUT ? "ok (no answer)" : "unexpected answer");
+     } else if (!strcmp(sub, "poll") && a1) {
++        // 1.1b: WUPA (wakes IDLE and HALT tags) then HLTA every round, so a standard tag (which goes
++        // READY -> IDLE silently on a second REQA) and tiny_nfc both count every round
+         int n = atoi(a1), ms = a2 ? atoi(a2) : 50, ok = 0, none = 0, bad = 0;
+         for (int i = 0; i < n; i++) {
+-            uint8_t q[2];
+-            int st = rc_short(0x26, q);
++            uint8_t q[2], h[2] = {0x50, 0x00}, r[4];
++            int st = rc_short(0x52, q), nb = 0;
+             if (st == ST_OK && q[0] == 0x44 && q[1] == 0x00) ok++;
+             else if (st == ST_TIMEOUT) none++;
+             else bad++;
++            rc_frame_crc(h, 2, r, sizeof r, &nb);    // HLTA: no answer expected
+             sleep_ms((uint32_t)ms);
+         }
+-        printf("rd poll n=%d atqa4400=%d none=%d other=%d\n", n, ok, none, bad);
++        printf("rd poll n=%d (WUPA+HLTA) atqa4400=%d none=%d other=%d\n", n, ok, none, bad);
+     } else if ((!strcmp(sub, "raw") || !strcmp(sub, "rawc")) && a1) {
+         uint8_t f[24], r[24];
+         int n = parse_hex(a1, f, 20), last = a2 ? atoi(a2) & 7 : 0, nb = 0, st;
+--- D/rc522.h	2026-11-29 20:23:49.455229612 +0530
++++ E/rc522.h	2026-11-29 23:18:58.582299130 +0530
+@@ -1,5 +1,6 @@
+ // rc522.h - NXP MFRC522 (RC522 module) as an ISO 14443A bench reader on the Pico 2 W (firmware 1.1)
+ // Wiring (SPI0, 3.3 V): SDA/SS GP17, SCK GP18, MOSI GP19, MISO GP16, RST GP20, IRQ GP21 (unused).
++// Scope sync (1.1b): GP22 (pin 29) high from StartSend to the end of each exchange.
+ // Runs on core 0 only (USB command "rd ..."); core 1 (the tag) is not touched.
+ // SPDX-License-Identifier: Apache-2.0
+ #ifndef RC522_H
+--- D/main.c	2026-11-29 20:23:50.502889614 +0530
++++ E/main.c	2026-11-29 23:18:58.582128577 +0530
+@@ -34,7 +34,7 @@
+ #include "nfc_tag.pio.h"
+ #include "nfc_reader.pio.h"
+ 
+-#define FW_VERSION "1.1a"
++#define FW_VERSION "1.1b"
+ 
+ #define PIN_CARRIER   2
+ #define PIN_PAUSE     3
+--- D/CMakeLists.txt	2026-11-29 20:23:53.730485735 +0530
++++ E/CMakeLists.txt	2026-11-29 23:19:06.675076676 +0530
+@@ -18,7 +18,7 @@
+ pico_enable_stdio_usb(tiny_nfc_pico 1)
+ pico_enable_stdio_uart(tiny_nfc_pico 0)
+ pico_set_program_name(tiny_nfc_pico "tiny_nfc_pico")
+-pico_set_program_version(tiny_nfc_pico "1.1a")
++pico_set_program_version(tiny_nfc_pico "1.1b")
+ # whole image runs from SRAM: no XIP cache misses in the tag loop on core1
+ pico_set_binary_type(tiny_nfc_pico copy_to_ram)
+ pico_add_extra_outputs(tiny_nfc_pico)

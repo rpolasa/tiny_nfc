@@ -16,6 +16,7 @@ import argparse
 import csv
 import datetime as dt
 import json
+import re
 import os
 import sys
 import time
@@ -57,14 +58,14 @@ class Pico:
         self.version = r
         self.port = port
 
-    def cmd(self, line, multi=False):
+    def cmd(self, line, multi=False, end="l end"):
         self.s.write((line + "\n").encode())
         if not multi:
             return self.s.readline().decode(errors="replace").strip()
         out = []
         while True:
             ln = self.s.readline().decode(errors="replace").strip()
-            if not ln or ln == "l end":
+            if not ln or ln == end:
                 return out
             out.append(ln)
 
@@ -107,6 +108,14 @@ def save(mode, data):
     print("saved", os.path.relpath(fn))
 
 
+def pico_rw(pico, a):
+    """RW_PAGES the checks assume: --rw if given, else the tag's current cfg (firmware 1.1 default 12)."""
+    if getattr(a, "rw", None) is not None:
+        return a.rw
+    m = re.search(r"\brw=(\d+)", pico.cmd("cfg"))
+    return int(m.group(1)) if m else 2
+
+
 def run_session(pico, read_state=True, tol=2, quiet=False, rw_pages=2):
     s = session.Session(PicoTransport(pico, read_state), fdt_tol=tol,
                         log=(lambda m: None) if quiet else print, rw_pages=rw_pages)
@@ -119,9 +128,10 @@ def cmd_p1(a):
     p = Pico(a.port)
     print(p.version, "on", p.port)
     print(p.cmd("cfg reader=on"))
-    res, fdts, t = run_session(p, tol=a.tol)
+    rw = pico_rw(p, a)
+    res, fdts, t = run_session(p, tol=a.tol, rw_pages=rw)
     npass = sum(1 for _, ok, _ in res if ok)
-    print(f"P1 loopback: {npass}/{len(res)} checks pass in {t:.1f} s")
+    print(f"P1 loopback (rw={rw}): {npass}/{len(res)} checks pass in {t:.1f} s")
     print(p.cmd("tag"))
     save("p1", dict(version=p.version, cfg=p.cmd("cfg"), results=res, fdts=fdts))
     return 0 if npass == len(res) else 1
@@ -131,9 +141,10 @@ def cmd_soak(a):
     p = Pico(a.port)
     print(p.cmd("cfg reader=on"))
     fails, hist = 0, {}
+    rw = pico_rw(p, a)
     t0 = time.time()
     for i in range(a.n):
-        res, fdts, _ = run_session(p, tol=a.tol, quiet=True)
+        res, fdts, _ = run_session(p, tol=a.tol, quiet=True, rw_pages=rw)
         bad = [r for r in res if not r[1]]
         fails += bool(bad)
         for _, f, e in fdts:
@@ -155,7 +166,7 @@ def cmd_sweep(a):
     for mpd in (4, 8, 16, 24, 31):
         for pl in (28, 34, 41):
             print(p.cmd(f"cfg mpd={mpd} pl={pl} reader=on"))
-            res, fdts, _ = run_session(p, tol=a.tol, quiet=True)
+            res, fdts, _ = run_session(p, tol=a.tol, quiet=True, rw_pages=pico_rw(p, a))
             npass = sum(1 for _, ok, _ in res if ok)
             rows.append(dict(mpd=mpd, pause=pl, passed=npass, total=len(res)))
             print(f"mpd={mpd:2d} ({mpd * 13.3:5.0f} ns)  pause={pl}: {npass}/{len(res)}")
@@ -169,9 +180,10 @@ def cmd_p3(a):
     print(p.version, "on", p.port, "- P3: reader drives the TT chip (ui[0]=1 emulation mode)")
     print(p.cmd("cfg reader=on"))
     input("Power-cycle / reset the TT chip (rst_n), then press Enter ...")
-    res, fdts, t = run_session(p, read_state=False, tol=a.tol)
+    rw = a.rw if a.rw is not None else 12            # the 2x2 chip: RW_PAGES = 12
+    res, fdts, t = run_session(p, read_state=False, tol=a.tol, rw_pages=rw)
     npass = sum(1 for _, ok, _ in res if ok)
-    print(f"P3 silicon (emulation mode): {npass}/{len(res)} checks pass in {t:.1f} s")
+    print(f"P3 silicon (emulation mode, rw={rw}): {npass}/{len(res)} checks pass in {t:.1f} s")
     save("p3", dict(version=p.version, results=res, fdts=fdts))
     return 0 if npass == len(res) else 1
 
@@ -240,6 +252,7 @@ def main():
     ap.add_argument("--port")
     ap.add_argument("-n", type=int, default=100, help="soak: number of sessions")
     ap.add_argument("--tol", type=int, default=2, help="FDT tolerance in carrier cycles")
+    ap.add_argument("--rw", type=int, help="RW_PAGES the checks assume (default: from the Pico's cfg; p3: 12)")
     ap.add_argument("--reader-off", action="store_true", help="monitor: stop the on-board reader (P2)")
     a = ap.parse_args()
     if a.mode == "ports":
@@ -248,7 +261,13 @@ def main():
         return 0
     if a.mode == "cmd":
         p = Pico(a.port)
-        print(p.cmd(a.text or "help"))
+        text = a.text or "help"
+        ends = {"tm": "tm end", "log": "l end"}          # multi-line answers and their last line
+        if text in ends:
+            for ln in p.cmd(text, multi=True, end=ends[text]):
+                print(ln)
+        else:
+            print(p.cmd(text))
         return 0
     return {"p1": cmd_p1, "soak": cmd_soak, "sweep": cmd_sweep, "p3": cmd_p3, "monitor": cmd_monitor}[a.mode](a)
 

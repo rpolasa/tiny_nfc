@@ -192,13 +192,13 @@ def main():
     corners = [dict()]
     if a.sweep:
         corners += [dict(pause_len=28), dict(pause_len=41), dict(mpd=6), dict(mpd=31),
-                    dict(cpu_latency_us=45.0), dict(lm_pin=5, pause_len=30)]
+                    dict(cpu_latency_us=45.0), dict(lm_pin=5, pause_len=30), dict(rw_pages=12)]
     for c in corners:
         t0 = time.time()
         kw = dict(n_fdt=a.n_fdt)
         kw.update(c)
         sysm = P1(**kw)
-        s = session.Session(sysm, fdt_tol=1, log=lambda m: None)
+        s = session.Session(sysm, fdt_tol=1, log=lambda m: None, rw_pages=kw.get("rw_pages", 2))
         res = s.run()
         npass = sum(1 for _, p, _ in res if p)
         fdts = sorted({(e, f) for _, f, e in s.fdts})

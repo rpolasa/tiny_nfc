@@ -1,0 +1,66 @@
+--- base/main.c	2026-11-28 18:49:35.941533290 +0530
++++ B/main.c	2026-11-28 18:52:37.124642129 +0530
+@@ -33,7 +33,7 @@
+ #include "nfc_tag.pio.h"
+ #include "nfc_reader.pio.h"
+ 
+-#define FW_VERSION "1.0"
++#define FW_VERSION "1.0b"
+ 
+ #define PIN_CARRIER   2
+ #define PIN_PAUSE     3
+@@ -165,6 +165,24 @@
+     log_head = h + 1;
+ }
+ 
++// ------------------------------------------------------------------ EOF timing instrumentation (1.0a)
++// det  = time from the last pause end to the start of tag_rx_eof (EOF detection: EOF_US + loop)
++// proc = time spent in tag_rx_eof (decode + reply build).  A reply is dropped as late when
++// det + proc >= GUARD_US.  Microsecond resolution (timer_hw->timerawl).
++static volatile uint32_t tm_n[K_NONE + 1], tm_det_last[K_NONE + 1], tm_det_max[K_NONE + 1],
++                         tm_proc_last[K_NONE + 1], tm_proc_max[K_NONE + 1];
++static volatile bool tm_clear;
++static void __not_in_flash_func(tm_record)(int k, uint32_t det, uint32_t proc) {
++    if (tm_clear) {
++        for (int i = 0; i <= K_NONE; i++) tm_n[i] = tm_det_last[i] = tm_det_max[i] = tm_proc_last[i] = tm_proc_max[i] = 0;
++        tm_clear = false;
++    }
++    if (k < 0 || k > K_NONE) k = K_NONE;
++    tm_n[k]++;
++    tm_det_last[k] = det;   if (det > tm_det_max[k]) tm_det_max[k] = det;
++    tm_proc_last[k] = proc; if (proc > tm_proc_max[k]) tm_proc_max[k] = proc;
++}
++
+ static void __not_in_flash_func(core1_main)(void) {
+     bool frame_open = false;
+     uint32_t t_last = 0;
+@@ -198,7 +216,10 @@
+         if (frame_open && now - t_last > EOF_US) {
+             frame_open = false;
+             uint32_t okb = tag.n_ok, badb = tag.n_bad;
++            uint32_t t0 = timer_hw->timerawl;
+             int n = tag_rx_eof(&tag, tx_words, TAG_MAX_SLOT_WORDS);
++            uint32_t t1 = timer_hw->timerawl;
++            tm_record(n ? tag.kind : K_NONE, t0 - t_last, t1 - t0);
+             bool late = false;
+             if (n) {
+                 if (timer_hw->timerawl - t_last < GUARD_US) { tx_len = 1 + (n + 31) / 32; tx_pos = 0; }
+@@ -399,6 +420,18 @@
+         for (int a = 0; a < 64; a++) printf("%02X", mem_copy[a]);
+         putchar('\n');
+     } else if (!strcmp(line, "log")) cmd_log();
++    else if (!strcmp(line, "tm reset")) { tm_clear = true; printf("ok tm reset\n"); }
++    else if (!strcmp(line, "tm")) {
++        // per reply kind: frames, EOF detection delay and tag_rx_eof time (last / max, us)
++        for (int k = 0; k <= K_NONE; k++) {
++            if (!tm_n[k]) continue;
++            printf("tm %-4s n=%lu det=%lu/%lu proc=%lu/%lu total_max=%lu guard=%d\n", kind_name(k),
++                   (unsigned long)tm_n[k], (unsigned long)tm_det_last[k], (unsigned long)tm_det_max[k],
++                   (unsigned long)tm_proc_last[k], (unsigned long)tm_proc_max[k],
++                   (unsigned long)(tm_det_max[k] + tm_proc_max[k]), GUARD_US);
++        }
++        printf("tm end\n");
++    }
+     else if (!strcmp(line, "help"))
+         printf("cmds: ping | cfg [mpd=1..31 fdt=+-n lm=ext|onchip uid=0..15 rw=0..12 cc=rw|ro pl=28..41 reader=on|off]"
+                " | reset | t <bits> | tag | mem | log\n");

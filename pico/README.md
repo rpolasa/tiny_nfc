@@ -1,5 +1,27 @@
 # tiny_nfc — stage P: Raspberry Pi Pico 2 W emulation
 
+> **Firmware 1.1a (29 Nov 2026, M6 finding):** RC522 SPI timing. 1.1 toggled NSS within ~7 ns between
+> transfers, so the MFRC522 merged back-to-back accesses (init readback wrong, every REQA `coll errreg=8C`).
+> 1.1a: >= 200 ns NSS set-up/hold, >= 1 us NSS high; `rd init [kHz]`; `rd spitest [n]` (M6 self-check:
+> errors=0). Bench: spitest 1000/0 at 3.95 MHz, clone RC522 VersionReg 82, NTAG213-compatible stickers read
+> (UID maker 53, 45 pages). Tag code unchanged: P1 11/11 at rw=12, READ det+proc 47 us.
+
+> **Firmware 1.1 (29 Nov 2026, M3 passed on the bench):** defaults `rw=12 cc=rw` (the 2x2 chip);
+> reply streamed (decode + set-up + first FIFO words, rest generated while sending: READ det+proc 47 us,
+> was 67 us on 1.0b, guard 78 us); `cfg lm=off` (decode/log only, `quiet=` in `tag`); `tm reset` fixed;
+> RC522 `rd ...` commands on SPI0 (SDA GP17, SCK GP18, MOSI GP19, MISO GP16, RST GP20; see
+> fw_test/1.1/README.md); P1 checks follow the board's `rw` (c08: page 16 at rw=12). Bench: P1 11/11 at
+> rw=12 and rw=2, soak 200/200 {0: 1800}, sweep clean, lm=off silent. `late`/`abort`/`quiet` count since
+> power-up (not cleared by `reset`).
+
+> **Firmware 1.0b (28 Nov 2026, bench finding M2):** on hardware, 1.0 dropped every READ reply as
+> `late` (c06/c07 fail): core 1 needed more than the 53 us left after the 25 us EOF wait to expand an
+> 18-byte reply into slots bit by bit (1.0a-tm measured ATQA alone at 13 us). 1.0b builds the slot words
+> with a 64-bit accumulator (ATQA 8 us) and passes P1 11/11, soak 200/200 ({0: 1800}) and the sweep on
+> the bench. `sim/test_slots.c` proves the new builder bit-exact against the 1.0 code. New command
+> `tm` / `tm reset`: EOF timing per reply kind (det = last pause end -> processing, proc = tag_rx_eof),
+> printed in full by `python host.py cmd tm`.
+
 > **2x2 build (27 Nov 2026):** the chip now has 48 bytes of writable memory (pages 4-15, i.e. `cfg rw=12`), no on-chip load-modulation switch (ua[1] is the analog test-mux output; LM only via uo[0] and an external MOSFET, so the `lm=onchip` / 575 ohm on-chip-equivalent experiments no longer apply to silicon), and a transistor-level AFE (selected by default, uio[1]=0) besides the std-cell one. Hybrid mode (uio[0]=1) takes the pause from ui[1] while the core runs on the AFE clock.
 
 

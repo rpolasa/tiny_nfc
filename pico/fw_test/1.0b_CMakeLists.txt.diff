@@ -1,0 +1,11 @@
+--- base/CMakeLists.txt	2026-11-28 18:49:38.798032864 +0530
++++ B/CMakeLists.txt	2026-11-28 18:58:19.026063788 +0530
+@@ -18,7 +18,7 @@
+ pico_enable_stdio_usb(tiny_nfc_pico 1)
+ pico_enable_stdio_uart(tiny_nfc_pico 0)
+ pico_set_program_name(tiny_nfc_pico "tiny_nfc_pico")
+-pico_set_program_version(tiny_nfc_pico "1.0")
++pico_set_program_version(tiny_nfc_pico "1.0b")
+ # whole image runs from SRAM: no XIP cache misses in the tag loop on core1
+ pico_set_binary_type(tiny_nfc_pico copy_to_ram)
+ pico_add_extra_outputs(tiny_nfc_pico)

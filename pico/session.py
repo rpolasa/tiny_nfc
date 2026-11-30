@@ -138,9 +138,12 @@ class Session:
         need(r == [0x0A], f"lock write ACK {r}")
         r, _, _ = self.txrx(iso.std_frame_bits(with_crc([0xA2, 5, 1, 2, 3, 4])), short4=True)
         need(r == [0x00], f"locked page NAK {r}")
-        r, _, _ = self.txrx(iso.std_frame_bits(with_crc([0xA2, 10, 1, 2, 3, 4])), short4=True)
-        need(r == [0x00], f"ROM page NAK {r}")
-        return "NAK: UID page, locked page 5, ROM page 10"
+        # first page that is not writable: ROM (statically locked) page 4 + RW_PAGES, or page 16
+        # (out of range) when all data pages 4..15 are writable (RW_PAGES = 12, the 2x2 chip)
+        rom = 10 if self.rw <= 6 else (4 + self.rw if 4 + self.rw <= 15 else 16)
+        r, _, _ = self.txrx(iso.std_frame_bits(with_crc([0xA2, rom, 1, 2, 3, 4])), short4=True)
+        need(r == [0x00], f"{'ROM' if rom < 16 else 'out-of-range'} page {rom} NAK {r}")
+        return f"NAK: UID page, locked page 5, {'ROM' if rom < 16 else 'out-of-range'} page {rom}"
 
     def c09_badcrc(self):
         bad = with_crc([0x30, 4])
