@@ -87,7 +87,7 @@ async def test_cport_equivalence(dut):
     nfr = int(os.environ.get("N_FRAMES", "160"))
     rd = Reader(dut, mode="EMU", pause_len=34)
     await reset(dut, rd)
-    ctag = nfclib.Tag(UID[6] & 0xF, 12, 0x00)
+    ctag = nfclib.Tag(UID[6] & 0xF, int(os.environ.get("RW_PAGES", "2")), 0x00)
     st = 0
     stats = {}
     for i in range(nfr):
